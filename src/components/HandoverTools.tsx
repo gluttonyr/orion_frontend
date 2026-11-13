@@ -41,7 +41,7 @@ export function SellerHandoverWallet() {
       <div className="seller-wallet-hero-main">
         <span className="seller-wallet-kicker"><Wallet size={14} /> SOLDE DISPONIBLE AU RETRAIT</span>
         <strong className="seller-wallet-balance">{loading && !wallet ? '…' : money(wallet?.disponible ?? 0)}</strong>
-        <p>Total gagné sur Orion : <b>{money(totalEarned)}</b>{wallet?.retire ? <> · déjà retiré : <b>{money(wallet.retire)}</b></> : null}{wallet?.retraitEnCours ? <> · retrait en cours : <b>{money(wallet.retraitEnCours)}</b></> : null}</p>
+        <p>Total gagné sur Orion : <b>{money(totalEarned)}</b>{wallet?.retire ? <> · déjà retiré : <b>{money(wallet.retire)}</b></> : null}{wallet?.retraitEnCours ? <> · retrait en cours : <b>{money(wallet.retraitEnCours)}</b></> : null}{wallet?.enAttenteDelai ? <> · <b>{money(wallet.enAttenteDelai)}</b> retirables dans moins de 24 h</> : null}</p>
       </div>
       <div className="seller-wallet-hero-side">
         <div className="seller-wallet-pending"><span>À recevoir après remise</span><strong>{money(wallet?.bloque ?? 0)}</strong><small>{blockedCount} commande{blockedCount > 1 ? 's' : ''} à remettre</small></div>

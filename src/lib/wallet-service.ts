@@ -10,6 +10,9 @@ export type SellerWallet = {
   libereTotal?: number;
   retraitEnCours?: number;
   retire?: number;
+  /** Libéré depuis moins de 24 h : pas encore retirable. */
+  enAttenteDelai?: number;
+  prochaineDisponibilite?: string | null;
   messageVersement: string;
   mouvements: Array<{ id: number; venteId: number; montant: number; montantBrut: number; commissionMontant: number; commissionPourcentage: number; statut: string; articles: Array<{ nom: string; quantite: number }>; date: string }>;
 };
@@ -51,8 +54,8 @@ export function confirmHandover(content: string, venteId: number, token: string)
 
 export type WithdrawalStatus = 'en_cours' | 'envoye' | 'echoue';
 export type Withdrawal = { id: number; reference: string; montant: number; mode: string; telephone: string; statut: WithdrawalStatus; erreur?: string | null; createdAt: string; updatedAt: string };
-export type WithdrawalBalances = { libere: number; enCours: number; retire: number; disponible: number };
-export type WithdrawalOptions = { pays: string; indicatif: string; longueurNumero: number | null; minimum: number; maximum: number; modes: Array<{ mode: string; label: string }> };
+export type WithdrawalBalances = { libere: number; enAttenteDelai: number; prochaineDisponibilite: string | null; enCours: number; retire: number; disponible: number };
+export type WithdrawalOptions = { pays: string; indicatif: string; longueurNumero: number | null; minimum: number; maximum: number; delaiHeures: number; modes: Array<{ mode: string; label: string }> };
 
 const authJson = (token: string) => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' });
 

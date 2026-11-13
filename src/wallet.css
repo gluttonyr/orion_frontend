@@ -126,3 +126,10 @@ html[data-theme="dark"] :is(.withdrawal-amount, .withdrawal-phone, .withdrawal-o
 html[data-theme="dark"] :is(.withdrawal-amount input, .withdrawal-phone input, .withdrawal-heading h3, .withdrawal-history-heading h3, .withdrawal-history li strong) { color: #ece7e3; }
 html[data-theme="dark"] .withdrawal-phone b { border-color: #3a3f4a; background: #262a33; color: #c9bfb8; }
 html[data-theme="dark"] .withdrawal-history li { border-color: #30343d; }
+
+/* Montant libéré depuis moins de 24 h */
+.withdrawal-waiting { display: flex; align-items: flex-start; gap: 8px; border: 1px solid #efe3d2; border-radius: 10px; background: #fbf6ee; color: #7e5f2a; padding: 10px 12px; font-size: 12px; line-height: 1.45; }
+.withdrawal-waiting svg { flex: 0 0 auto; margin-top: 1px; }
+.withdrawal-waiting strong { color: #5c4520; }
+html[data-theme="dark"] .withdrawal-waiting { border-color: #3a3428; background: #22201b; color: #e3c07f; }
+html[data-theme="dark"] .withdrawal-waiting strong { color: #f0d39f; }

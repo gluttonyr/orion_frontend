@@ -1,5 +1,5 @@
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, CheckCircle2, Clock3, RefreshCw, Smartphone, XCircle } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Clock3, Hourglass, RefreshCw, Smartphone, XCircle } from "lucide-react";
 import { toast } from "./ui/sonner";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "./ui/alert-dialog";
 import { getWithdrawalOptions, getWithdrawals, refreshWithdrawal, requestWithdrawal, type Withdrawal, type WithdrawalOptions } from "../lib/wallet-service";
@@ -11,11 +11,24 @@ const STATUS = {
   echoue: { label: "Échoué", tone: "status-coral", icon: XCircle },
 } as const;
 
+/** « demain à 14:05 », « aujourd’hui à 18:30 » ou « le 15/11 à 09:00 ». */
+function releaseLabel(iso: string | null) {
+  if (!iso) return "dans 24 h";
+  const date = new Date(iso);
+  const time = date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const today = new Date();
+  const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+  if (date.toDateString() === today.toDateString()) return `aujourd’hui à ${time}`;
+  if (date.toDateString() === tomorrow.toDateString()) return `demain à ${time}`;
+  return `le ${date.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })} à ${time}`;
+}
+
 /** Retrait des gains libérés vers le Mobile Money du commerçant (payout FedaPay). */
 export function WithdrawalPanel({ token, onChanged }: { token: string; onChanged: () => void }) {
   const [options, setOptions] = useState<WithdrawalOptions | null>(null);
   const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
   const [available, setAvailable] = useState(0);
+  const [waiting, setWaiting] = useState<{ amount: number; at: string | null }>({ amount: 0, at: null });
   const [amount, setAmount] = useState("");
   const [mode, setMode] = useState("");
   const [phone, setPhone] = useState("");
@@ -31,6 +44,7 @@ export function WithdrawalPanel({ token, onChanged }: { token: string; onChanged
       setMode((current) => current || opts.modes[0]?.mode || "");
       setWithdrawals(data.retraits);
       setAvailable(data.soldes.disponible);
+      setWaiting({ amount: data.soldes.enAttenteDelai ?? 0, at: data.soldes.prochaineDisponibilite ?? null });
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Impossible de charger les retraits.");
     }
@@ -46,7 +60,7 @@ export function WithdrawalPanel({ token, onChanged }: { token: string; onChanged
     if (!options) return "Les retraits ne sont pas disponibles pour le moment.";
     if (pending) return "Un retrait est déjà en cours. Attendez sa confirmation avant d’en demander un autre.";
     if (!Number.isInteger(value) || value < options.minimum) return `Le montant minimum est de ${money(options.minimum)}.`;
-    if (value > available) return `Vous pouvez retirer au maximum ${money(available)}.`;
+    if (value > available) return `Vous pouvez retirer au maximum ${money(available)} pour le moment.${waiting.amount ? ` ${money(waiting.amount)} libérés récemment seront retirables ${releaseLabel(waiting.at)}.` : ""}`;
     if (value > options.maximum) return `Le montant maximum par retrait est de ${money(options.maximum)}.`;
     if (!mode) return "Choisissez votre opérateur Mobile Money.";
     const digits = phone.replace(/\D/g, "");
@@ -109,7 +123,8 @@ export function WithdrawalPanel({ token, onChanged }: { token: string; onChanged
               <b>FCFA</b>
               <button type="button" onClick={() => { setAmount(String(Math.min(available, options?.maximum ?? available))); setError(""); }} disabled={!available}>Tout</button>
             </div>
-            <small id="withdrawal-available">Disponible : <strong>{money(available)}</strong>{options ? ` · minimum ${money(options.minimum)}` : ""}</small>
+            <small id="withdrawal-available">Retirable maintenant : <strong>{money(available)}</strong>{options ? ` · minimum ${money(options.minimum)}` : ""}</small>
+            {waiting.amount > 0 ? <div className="withdrawal-waiting"><Hourglass size={15} /><span><strong>{money(waiting.amount)}</strong> libérés récemment, retirables {releaseLabel(waiting.at)}.</span></div> : null}
           </label>
           <div className="withdrawal-field">
             <span>Opérateur</span>
@@ -129,7 +144,7 @@ export function WithdrawalPanel({ token, onChanged }: { token: string; onChanged
           <button type="submit" className="withdrawal-submit" disabled={submitting || pending || !available}>
             {pending ? "Un retrait est en cours…" : "Retirer"} <ArrowUpRight size={16} />
           </button>
-          <p className="withdrawal-note">Le virement est effectué par FedaPay. Il arrive généralement en quelques minutes ; en cas d’échec, le montant revient automatiquement dans votre solde.</p>
+          <p className="withdrawal-note">Par sécurité, chaque montant devient retirable {options?.delaiHeures ?? 24} h après sa libération (scan du QR par le client). Le virement est effectué par FedaPay, généralement en quelques minutes ; en cas d’échec, le montant revient automatiquement dans votre solde.</p>
         </form>
       </div>
 
