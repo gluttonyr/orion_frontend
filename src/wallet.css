@@ -78,3 +78,51 @@ html[data-theme="dark"] :is(.seller-wallet-metric strong, .seller-wallet-orders-
 
 /* Les montants et compteurs ne se coupent jamais en deux lignes */
 .seller-wallet :is(.seller-wallet-balance, .seller-wallet-pending strong, .seller-wallet-metric strong, .seller-wallet-order-side > strong, .seller-wallet-breakdown dd, .seller-wallet-orders-heading > span) { white-space: nowrap; }
+
+/* Retraits vers Mobile Money */
+.withdrawal { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 16px; align-items: start; }
+.withdrawal-form-card, .withdrawal-history { border: 1px solid #ece4de; border-radius: 16px; background: #fffdfa; padding: 22px; }
+.withdrawal-heading { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+.withdrawal-heading h3, .withdrawal-history-heading h3 { margin: 0; color: #251f21; font-size: 17px; font-weight: 800; }
+.withdrawal-heading p { margin: 4px 0 0; color: #8f8580; font-size: 13px; }
+.withdrawal-icon { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border-radius: 12px; background: #841438; color: #fff8ef; }
+.withdrawal form { display: flex; flex-direction: column; gap: 16px; }
+.withdrawal-field { display: flex; flex-direction: column; gap: 8px; }
+.withdrawal-field > span { color: #5d5153; font-size: 12px; font-weight: 800; }
+.withdrawal-field small { color: #8f8580; font-size: 12px; }
+.withdrawal-field small strong { color: #2f7d4a; }
+.withdrawal-amount { display: flex; align-items: center; gap: 10px; border: 1px solid #e2d9d3; border-radius: 12px; background: #fff; padding: 6px 6px 6px 14px; }
+.withdrawal-amount:focus-within, .withdrawal-phone:focus-within { border-color: #b98984; box-shadow: 0 0 0 3px rgba(185, 137, 132, 0.14); }
+.withdrawal-amount input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: #251f21; font-size: 24px; font-weight: 800; }
+.withdrawal-amount b { color: #8f8580; font-size: 13px; }
+.withdrawal-amount button { border: 1px solid #e2d9d3; border-radius: 9px; background: #f7f0eb; color: #841438; padding: 8px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+.withdrawal-amount button:disabled { opacity: 0.5; cursor: default; }
+.withdrawal-operators { display: flex; flex-wrap: wrap; gap: 8px; }
+.withdrawal-operators button { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #e2d9d3; border-radius: 11px; background: #fff; color: #5d5153; padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.withdrawal-operators button.is-active { border-color: #841438; background: #fbf0f3; color: #841438; box-shadow: inset 0 0 0 1px #841438; }
+.withdrawal-phone { display: flex; align-items: center; overflow: hidden; border: 1px solid #e2d9d3; border-radius: 12px; background: #fff; }
+.withdrawal-phone b { border-right: 1px solid #eee6df; background: #f7f0eb; color: #5d5153; padding: 13px 12px; font-size: 14px; }
+.withdrawal-phone input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: #251f21; padding: 12px; font-size: 15px; letter-spacing: 0.04em; }
+.withdrawal-submit { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px; background: #841438; color: #fff8ef; font-size: 14px; font-weight: 800; cursor: pointer; box-shadow: 0 10px 22px rgba(126, 17, 51, 0.2); }
+.withdrawal-submit:hover:not(:disabled) { background: #68102d; }
+.withdrawal-submit:disabled { cursor: not-allowed; opacity: 0.55; box-shadow: none; }
+.withdrawal-note { margin: 0; color: #a0958e; font-size: 12px; line-height: 1.5; }
+.withdrawal-history-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.withdrawal-history-heading span { display: grid; min-width: 26px; height: 26px; place-items: center; border-radius: 999px; background: #f7f0eb; color: #841438; font-size: 12px; font-weight: 800; }
+.withdrawal-history ul { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.withdrawal-history li { display: flex; align-items: center; gap: 12px; border: 1px solid #f0e9e3; border-radius: 12px; padding: 12px; }
+.withdrawal-history li > div { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
+.withdrawal-history li strong { color: #251f21; font-size: 15px; }
+.withdrawal-history li small { overflow: hidden; color: #9d948d; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.withdrawal-history li .withdrawal-error { color: #a23b42; white-space: normal; }
+.withdrawal-history li .status-pill { flex: 0 0 auto; font-size: 10px; padding: 5px 10px; }
+.withdrawal-history-icon { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border-radius: 10px; padding: 0 !important; }
+.withdrawal-refresh { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #e2d9d3; border-radius: 9px; background: #fff; color: #841438; cursor: pointer; }
+.withdrawal-refresh .is-spinning { animation: seller-wallet-spin 900ms linear infinite; }
+.withdrawal-empty { margin: 0; color: #9d948d; font-size: 13px; }
+@media (max-width: 980px) { .withdrawal { grid-template-columns: 1fr; } }
+html[data-theme="dark"] :is(.withdrawal-form-card, .withdrawal-history) { border-color: #30343d; background: #1a1d24; }
+html[data-theme="dark"] :is(.withdrawal-amount, .withdrawal-phone, .withdrawal-operators button, .withdrawal-refresh) { border-color: #3a3f4a; background: #20232b; color: #ece7e3; }
+html[data-theme="dark"] :is(.withdrawal-amount input, .withdrawal-phone input, .withdrawal-heading h3, .withdrawal-history-heading h3, .withdrawal-history li strong) { color: #ece7e3; }
+html[data-theme="dark"] .withdrawal-phone b { border-color: #3a3f4a; background: #262a33; color: #c9bfb8; }
+html[data-theme="dark"] .withdrawal-history li { border-color: #30343d; }

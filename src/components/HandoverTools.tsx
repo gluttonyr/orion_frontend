@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BrowserQRCodeReader, type IScannerControls } from '@zxing/browser';
 import { CheckCircle2, Download, Info, Lock, QrCode, RefreshCw, RotateCcw, ScanLine, Search, ShoppingBag, Wallet } from 'lucide-react';
 import '../wallet.css';
+import { WithdrawalPanel } from './WithdrawalPanel';
 import { useOrion } from '../OrionContext';
 import { confirmHandover, createHandoverQr, getSellerRemises, getSellerWallet, type SellerOrderRemise, type SellerWallet } from '../lib/wallet-service';
 import { OrionLoader } from "./OrionLoader";
@@ -31,15 +32,16 @@ export function SellerHandoverWallet() {
     try { setQr(await createHandoverQr(order.remiseId, session.token)); setError(''); }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Impossible de générer le QR.'); }
   };
-  const totalEarned = (wallet?.disponible ?? 0) + (wallet?.bloque ?? 0);
+  // Tout ce qui a été gagné : libéré (avant retraits) + encore bloqué.
+  const totalEarned = (wallet?.libereTotal ?? wallet?.disponible ?? 0) + (wallet?.bloque ?? 0);
   const releasedCount = orders.filter((order) => order.statut === 'liberee').length;
   const blockedCount = orders.filter((order) => order.statut === 'bloquee').length;
   return <div className="view-stack seller-wallet">
     <section className="seller-wallet-hero">
       <div className="seller-wallet-hero-main">
-        <span className="seller-wallet-kicker"><Wallet size={14} /> SOLDE LIBÉRÉ</span>
+        <span className="seller-wallet-kicker"><Wallet size={14} /> SOLDE DISPONIBLE AU RETRAIT</span>
         <strong className="seller-wallet-balance">{loading && !wallet ? '…' : money(wallet?.disponible ?? 0)}</strong>
-        <p>Ventes confirmées par vos clients. Total gagné sur Orion : <b>{money(totalEarned)}</b></p>
+        <p>Total gagné sur Orion : <b>{money(totalEarned)}</b>{wallet?.retire ? <> · déjà retiré : <b>{money(wallet.retire)}</b></> : null}{wallet?.retraitEnCours ? <> · retrait en cours : <b>{money(wallet.retraitEnCours)}</b></> : null}</p>
       </div>
       <div className="seller-wallet-hero-side">
         <div className="seller-wallet-pending"><span>À recevoir après remise</span><strong>{money(wallet?.bloque ?? 0)}</strong><small>{blockedCount} commande{blockedCount > 1 ? 's' : ''} à remettre</small></div>
@@ -49,7 +51,7 @@ export function SellerHandoverWallet() {
 
     <section className="seller-wallet-metrics">
       <article className="seller-wallet-metric is-pending"><span className="seller-wallet-metric-icon"><Lock size={18} /></span><div><span className="seller-wallet-metric-label">Montant bloqué</span><strong>{money(wallet?.bloque ?? 0)}</strong><small>Libéré dès que le client scanne le QR de remise.</small></div></article>
-      <article className="seller-wallet-metric is-released"><span className="seller-wallet-metric-icon"><CheckCircle2 size={18} /></span><div><span className="seller-wallet-metric-label">Montant libéré</span><strong>{money(wallet?.disponible ?? 0)}</strong><small>{releasedCount} remise{releasedCount > 1 ? 's' : ''} confirmée{releasedCount > 1 ? 's' : ''} par vos clients.</small></div></article>
+      <article className="seller-wallet-metric is-released"><span className="seller-wallet-metric-icon"><CheckCircle2 size={18} /></span><div><span className="seller-wallet-metric-label">Montant libéré</span><strong>{money(wallet?.libereTotal ?? wallet?.disponible ?? 0)}</strong><small>{releasedCount} remise{releasedCount > 1 ? 's' : ''} confirmée{releasedCount > 1 ? 's' : ''}{wallet?.retire ? ` · ${money(wallet.retire)} déjà retirés` : ''}.</small></div></article>
       <article className="seller-wallet-metric is-refunded"><span className="seller-wallet-metric-icon"><RotateCcw size={18} /></span><div><span className="seller-wallet-metric-label">Remboursé</span><strong>{money(wallet?.rembourse ?? 0)}</strong><small>Commandes annulées et remboursées au client.</small></div></article>
     </section>
 
@@ -58,9 +60,11 @@ export function SellerHandoverWallet() {
       <ol>
         <li><span>1</span><div><strong>Le client paie</strong><p>L’argent est sécurisé par Orion et apparaît en « Montant bloqué ».</p></div></li>
         <li><span>2</span><div><strong>Vous remettez la commande</strong><p>Générez le QR ci-dessous : le client le scanne à la livraison et le montant passe en « libéré ».</p></div></li>
-        <li><span>3</span><div><strong>Versement sur votre Mobile Money</strong><p>{wallet?.versementAutomatiqueActif ? 'Le montant libéré est versé automatiquement sur votre compte Mobile Money.' : 'Le virement automatique n’est pas encore activé : l’équipe Orion vous verse vos montants libérés. Contactez le support pour organiser le versement.'}</p></div></li>
+        <li><span>3</span><div><strong>Vous retirez vers votre Mobile Money</strong><p>Quand vous le souhaitez, « Retirer mes gains » ci-dessous envoie le montant libéré sur votre T-Money ou Flooz via FedaPay.</p></div></li>
       </ol>
     </section>
+
+    {session?.token ? <WithdrawalPanel token={session.token} onChanged={refresh} /> : null}
 
     {error ? <p className="auth-error" role="alert">{error}</p> : null}
     {qr ? <section className="panel handover-qr-panel"><div><p className="eyebrow">COMMANDE #{qr.venteId}</p><h2>QR de remise</h2><p>Le client doit le scanner depuis son compte Orion pour libérer les fonds.</p><img src={qr.qrDataUrl} alt={`QR de remise pour la commande ${qr.venteId}`} width="240" height="240" /><a className="button button-dark" href={qr.qrDataUrl} download={`orion-commande-${qr.venteId}-qr.png`}><Download size={15} /> Télécharger le QR</a></div></section> : null}
