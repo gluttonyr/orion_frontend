@@ -152,7 +152,7 @@ const opportunities: Opportunity[] = [
   },
   {
     id: "atelier",
-    label: "PROJET RÉMUNÉRÉ",
+    label: "Projet rémunéré",
     title: "L'Atelier N°7 prépare sa collection d'automne",
     description: "Une mission éditoriale autour de la matière, du geste et du temps long.",
     meta: "Lyon · 1 semaine",
@@ -161,7 +161,7 @@ const opportunities: Opportunity[] = [
   },
   {
     id: "common",
-    label: "RÉSEAU ORION",
+    label: "Réseau Orion",
     title: "Rencontrez des profils qui vous ressemblent",
     description: "Des expertises complémentaires, réunies autour d'idées qui comptent.",
     meta: "Communauté · 12 nouveaux",
@@ -177,13 +177,13 @@ const marketplaceItems = [
 ];
 
 const sectionTitles: Record<Section, { eyebrow: string; title: string; description: string }> = {
-  home: { eyebrow: "MARDI 19 AOÛT 2026", title: "Bonjour, Jean", description: "Voici ce qui mérite votre attention aujourd'hui." },
+  home: { eyebrow: "Mardi 19 août 2026", title: "Bonjour, Jean", description: "Voici ce qui mérite votre attention aujourd'hui." },
   marketplace: { eyebrow: "DÉCOUVRIR", title: "Marketplace", description: "Des objets, des idées et des savoir-faire sélectionnés pour vous." },
-  opportunities: { eyebrow: "FAIRE GRANDIR LES IDÉES", title: "Opportunités", description: "Des projets qui cherchent les bonnes personnes, au bon moment." },
-  messages: { eyebrow: "VOTRE RÉSEAU", title: "Messages", description: "Poursuivez les conversations qui font avancer vos projets." },
-  wallet: { eyebrow: "VOTRE ACTIVITÉ", title: "Portefeuille", description: "Un aperçu simple de vos revenus, dépenses et mouvements." },
-  analytics: { eyebrow: "VUE D'ENSEMBLE", title: "Analytiques", description: "Comprenez ce qui crée le plus de valeur dans votre espace Orion." },
-  orders: { eyebrow: "VOTRE PARCOURS D'ACHAT", title: "Mes commandes", description: "Retrouvez les commandes et les achats associés à votre compte." },
+  opportunities: { eyebrow: "Faire grandir les idées", title: "Opportunités", description: "Des projets qui cherchent les bonnes personnes, au bon moment." },
+  messages: { eyebrow: "Votre réseau", title: "Messages", description: "Poursuivez les conversations qui font avancer vos projets." },
+  wallet: { eyebrow: "Votre activité", title: "Portefeuille", description: "Un aperçu simple de vos revenus, dépenses et mouvements." },
+  analytics: { eyebrow: "Vue d'ensemble", title: "Analytiques", description: "Comprenez ce qui crée le plus de valeur dans votre espace Orion." },
+  orders: { eyebrow: "Votre parcours d'achat", title: "Mes commandes", description: "Retrouvez les commandes et les achats associés à votre compte." },
   users: { eyebrow: "ADMINISTRATION", title: "Utilisateurs", description: "Consultez les comptes inscrits sur Orion." },
   reports: { eyebrow: "MODÉRATION", title: "Signalements", description: "Surveillez les boutiques signalées et réglez les incidents rapidement." },
   settings: { eyebrow: "ADMINISTRATION", title: "Réglages du site", description: "Choisissez les images affichées sur la page d’accueil." },
@@ -266,7 +266,7 @@ function Sidebar({ pathname, role, onRoute }: { activeSection: Section; pathname
       </div>
       <div className="sidebar-profile"><Avatar initials={initials} avatarClass="avatar-burgundy" size="default" /><div className="min-w-0"><p className="sidebar-profile-name">{displayName}</p><p className="sidebar-profile-role">{roleLabel(role)} · Orion</p></div><ChevronDown size={15} strokeWidth={1.8} className="sidebar-chevron" /></div>
       {role === "COMMERCANT" ? <button type="button" className="sidebar-store-switcher" onClick={() => onRoute("/store-selection")}><span className="sidebar-store-icon"><Store size={14} /></span><span><small>Boutique active</small><strong>{activeStoreName || (activeStoreId ? "Chargement…" : "Sélectionner une boutique")}</strong></span><ChevronDown size={14} /></button> : null}
-      <nav className="sidebar-nav" aria-label="Navigation principale"><p className="sidebar-label">{role === "ADMIN" ? "ESPACE ADMIN" : role === "COMMERCANT" ? "ESPACE COMMERCE" : "ESPACE ENTREPRENEUR"}</p>{navItems.map((item) => { const Icon = item.icon; const isActive: boolean = pathname === item.path || (item.path !== "/dashboard" && pathname.startsWith(item.path)); return <button type="button" key={item.id} className={`sidebar-nav-item ${isActive ? "is-active" : ""}`} onClick={() => onRoute(item.path)}><Icon size={18} strokeWidth={isActive ? 2.2 : 1.8} /><span>{item.label}</span>{item.badge ? <span className={`sidebar-badge ${isActive ? "is-active" : ""}`}>{item.badge}</span> : null}</button>; })}</nav>
+      <nav className="sidebar-nav" aria-label="Navigation principale"><p className="sidebar-label">{role === "ADMIN" ? "Espace admin" : role === "COMMERCANT" ? "Espace commerce" : "Espace entrepreneur"}</p>{navItems.map((item) => { const Icon = item.icon; const isActive: boolean = pathname === item.path || (item.path !== "/dashboard" && pathname.startsWith(item.path)); return <button type="button" key={item.id} className={`sidebar-nav-item ${isActive ? "is-active" : ""}`} onClick={() => onRoute(item.path)}><Icon size={18} strokeWidth={isActive ? 2.2 : 1.8} /><span>{item.label}</span>{item.badge ? <span className={`sidebar-badge ${isActive ? "is-active" : ""}`}>{item.badge}</span> : null}</button>; })}</nav>
       <div className="sidebar-bottom"><div className="sidebar-version"><span className="version-dot" /> Orion 2.4.0 <span className="version-status">à jour</span></div></div>
     </aside>
   );
@@ -503,7 +503,7 @@ function SellerHomeView({ onNavigate, conversations, onOpenConversation, session
   const summary = analytics?.summary;
   return <div className="view-stack seller-home-view">
     <section className="seller-overview-grid">
-      <article className="seller-overview-card seller-overview-primary"><span>CHIFFRE D’AFFAIRES · CE MOIS</span><strong>{loading ? "…" : formatCfa(summary?.revenue ?? 0)}</strong><p>{loading ? "Chargement des ventes…" : `${summary?.orderCount ?? 0} commande${summary?.orderCount === 1 ? "" : "s"} payée${summary?.orderCount === 1 ? "" : "s"} · ${summary?.unitsSold ?? 0} article${summary?.unitsSold === 1 ? "" : "s"} vendu${summary?.unitsSold === 1 ? "" : "s"}`}</p><button type="button" onClick={() => onNavigate("analytics")}>Voir les analyses <ArrowUpRight size={14} /></button></article>
+      <article className="seller-overview-card seller-overview-primary"><span>Chiffre d’affaires · ce mois</span><strong>{loading ? "…" : formatCfa(summary?.revenue ?? 0)}</strong><p>{loading ? "Chargement des ventes…" : `${summary?.orderCount ?? 0} commande${summary?.orderCount === 1 ? "" : "s"} payée${summary?.orderCount === 1 ? "" : "s"} · ${summary?.unitsSold ?? 0} article${summary?.unitsSold === 1 ? "" : "s"} vendu${summary?.unitsSold === 1 ? "" : "s"}`}</p><button type="button" onClick={() => onNavigate("analytics")}>Voir les analyses <ArrowUpRight size={14} /></button></article>
       <article className="seller-overview-card"><span>Produits en catalogue</span><strong>{loading ? "…" : productCount}</strong><p>Produits associés à votre compte vendeur</p><button type="button" onClick={() => onNavigate("marketplace")}>Gérer mes produits <ArrowUpRight size={14} /></button></article>
       <article className="seller-overview-card"><span>Opportunités publiées</span><strong>{loading ? "…" : activeMissionCount}</strong><p>Vos missions ouvertes et payées</p><button type="button" onClick={() => onNavigate("opportunities")}>Voir mes opportunités <ArrowUpRight size={14} /></button></article>
     </section>
@@ -521,7 +521,7 @@ function MarketplaceView({ onNavigate }: { onNavigate: (section: Section) => voi
 
 function OpportunitiesView({ onNavigate }: { onNavigate: (section: Section) => void }) {
   return (
-    <div className="view-stack"><div className="opportunities-featured"><div><span className="hero-stamp">Orion open call</span><h2>Le prochain projet<br /><em>commence ici.</em></h2><p>Chaque semaine, nous réunissons des personnes curieuses autour de missions qui ont du sens.</p><button type="button" className="button button-cream" onClick={() => onNavigate("messages")}>Parler à l'équipe <ArrowUpRight size={16} /></button></div><div className="featured-people"><span className="float-note note-one">design</span><span className="float-note note-two">stratégie</span><div className="people-collage"><div className="person-card person-card-one" /><div className="person-card person-card-two" /><div className="person-card person-card-three" /></div></div></div><div className="filter-row"><span className="filter-caption">12 résultats</span><div className="filter-pills"><button type="button" className="filter-pill is-active">Pour vous</button><button type="button" className="filter-pill">Récent</button><button type="button" className="filter-pill">À distance</button><button type="button" className="filter-pill">Rémunéré</button></div><button type="button" className="sort-button">Trier par <strong>Pertinence</strong><ChevronDown size={14} /></button></div><div className="opportunities-list">{opportunities.concat([{ id: "network", label: "MISSION COURTE", title: "Un regard extérieur pour un lieu vivant", description: "Aidez la librairie La Traverse à repenser son accueil et sa programmation.", meta: "Bordeaux · 2 jours", image: "https://images.unsplash.com/photo-1526243741027-444d633d7365?auto=format&fit=crop&w=900&q=88", accent: "blue" }]).map((opportunity) => <OpportunityCard key={opportunity.id} opportunity={opportunity} onSelect={() => onNavigate("messages")} />)}</div></div>
+    <div className="view-stack"><div className="opportunities-featured"><div><span className="hero-stamp">Orion open call</span><h2>Le prochain projet<br /><em>commence ici.</em></h2><p>Chaque semaine, nous réunissons des personnes curieuses autour de missions qui ont du sens.</p><button type="button" className="button button-cream" onClick={() => onNavigate("messages")}>Parler à l'équipe <ArrowUpRight size={16} /></button></div><div className="featured-people"><span className="float-note note-one">design</span><span className="float-note note-two">stratégie</span><div className="people-collage"><div className="person-card person-card-one" /><div className="person-card person-card-two" /><div className="person-card person-card-three" /></div></div></div><div className="filter-row"><span className="filter-caption">12 résultats</span><div className="filter-pills"><button type="button" className="filter-pill is-active">Pour vous</button><button type="button" className="filter-pill">Récent</button><button type="button" className="filter-pill">À distance</button><button type="button" className="filter-pill">Rémunéré</button></div><button type="button" className="sort-button">Trier par <strong>Pertinence</strong><ChevronDown size={14} /></button></div><div className="opportunities-list">{opportunities.concat([{ id: "network", label: "Mission courte", title: "Un regard extérieur pour un lieu vivant", description: "Aidez la librairie La Traverse à repenser son accueil et sa programmation.", meta: "Bordeaux · 2 jours", image: "https://images.unsplash.com/photo-1526243741027-444d633d7365?auto=format&fit=crop&w=900&q=88", accent: "blue" }]).map((opportunity) => <OpportunityCard key={opportunity.id} opportunity={opportunity} onSelect={() => onNavigate("messages")} />)}</div></div>
   );
 }
 
@@ -614,7 +614,7 @@ function AppContent() {
   const role: UserRole = session?.role ?? "UTILISATEUR";
   const managementPage = getManagementPageCopy(location.pathname, role);
   const pageCopy = managementPage ?? (activeSection === "home" ? {
-    eyebrow: new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).toLocaleUpperCase("fr-FR"),
+    eyebrow: new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (letter) => letter.toLocaleUpperCase("fr-FR")),
     title: `Bonjour, ${session?.name?.split(/\s+/)[0] ?? ""}`.trim(),
     description: role === "COMMERCANT" ? "Voici les ventes et l’activité réelle de votre boutique." : "Retrouvez vos achats, vos candidatures et vos conversations.",
   } : null);

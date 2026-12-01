@@ -82,7 +82,7 @@ export function ForgotPasswordPage() {
   };
 
   return <ResetLayout step={0}>
-    <span className="public-kicker">ÉTAPE 1 SUR 3 · MOT DE PASSE OUBLIÉ</span>
+    <span className="public-kicker">Étape 1 sur 3 · mot de passe oublié</span>
     <h1>Mot de passe<br /><em>oublié ?</em></h1>
     <p>Indiquez l’adresse e-mail de votre compte. Nous vous enverrons un code à 6 chiffres pour choisir un nouveau mot de passe.</p>
     <form onSubmit={submit} noValidate>
@@ -214,7 +214,7 @@ export function VerifyResetCodePage() {
   const seconds = String(expiresIn % 60).padStart(2, "0");
 
   return <ResetLayout step={1}>
-    <span className="public-kicker">ÉTAPE 2 SUR 3 · VÉRIFICATION</span>
+    <span className="public-kicker">Étape 2 sur 3 · vérification</span>
     <h1>Vérifiez votre<br /><em>boîte mail.</em></h1>
     <p>Nous avons envoyé un code à 6 chiffres à <strong className="reset-email">{maskEmail(flow.email)}</strong>. Pensez à vérifier vos courriers indésirables.</p>
     <form onSubmit={submit}>
@@ -272,7 +272,7 @@ export function NewPasswordPage() {
   );
 
   return <ResetLayout step={2}>
-    <span className="public-kicker">ÉTAPE 3 SUR 3 · NOUVEAU MOT DE PASSE</span>
+    <span className="public-kicker">Étape 3 sur 3 · nouveau mot de passe</span>
     <h1>Choisissez un<br /><em>mot de passe.</em></h1>
     <p>Créez un mot de passe que vous n’utilisez nulle part ailleurs pour le compte <strong className="reset-email">{maskEmail(flow.email)}</strong>.</p>
     <form onSubmit={submit}>

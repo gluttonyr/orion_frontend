@@ -19,7 +19,7 @@
 @keyframes seller-wallet-spin { to { transform: rotate(360deg); } }
 
 .seller-wallet-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.seller-wallet-metric { display: flex; align-items: flex-start; gap: 14px; border: 1px solid #e2e3e8; border-radius: 14px; background: #f7f8fa; padding: 18px; }
+.seller-wallet-metric { display: flex; align-items: flex-start; gap: 14px; border: 1px solid #e2e3e8; border-radius: 14px; background: var(--surface); padding: 18px; }
 .seller-wallet-metric-icon { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border-radius: 11px; }
 .seller-wallet-metric.is-pending .seller-wallet-metric-icon { background: #f6ecd2; color: #96732e; }
 .seller-wallet-metric.is-released .seller-wallet-metric-icon { background: #e2eee2; color: #3f7a52; }
@@ -38,7 +38,7 @@
 .seller-wallet-howto strong { color: #30333d; font-size: 14px; }
 .seller-wallet-howto p { margin: 3px 0 0; color: #6d738a; font-size: 13.5px; line-height: 1.5; }
 
-.seller-wallet-orders { border: 1px solid #e2e3e8; border-radius: 16px; background: #f7f8fa; padding: 22px; }
+.seller-wallet-orders { border: 1px solid #e2e3e8; border-radius: 16px; background: var(--surface); padding: 22px; }
 .seller-wallet-orders-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .seller-wallet-orders-heading h2 { margin: 6px 0 0; color: #1e2026; font-family: var(--font-display); font-size: 24px; font-weight: 500; letter-spacing: -0.03em; }
 .seller-wallet-orders-heading > span { color: #888da2; font-size: 13.5px; }
@@ -81,7 +81,7 @@ html[data-theme="dark"] :is(.seller-wallet-metric strong, .seller-wallet-orders-
 
 /* Retraits vers Mobile Money */
 .withdrawal { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 16px; align-items: start; }
-.withdrawal-form-card, .withdrawal-history { border: 1px solid #e2e3e8; border-radius: 16px; background: #f7f8fa; padding: 22px; }
+.withdrawal-form-card, .withdrawal-history { border: 1px solid #e2e3e8; border-radius: 16px; background: var(--surface); padding: 22px; }
 .withdrawal-heading { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
 .withdrawal-heading h3, .withdrawal-history-heading h3 { margin: 0; color: #1e2026; font-size: 17px; font-weight: 800; }
 .withdrawal-heading p { margin: 4px 0 0; color: #797f96; font-size: 14px; }

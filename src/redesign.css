@@ -694,3 +694,226 @@ html[data-theme="dark"] .public-site-shell .public-secondary-button {
   border-color: var(--ink-2);
   color: var(--ink);
 }
+
+/* =========================================================
+ * Tableau de bord (commerçant, entrepreneur, admin)
+ * ========================================================= */
+.app-frame {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+.app-frame :is(h1, h2, h3) {
+  font-family: var(--font-display);
+  font-style: normal;
+}
+
+.app-frame :is(h1, h2, h3) em {
+  color: inherit;
+  font-style: normal;
+}
+
+/* Libellés au-dessus des titres : discrets, en casse normale */
+.app-frame :is(.eyebrow, .sidebar-label, .hero-stamp, .seller-overview-card > span, .seller-analytics-kpis article > span, .sidebar-store-switcher small) {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Barre latérale */
+.app-frame .sidebar-shell {
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.app-frame .sidebar-shell::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 8px;
+  background: var(--wax-pattern) repeat-x left center / auto 100%;
+  content: "";
+}
+
+.app-frame .sidebar-label {
+  margin-top: 6px;
+  padding-left: 11px;
+}
+
+.app-frame .sidebar-nav-item {
+  min-height: 40px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.app-frame .sidebar-nav-item:hover {
+  background: var(--paper);
+  color: var(--ink);
+  transform: none;
+}
+
+.app-frame .sidebar-nav-item.is-active {
+  background: var(--bordeaux-soft);
+  color: var(--bordeaux);
+  font-weight: 650;
+}
+
+.app-frame .sidebar-badge {
+  border-radius: 999px;
+  background: var(--safran);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.app-frame :is(.sidebar-profile, .sidebar-store-switcher) {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+
+.app-frame .workspace-pill {
+  border-color: var(--line);
+  background: var(--paper);
+  color: var(--ink-2);
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+/* Barre du haut */
+.app-frame .topbar {
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+}
+
+.app-frame .search-field {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+
+/* Titres de page */
+.app-frame .page-header h1,
+.app-frame .management-heading h2 {
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.app-frame .page-header h1 {
+  font-size: clamp(30px, 3vw, 42px);
+}
+
+.app-frame .management-heading h2 {
+  font-size: clamp(26px, 2.6vw, 34px);
+}
+
+.app-frame :is(.page-description, .management-heading p) {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.app-frame :is(.section-heading h2, .panel-heading h2) {
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+/* Cartes et panneaux : blancs, bordure fine, sans ombre */
+.app-frame :is(.panel, .form-card, .subscription-checkout-card, .management-kpi, .seller-overview-card, .quick-action-card, .admin-dashboard-panel) {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.app-frame .quick-action-card:hover {
+  border-color: var(--ink-2);
+  box-shadow: none;
+  transform: none;
+}
+
+.app-frame .quick-action-card strong {
+  color: var(--ink);
+  font-size: 14.5px;
+}
+
+.app-frame .quick-action-card small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Chiffre clé : le seul bloc coloré de l'accueil du tableau de bord */
+.app-frame .seller-overview-card.seller-overview-primary {
+  border-color: var(--bordeaux);
+  background: var(--bordeaux);
+  color: #fff;
+}
+
+.app-frame .seller-overview-card.seller-overview-primary > :is(span, p) {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.app-frame .seller-overview-card.seller-overview-primary > strong {
+  color: #fff;
+}
+
+.app-frame .seller-overview-card.seller-overview-primary > button {
+  color: var(--safran);
+}
+
+.app-frame .seller-overview-card > strong,
+.app-frame .management-kpi strong,
+.app-frame .stat-card-content strong {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.app-frame .seller-overview-card > p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Boutons du tableau de bord */
+.app-frame .button {
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.app-frame .button-dark {
+  background: var(--bordeaux);
+  color: #fff;
+}
+
+.app-frame .button-quiet {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.app-frame .button-quiet:hover {
+  background: var(--paper);
+}
+
+.app-frame :is(.text-link, .seller-overview-card > button) {
+  color: var(--bordeaux);
+  font-weight: 650;
+}
+
+/* Mode sombre du tableau de bord */
+html[data-theme="dark"] .app-frame .seller-overview-card.seller-overview-primary {
+  border-color: #6d1530;
+  background: #6d1530;
+}
+
+html[data-theme="dark"] .app-frame .button-dark {
+  background: #a51d47;
+}

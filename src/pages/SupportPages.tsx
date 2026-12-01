@@ -99,7 +99,7 @@ export function HelpPage() {
   }, [categories, query, active]);
 
   return <><main className="support-page">
-    <SupportHero kicker="CENTRE D’AIDE ORION" title="Comment pouvons-nous t’aider ?" copy="Trouve une réponse rapide, ou écris-nous directement.">
+    <SupportHero kicker="Centre d’aide Orion" title="Comment pouvons-nous t’aider ?" copy="Trouve une réponse rapide, ou écris-nous directement.">
       <label className="support-search"><Search size={17} /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Paiement, commande, boutique, compte…" aria-label="Rechercher dans l’aide" /></label>
     </SupportHero>
     <div className="support-body">
@@ -121,7 +121,7 @@ export function HelpPage() {
 
 export function ConditionsPage() {
   return <><main className="support-page">
-    <SupportHero kicker="CONDITIONS D’UTILISATION" title="Les règles d’Orion" copy={`Dernière mise à jour : ${CONDITIONS_LAST_UPDATE}. Elles protègent les acheteurs, les commerçants et la plateforme.`} />
+    <SupportHero kicker="Conditions d’utilisation" title="Les règles d’Orion" copy={`Dernière mise à jour : ${CONDITIONS_LAST_UPDATE}. Elles protègent les acheteurs, les commerçants et la plateforme.`} />
     <div className="support-body">
     <div className="conditions-layout">
       <nav className="conditions-toc" aria-label="Sommaire"><div className="conditions-toc-heading"><FileText size={15} /><strong>Sommaire</strong></div><ol>{CONDITIONS.map((article, index) => <li key={article.id}><a href={`#${article.id}`}><span>{String(index + 1).padStart(2, "0")}</span>{article.title}</a></li>)}</ol></nav>
