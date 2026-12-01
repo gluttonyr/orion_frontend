@@ -2030,9 +2030,8 @@ html[data-theme="dark"] .app-frame textarea { background-color: #20232b; border-
   font-style: normal;
 }
 
-#root :is(h1, h2, h3) {
+:where(h1, h2, h3) {
   font-family: var(--font-display);
-  font-optical-sizing: auto;
 }
 
 .client-dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 20px 0 4px; }

@@ -108,7 +108,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
   );
 
   return <main className="auth-shell">
-    <div className="auth-visual"><OrionBrand tone="light" /><h1>Vos achats, votre boutique et vos missions au même endroit.</h1><p>Paiement par Mobile Money, retraits vers votre compte, messagerie avec les commerçants.</p></div>
+    <div className="auth-visual"><OrionBrand tone="light" /><h1>Le marché d’ici, en ligne.</h1><p>Achetez, vendez ou trouvez une mission. Paiement et retraits par Mobile Money.</p></div>
     <div className="auth-form-side"><header className="auth-form-header"><Link to="/" className="auth-close" aria-label="Fermer"><X size={19} /></Link></header><div className="auth-form-wrap">
       {register ? <span className="public-kicker">{registrationStep === 1 ? "Étape 1 sur 2 · vos informations" : "Étape 2 sur 2 · votre projet"}</span> : null}<h1>{register ? registrationStep === 1 ? "Créer votre espace." : "Bienvenue sur Orion." : "Ravi de vous revoir."}</h1><p>{register ? registrationStep === 1 ? "Renseignez vos informations de compte pour continuer." : "Choisissez ce que vous souhaitez faire sur Orion pour finaliser votre inscription." : "Connectez-vous pour retrouver vos boutiques, vos messages et vos opportunités."}</p>
       <form onSubmit={submit}>

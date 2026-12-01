@@ -253,7 +253,7 @@ export function PublicFooter() {
 }
 
 export function HomePage() {
-  const { products } = useOrion();
+  const { products, session } = useOrion();
   const catalog = products;
   const [siteSettings, setSiteSettings] = useState<{ heroImages: string[]; carouselProductIds: number[] }>({ heroImages: [], carouselProductIds: [] });
   const [activeSlide, setActiveSlide] = useState(0);
@@ -290,24 +290,27 @@ export function HomePage() {
 
   return <>
     <main className="public-home">
-      <section className="public-home-hero">
-        <div className="public-hero-copy">
-          <h1>Le marché en ligne des commerçants et des talents d’ici.</h1>
-          <p>Achetez auprès de boutiques vérifiées et payez par Mobile Money. Vous vendez ? Ouvrez votre boutique. Vous cherchez du travail ? Postulez aux missions des commerçants.</p>
-          <div className="public-hero-actions"><Link to="/marketplace" className="public-primary-button">Explorer le marketplace</Link><Link to="/opportunities" className="public-secondary-button">Voir les opportunités</Link></div>
-          <ul className="public-trust-line">
-            <li><ShieldCheck size={20} /><span><strong>Paiement sécurisé</strong><small>Mobile Money et carte via FedaPay</small></span></li>
-            <li><Truck size={20} /><span><strong>Livraison suivie</strong><small>Code de remise à la réception</small></span></li>
-            <li><Headphones size={20} /><span><strong>Service client</strong><small>À votre écoute 7j/7</small></span></li>
-          </ul>
-        </div>
-        <div className="public-hero-stall" aria-label="Une sélection de produits Orion">
-          {heroImages.length
-            ? heroImages.slice(0, 3).map((image, index) => <Link to="/marketplace" className={`stall-item stall-item-${index + 1}`} key={`${image}-${index}`} aria-label={`Découvrir le visuel ${index + 1}`}><img src={getUploadUrl(image)} alt="" /></Link>)
-            : slides.slice(0, 3).map((product, index) => <Link to={`/product/${product.id}`} className={`stall-item stall-item-${index + 1}`} key={product.id}><img src={product.image} alt="" /><span className="stall-tag"><span>{product.name}</span><strong>{formatCfa(getSellingPrice(product))}</strong></span></Link>)}
+      <section className="sign-hero">
+        <div className="sign-hero-inner">
+          <h1 className="sign-title">Le marché d’ici, en ligne.</h1>
+          <p className="sign-lead">Les produits, les boutiques et les talents du Togo au même endroit. Paiement par Mobile Money.</p>
+          <nav className="sign-doors" aria-label="Que voulez-vous faire ?">
+            <Link to="/marketplace" className="sign-door door-acheter"><strong>Acheter</strong><span>{catalog.length} produit{catalog.length > 1 ? "s" : ""} en vente</span></Link>
+            <Link to={session ? "/dashboard" : "/register"} className="sign-door door-vendre"><strong>Vendre</strong><span>Ouvrir ma boutique</span></Link>
+            <Link to="/opportunities" className="sign-door door-travailler"><strong>Travailler</strong><span>{opportunities.length} mission{opportunities.length > 1 ? "s" : ""} ouverte{opportunities.length > 1 ? "s" : ""}</span></Link>
+          </nav>
         </div>
       </section>
-      <div className="wax-band" aria-hidden="true" />
+      <section className="vitrine" aria-label="En vitrine">
+        {heroImages.length
+          ? heroImages.slice(0, 4).map((image, index) => <Link to="/marketplace" className="vitrine-item" key={`${image}-${index}`} aria-label={`Découvrir le visuel ${index + 1}`}><img src={getUploadUrl(image)} alt="" /></Link>)
+          : slides.slice(0, 4).map((product) => <Link to={`/product/${product.id}`} className="vitrine-item" key={product.id}><img src={product.image} alt="" loading="lazy" /><span className="price-tag"><span>{product.name}</span><strong>{formatCfa(getSellingPrice(product))}</strong></span></Link>)}
+      </section>
+      <ul className="sign-trust" aria-label="Pourquoi acheter sur Orion">
+        <li><ShieldCheck size={20} aria-hidden="true" /><span><strong>Argent protégé</strong> jusqu’à la remise du colis</span></li>
+        <li><Truck size={20} aria-hidden="true" /><span><strong>Remise par code QR</strong> à la livraison</span></li>
+        <li><Headphones size={20} aria-hidden="true" /><span><strong>Service client</strong> 7j/7</span></li>
+      </ul>
       {featured ? <section className="home-featured-carousel" aria-label="Produits à la une">
         <button type="button" className="home-carousel-arrow home-carousel-prev" aria-label="Produit précédent" onClick={() => moveSlide(-1)}><ArrowLeft size={22} /></button>
         <div className="home-carousel-copy"><span className="home-carousel-badge">{getSellingPrice(featured) < featured.price ? "Promotion" : "À découvrir"}</span><span className="home-carousel-category">{featured.category}</span><h2>{featured.name}</h2><ProductPrice product={featured} className="home-carousel-price" /><Link to={`/product/${featured.id}`} className="home-carousel-cta">Voir le produit <ArrowRight size={18} /></Link></div>
