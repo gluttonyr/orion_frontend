@@ -91,14 +91,14 @@
 
 .public-site-shell .public-primary-button,
 .auth-shell .public-primary-button {
-  background: var(--bleu);
+  background: var(--bordeaux);
   color: #fff;
 }
 
 @media (hover: hover) {
   .public-site-shell .public-primary-button:hover,
   .auth-shell .public-primary-button:hover {
-    background: var(--bleu-deep);
+    background: var(--bordeaux-deep);
     color: #fff;
   }
 }
@@ -110,7 +110,7 @@
 }
 
 .public-site-shell .public-text-link {
-  color: var(--bleu);
+  color: var(--bordeaux);
   font-size: 15px;
   font-weight: 700;
   text-decoration: underline;
@@ -147,7 +147,7 @@
 .public-site-shell .public-nav a[aria-current="page"]::after,
 .public-site-shell .public-nav a:hover::after {
   height: 3px;
-  background: var(--jaune);
+  background: var(--ocre);
 }
 
 .public-site-shell .public-header-search {
@@ -159,7 +159,7 @@
 }
 
 .public-site-shell .public-header-search:focus-within {
-  border-color: var(--bleu);
+  border-color: var(--bordeaux);
   background: var(--surface);
 }
 
@@ -168,8 +168,8 @@
 }
 
 .public-site-shell .public-cart-button b {
-  background: var(--jaune);
-  color: #16171c;
+  background: var(--ocre);
+  color: #141414;
 }
 
 .public-site-shell .public-nav {
@@ -193,116 +193,203 @@
 }
 
 /* =========================================================
- * Accueil : l'enseigne et ses trois portes
+ * Accueil : fond blanc, titre d'enseigne, produit sous une arche,
+ * motifs peints autour, frise, puis trois portes dessinées
  * ========================================================= */
-.sign-hero {
-  background: var(--bleu);
-  color: #fff;
+.home-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
 }
 
-html[data-theme="dark"] .sign-hero {
-  background: #1a2f8f;
-}
-
-.sign-hero-inner {
+.home-hero-inner {
+  display: grid;
   width: min(1240px, calc(100% - 48px));
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: 48px;
   margin: 0 auto;
-  padding: 64px 0 56px;
+  padding: 56px 0 40px;
 }
 
 .public-site-shell .sign-title {
-  max-width: 16ch;
-  margin: 0 0 16px;
-  color: #fff;
+  max-width: 13ch;
+  margin: 0 0 20px;
+  color: var(--ink);
   font-family: var(--font-sign);
-  font-size: clamp(38px, 6.2vw, 80px);
+  font-size: clamp(40px, 6vw, 84px);
   font-weight: 400;
   letter-spacing: 0;
-  line-height: 1;
+  line-height: 0.98;
 }
 
 .sign-lead {
-  max-width: 52ch;
-  margin: 0 0 36px;
-  color: #dfe5ff;
+  max-width: 46ch;
+  margin: 0 0 30px;
+  color: var(--ink-2);
   font-size: 19px;
   line-height: 1.55;
 }
 
+.public-site-shell .home-hero .public-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.home-hero-art {
+  position: relative;
+  display: grid;
+  min-height: 460px;
+  place-items: center;
+}
+
+/* L'arche des portes des takienta du Koutammakou */
+.hero-arch {
+  position: relative;
+  z-index: 1;
+  width: min(360px, 100%);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 6px solid var(--bordeaux);
+  border-radius: 999px 999px var(--radius-lg) var(--radius-lg);
+  background: var(--paper);
+}
+
+.hero-arch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-sun {
+  position: absolute;
+  top: 0;
+  right: 2%;
+  z-index: 2;
+  color: var(--bordeaux);
+}
+
+.hero-spiral {
+  position: absolute;
+  bottom: 18px;
+  left: 4%;
+  color: var(--ink);
+}
+
+.hero-frieze {
+  display: block;
+  color: var(--bordeaux);
+}
+
+/* Animation unique de la page : les motifs se peignent à l'arrivée */
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero .painted-motif {
+    animation: motif-in 700ms var(--ease-out) both;
+  }
+
+  .home-hero .hero-spiral {
+    animation-delay: 120ms;
+  }
+
+  @keyframes motif-in {
+    from {
+      opacity: 0;
+      transform: scale(0.85) rotate(-12deg);
+    }
+  }
+}
+
+/* Les trois portes */
 .sign-doors {
   display: grid;
+  width: min(1240px, calc(100% - 48px));
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
+  margin: 32px auto 0;
 }
 
 .sign-door {
-  display: flex;
-  min-height: 148px;
-  flex-direction: column;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 4px 18px;
+  min-height: 132px;
   border-radius: var(--radius-lg);
   padding: 20px 22px;
   text-decoration: none;
 }
 
+.sign-door .door-drawing {
+  grid-row: 1 / 3;
+}
+
 .sign-door strong {
+  align-self: end;
   font-family: var(--font-sign);
-  font-size: clamp(24px, 2.6vw, 34px);
+  font-size: clamp(22px, 2.2vw, 30px);
   font-weight: 400;
   line-height: 1;
 }
 
 .sign-door span {
+  align-self: start;
   font-size: 16px;
   font-weight: 700;
 }
 
 .door-acheter {
-  background: var(--jaune);
-  color: #16171c;
+  background: #8a1538;
+  color: #fff;
 }
 
 .door-vendre {
-  background: #0e8a4f;
+  background: #141414;
   color: #fff;
 }
 
 .door-travailler {
+  border: 3px solid #8a1538;
   background: #fff;
-  color: #1d3fbf;
+  color: #8a1538;
+}
+
+.door-acheter span,
+.door-vendre span {
+  color: #f1e3e7;
 }
 
 @media (hover: hover) {
-  .sign-door:hover {
-    outline: 3px solid #fff;
-    outline-offset: 3px;
+  .sign-door:hover .door-drawing {
+    transform: rotate(-4deg) scale(1.04);
   }
+}
 
-  .door-travailler:hover {
-    outline-color: var(--jaune);
-  }
+.sign-door .door-drawing {
+  transition: transform 260ms var(--ease-out);
 }
 
 .sign-door:focus-visible {
-  outline: 3px solid var(--jaune);
+  outline: 3px solid var(--ocre);
   outline-offset: 3px;
 }
 
-/* Vitrine : quatre produits réels avec leur étiquette de prix */
+/* Vitrine : les produits sous des arches */
 .vitrine {
   display: grid;
   width: min(1240px, calc(100% - 48px));
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin: 28px auto 0;
+  gap: 16px;
+  margin: 40px auto 0;
 }
 
 .vitrine-item {
   position: relative;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--line);
+  border-radius: 999px 999px var(--radius-lg) var(--radius-lg);
+  background: var(--paper);
 }
 
 .vitrine-item img {
@@ -319,8 +406,8 @@ html[data-theme="dark"] .sign-hero {
   display: flex;
   flex-direction: column;
   border-radius: var(--radius-sm);
-  background: var(--jaune);
-  color: #16171c;
+  background: #fff;
+  color: #141414;
   padding: 7px 10px 8px;
 }
 
@@ -332,6 +419,7 @@ html[data-theme="dark"] .sign-hero {
 }
 
 .price-tag strong {
+  color: #8a1538;
   font-size: 18px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -342,7 +430,7 @@ html[data-theme="dark"] .sign-hero {
   width: min(1240px, calc(100% - 48px));
   flex-wrap: wrap;
   gap: 12px 32px;
-  margin: 24px auto 0;
+  margin: 28px auto 0;
   padding: 0;
   color: var(--ink-2);
   font-size: 16px;
@@ -357,11 +445,18 @@ html[data-theme="dark"] .sign-hero {
 
 .sign-trust svg {
   flex: 0 0 auto;
-  color: var(--vert);
+  color: var(--bordeaux);
 }
 
 .sign-trust strong {
   color: var(--ink);
+}
+
+/* Trait de pinceau sous les titres de section */
+.brush-underline {
+  display: block;
+  margin-top: 6px;
+  color: var(--ocre);
 }
 
 /* Carrousel « à la une » */
@@ -377,8 +472,8 @@ html[data-theme="dark"] .sign-hero {
 }
 
 .public-site-shell .home-carousel-badge {
-  background: var(--jaune);
-  color: #16171c;
+  background: var(--ocre);
+  color: #141414;
   font-weight: 700;
 }
 
@@ -431,7 +526,7 @@ html[data-theme="dark"] .sign-hero {
 
 .public-site-shell .marketplace-hero {
   border-radius: var(--radius-lg);
-  background: var(--bleu);
+  background: var(--bordeaux);
 }
 
 /* =========================================================
@@ -485,8 +580,8 @@ html[data-theme="dark"] .sign-hero {
 
 .public-site-shell .product-price-display small {
   border-radius: 4px;
-  background: var(--jaune);
-  color: #16171c;
+  background: var(--ocre);
+  color: #141414;
   padding: 1px 6px;
   font-size: 13px;
   font-weight: 700;
@@ -501,8 +596,8 @@ html[data-theme="dark"] .sign-hero {
 }
 
 .public-site-shell .product-discount-badge {
-  background: var(--jaune);
-  color: #16171c;
+  background: var(--ocre);
+  color: #141414;
 }
 
 .public-site-shell .public-product-image .product-featured {
@@ -526,8 +621,8 @@ html[data-theme="dark"] .sign-hero {
 
 @media (hover: hover) {
   .public-site-shell .product-add-button:hover {
-    border-color: var(--bleu);
-    background: var(--bleu);
+    border-color: var(--bordeaux);
+    background: var(--bordeaux);
     color: #fff;
   }
 }
@@ -549,7 +644,7 @@ html[data-theme="dark"] .sign-hero {
 }
 
 .public-site-shell .product-stock.is-out .stock-dot {
-  background: var(--rouge);
+  background: var(--bordeaux);
 }
 
 /* =========================================================
@@ -565,19 +660,19 @@ html[data-theme="dark"] .sign-hero {
 
 @media (hover: hover) {
   .public-site-shell .public-opportunity-card:hover {
-    border-color: var(--bleu);
+    border-color: var(--bordeaux);
   }
 }
 
 .public-site-shell .public-opportunity-placeholder {
-  background: var(--bleu);
-  color: #b9c6ff;
+  background: var(--bordeaux);
+  color: #e9b7c6;
 }
 
 .public-site-shell .public-opportunity-tag {
   border-radius: 4px;
   background: #fff;
-  color: #1d3fbf;
+  color: #8a1538;
   font-weight: 700;
   letter-spacing: 0;
 }
@@ -590,13 +685,13 @@ html[data-theme="dark"] .sign-hero {
 }
 
 .public-site-shell .public-opportunity-meta strong {
-  color: var(--bleu);
+  color: var(--bordeaux);
 }
 
 /* Bandeau « ouvrir sa boutique » : l'enseigne verte */
 .public-site-shell .public-join-banner {
   border-radius: var(--radius-lg);
-  background: #0e8a4f;
+  background: var(--bordeaux-deep);
   color: #fff;
 }
 
@@ -611,24 +706,29 @@ html[data-theme="dark"] .sign-hero {
 
 .public-site-shell .public-join-banner p {
   max-width: 50ch;
-  color: #dcf3e6;
+  color: #d9d9d9;
   font-size: 17px;
 }
 
 .public-site-shell .public-join-banner .public-primary-button {
-  background: var(--jaune);
-  color: #16171c;
+  background: var(--ocre);
+  color: #141414;
 }
 
 .public-site-shell .join-banner-shape {
   border: 0;
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--jaune);
+  background: transparent;
+  color: #fff;
+}
+
+.public-site-shell .join-banner-shape .door-drawing {
+  width: 150px;
+  height: 125px;
 }
 
 /* Pied de page */
 .public-footer {
-  background: #16171c;
+  background: #141414;
 }
 
 .public-footer-brand p,
@@ -639,7 +739,7 @@ html[data-theme="dark"] .sign-hero {
 }
 
 .public-footer-column p {
-  color: var(--jaune);
+  color: var(--ocre);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0;
@@ -652,7 +752,7 @@ html[data-theme="dark"] .sign-hero {
 
 /* Boutique : son nom devient une enseigne */
 .public-site-shell .storefront-hero {
-  background: var(--bleu);
+  background: var(--bordeaux);
 }
 
 .public-site-shell .storefront-hero-art {
@@ -667,7 +767,7 @@ html[data-theme="dark"] .sign-hero {
 }
 
 .auth-visual {
-  background: var(--bleu);
+  background: var(--bordeaux);
 }
 
 .auth-visual h1 {
@@ -682,7 +782,7 @@ html[data-theme="dark"] .sign-hero {
 
 .auth-visual p {
   max-width: 40ch;
-  color: #dfe5ff;
+  color: #f3dce3;
   font-size: 17px;
 }
 
@@ -706,7 +806,7 @@ html[data-theme="dark"] .sign-hero {
 }
 
 .auth-form-wrap :is(input, select, textarea):focus {
-  border-color: var(--bleu);
+  border-color: var(--bordeaux);
   outline: none;
 }
 
@@ -719,7 +819,7 @@ html[data-theme="dark"] .sign-hero {
 .auth-form-wrap .auth-submit {
   min-height: 52px;
   border-radius: var(--radius-md);
-  background: var(--bleu);
+  background: var(--bordeaux);
   box-shadow: none;
 }
 
@@ -754,15 +854,15 @@ html[data-theme="dark"] .sign-hero {
 }
 
 .app-frame .sidebar-nav-item.is-active {
-  background: var(--bleu-soft);
-  color: var(--bleu);
+  background: var(--bordeaux-soft);
+  color: var(--bordeaux);
   font-weight: 700;
 }
 
 .app-frame .sidebar-badge {
   border-radius: 999px;
-  background: var(--jaune);
-  color: #16171c;
+  background: var(--ocre);
+  color: #141414;
   font-size: 12px;
   font-weight: 700;
 }
@@ -868,17 +968,17 @@ html[data-theme="dark"] .sign-hero {
 
 /* Le chiffre d'affaires est la seule enseigne du tableau de bord */
 .app-frame .seller-overview-card.seller-overview-primary {
-  border-color: #1d3fbf;
-  background: #1d3fbf;
+  border-color: #8a1538;
+  background: #8a1538;
   color: #fff;
 }
 
 .app-frame .seller-overview-card.seller-overview-primary > :is(span, p) {
-  color: #dfe5ff;
+  color: #f3dce3;
 }
 
 .app-frame .seller-overview-card.seller-overview-primary > strong {
-  color: var(--jaune);
+  color: var(--ocre);
 }
 
 .app-frame .seller-overview-card.seller-overview-primary > button {
@@ -892,12 +992,12 @@ html[data-theme="dark"] .sign-hero {
 }
 
 .app-frame .button-dark {
-  background: var(--bleu);
+  background: var(--bordeaux);
   color: #fff;
 }
 
 html[data-theme="dark"] .app-frame .button-dark {
-  background: #1d3fbf;
+  background: #8a1538;
 }
 
 .app-frame .button-quiet {
@@ -907,13 +1007,13 @@ html[data-theme="dark"] .app-frame .button-dark {
 }
 
 .app-frame :is(.text-link, .seller-overview-card > button) {
-  color: var(--bleu);
+  color: var(--bordeaux);
   font-weight: 700;
 }
 
 /* Boutons primaires en mode sombre : le bleu de marque, pas le bleu clair du texte */
 html[data-theme="dark"] :is(.public-site-shell, .auth-shell) :is(.public-primary-button, .auth-submit) {
-  background: #1d3fbf;
+  background: #8a1538;
 }
 
 html[data-theme="dark"] .public-site-shell .public-secondary-button {
@@ -925,46 +1025,77 @@ html[data-theme="dark"] .public-site-shell .public-secondary-button {
  * Petits écrans
  * ========================================================= */
 @media (max-width: 900px) {
-  .sign-hero-inner {
+  .home-hero-inner {
     width: calc(100% - 32px);
-    padding: 40px 0 32px;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 32px 0 24px;
+  }
+
+  .home-hero-art {
+    min-height: 0;
+  }
+
+  .hero-arch {
+    width: min(280px, 80%);
+  }
+
+  .hero-sun {
+    width: 96px;
+    height: 96px;
   }
 
   .sign-lead {
-    margin-bottom: 24px;
+    margin-bottom: 22px;
     font-size: 17px;
   }
 
   .sign-doors {
+    width: calc(100% - 32px);
     grid-template-columns: 1fr;
     gap: 10px;
+    margin-top: 20px;
   }
 
   .sign-door {
     min-height: 0;
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 18px;
+    padding: 14px 16px;
   }
 
-  .sign-door strong {
-    font-size: 22px;
-  }
-
-  .sign-door span {
-    font-size: 15px;
-    text-align: right;
+  .sign-door .door-drawing {
+    width: 64px;
+    height: 54px;
   }
 
   .vitrine {
     width: calc(100% - 32px);
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+    margin-top: 28px;
   }
 
   .sign-trust {
     width: calc(100% - 32px);
     flex-direction: column;
   }
+}
+
+.public-footer .footer-frieze {
+  display: block;
+  margin: -57px 0 40px;
+  color: #8a1538;
+}
+
+/* Bandeau de la place de marché : bordeaux, motifs peints en filigrane */
+.public-site-shell .marketplace-hero {
+  background: var(--bordeaux-deep);
+}
+
+.public-site-shell .public-opportunity-placeholder {
+  color: #fff;
+}
+
+.public-site-shell .public-opportunity-placeholder::before,
+.public-site-shell .public-opportunity-placeholder::after {
+  display: none;
 }

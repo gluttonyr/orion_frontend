@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { OrionBrand } from "../components/OrionBrand";
 import { AboutTeam } from "../components/AboutTeam";
+import { BrushUnderline, DoorDrawing, PaintedFrieze, PaintedSpiral, PaintedSun } from "../components/Motifs";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Link, Navigate, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
@@ -180,7 +181,7 @@ function ProductCard({ product, onAdd, marketplace = false, list = false }: { pr
 
 function OpportunityCard({ opportunity }: { opportunity: OpportunityRecord }) {
   return <Link to={`/opportunities/${opportunity.id}`} className="public-opportunity-card">
-    <div className="public-opportunity-placeholder"><BriefcaseBusiness size={42} strokeWidth={1.25} /><span className={`public-opportunity-tag tag-${opportunity.accent}`}>{opportunity.type}</span><span className="public-opportunity-arrow"><ArrowUpRight size={17} /></span></div>
+    <div className="public-opportunity-placeholder"><DoorDrawing kind="travailler" /><span className={`public-opportunity-tag tag-${opportunity.accent}`}>{opportunity.type}</span><span className="public-opportunity-arrow"><ArrowUpRight size={17} /></span></div>
     <div className="public-opportunity-body"><div className="opportunity-company"><span className="company-avatar">{opportunity.company.slice(0, 1)}</span><span>{opportunity.company}</span><BadgeCheck size={14} /></div><h3>{opportunity.title}</h3><div className="public-opportunity-meta"><span><MapPin size={14} /> {opportunity.location}</span><strong>{opportunity.amount}</strong></div></div>
   </Link>;
 }
@@ -244,7 +245,7 @@ export function PublicLayout() {
 }
 
 export function PublicFooter() {
-  return <footer className="public-footer"><div className="public-footer-main"><div className="public-footer-brand"><OrionLogo light /><p>Une marketplace africaine pour découvrir, acheter et faire grandir les idées locales.</p><div className="public-socials" aria-label="Réseaux sociaux">
+  return <footer className="public-footer"><PaintedFrieze className="footer-frieze" /><div className="public-footer-main"><div className="public-footer-brand"><OrionLogo light /><p>Une marketplace africaine pour découvrir, acheter et faire grandir les idées locales.</p><div className="public-socials" aria-label="Réseaux sociaux">
     <a href="https://www.tiktok.com/@reginova_studio" target="_blank" rel="noopener noreferrer" aria-label="TikTok Orion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 7.1a5.2 5.2 0 0 1-3.3-3.8V3h-3.9v12.1a2.8 2.8 0 1 1-2-2.7V8.5a6.7 6.7 0 1 0 5.9 6.6V9.6a9 9 0 0 0 5 1.5V7.2c-.5 0-1.1 0-1.7-.1Z" fill="currentColor" /></svg></a>
     <a href="https://www.instagram.com/reginaldkadanga?utm_source=qr&obrf=aDBmamV2MnpjZGww" target="_blank" rel="noopener noreferrer" aria-label="Instagram Orion"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="17.6" cy="6.7" r="1.2" fill="currentColor" /></svg></a>
     <a href="https://www.linkedin.com/in/reno-graphiste-kadanga-35b21143a?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Orion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.5H2.1V22h3.1V8.5ZM3.7 2A1.8 1.8 0 1 0 3.7 5.6 1.8 1.8 0 0 0 3.7 2ZM22 14.3c0-4.1-2.2-6-5.1-6-2.4 0-3.5 1.3-4.1 2.2V8.5H9.7V22h3.1v-6.7c0-1.8.3-3.5 2.6-3.5s2.4 2 2.4 3.6V22H22v-7.7Z" fill="currentColor" /></svg></a>
@@ -264,6 +265,7 @@ export function HomePage() {
     .map((id) => catalog.find((product) => Number(product.id) === id))
     .filter((product): product is Product => Boolean(product));
   const slides = selectedCarouselProducts.length ? selectedCarouselProducts : catalog.slice(0, 4);
+  const vitrineProducts = catalog.filter((product) => heroImages.length || product.id !== slides[0]?.id).slice(0, 4);
 
   useEffect(() => {
     getMissions().then((response) => setOpportunities(response.map(mapMissionToOpportunity))).catch(() => setOpportunities([]));
@@ -290,21 +292,32 @@ export function HomePage() {
 
   return <>
     <main className="public-home">
-      <section className="sign-hero">
-        <div className="sign-hero-inner">
-          <h1 className="sign-title">Le marché d’ici, en ligne.</h1>
-          <p className="sign-lead">Les produits, les boutiques et les talents du Togo au même endroit. Paiement par Mobile Money.</p>
-          <nav className="sign-doors" aria-label="Que voulez-vous faire ?">
-            <Link to="/marketplace" className="sign-door door-acheter"><strong>Acheter</strong><span>{catalog.length} produit{catalog.length > 1 ? "s" : ""} en vente</span></Link>
-            <Link to={session ? "/dashboard" : "/register"} className="sign-door door-vendre"><strong>Vendre</strong><span>Ouvrir ma boutique</span></Link>
-            <Link to="/opportunities" className="sign-door door-travailler"><strong>Travailler</strong><span>{opportunities.length} mission{opportunities.length > 1 ? "s" : ""} ouverte{opportunities.length > 1 ? "s" : ""}</span></Link>
-          </nav>
+      <section className="home-hero">
+        <div className="home-hero-inner">
+          <div className="home-hero-copy">
+            <h1 className="sign-title">Le marché d’ici, en ligne.</h1>
+            <p className="sign-lead">Les produits, les boutiques et les talents du Togo au même endroit. Paiement par Mobile Money.</p>
+            <div className="public-hero-actions"><Link to="/marketplace" className="public-primary-button">Explorer le marketplace</Link><Link to="/opportunities" className="public-secondary-button">Voir les missions</Link></div>
+          </div>
+          <div className="home-hero-art">
+            <PaintedSun size={150} className="hero-sun" />
+            <PaintedSpiral size={96} className="hero-spiral" />
+            {heroImages.length
+              ? <Link to="/marketplace" className="hero-arch" aria-label="Découvrir le marketplace"><img src={getUploadUrl(heroImages[0])} alt="" /></Link>
+              : slides[0] ? <Link to={`/product/${slides[0].id}`} className="hero-arch"><img src={slides[0].image} alt="" /><span className="price-tag"><span>{slides[0].name}</span><strong>{formatCfa(getSellingPrice(slides[0]))}</strong></span></Link> : null}
+          </div>
         </div>
+        <PaintedFrieze className="hero-frieze" />
       </section>
+      <nav className="sign-doors" aria-label="Que voulez-vous faire ?">
+        <Link to="/marketplace" className="sign-door door-acheter"><DoorDrawing kind="acheter" /><strong>Acheter</strong><span>{catalog.length} produit{catalog.length > 1 ? "s" : ""} en vente</span></Link>
+        <Link to={session ? "/dashboard" : "/register"} className="sign-door door-vendre"><DoorDrawing kind="vendre" /><strong>Vendre</strong><span>Ouvrir ma boutique</span></Link>
+        <Link to="/opportunities" className="sign-door door-travailler"><DoorDrawing kind="travailler" /><strong>Travailler</strong><span>{opportunities.length} mission{opportunities.length > 1 ? "s" : ""} ouverte{opportunities.length > 1 ? "s" : ""}</span></Link>
+      </nav>
       <section className="vitrine" aria-label="En vitrine">
-        {heroImages.length
-          ? heroImages.slice(0, 4).map((image, index) => <Link to="/marketplace" className="vitrine-item" key={`${image}-${index}`} aria-label={`Découvrir le visuel ${index + 1}`}><img src={getUploadUrl(image)} alt="" /></Link>)
-          : slides.slice(0, 4).map((product) => <Link to={`/product/${product.id}`} className="vitrine-item" key={product.id}><img src={product.image} alt="" loading="lazy" /><span className="price-tag"><span>{product.name}</span><strong>{formatCfa(getSellingPrice(product))}</strong></span></Link>)}
+        {(heroImages.length > 1
+          ? heroImages.slice(1, 5).map((image, index) => <Link to="/marketplace" className="vitrine-item" key={`${image}-${index}`} aria-label={`Découvrir le visuel ${index + 2}`}><img src={getUploadUrl(image)} alt="" loading="lazy" /></Link>)
+          : vitrineProducts.map((product) => <Link to={`/product/${product.id}`} className="vitrine-item" key={product.id}><img src={product.image} alt="" loading="lazy" /><span className="price-tag"><span>{product.name}</span><strong>{formatCfa(getSellingPrice(product))}</strong></span></Link>))}
       </section>
       <ul className="sign-trust" aria-label="Pourquoi acheter sur Orion">
         <li><ShieldCheck size={20} aria-hidden="true" /><span><strong>Argent protégé</strong> jusqu’à la remise du colis</span></li>
@@ -319,9 +332,9 @@ export function HomePage() {
         <div className="home-carousel-dots">{slides.map((product, index) => <button type="button" key={product.id} aria-label={`Afficher ${product.name}`} aria-current={index === activeSlide} className={index === activeSlide ? "is-active" : ""} onClick={() => setActiveSlide(index)} />)}</div>
         <button type="button" className="home-carousel-arrow home-carousel-next" aria-label="Produit suivant" onClick={() => moveSlide(1)}><ArrowRight size={22} /></button>
       </section> : null}
-      <section className="public-section public-products-section"><div className="public-section-heading"><div><h2>Choisis pour vous</h2><p>Des produits mis en avant par l’équipe Orion cette semaine.</p></div><Link to="/marketplace" className="public-text-link">Tout le marketplace</Link></div><div className="public-products-grid">{catalog.filter((product) => product.featured).slice(0, 3).map((product) => <ProductCard product={product} key={product.id} />)}</div></section>
-      <section className="public-section public-opportunities-section"><div className="public-section-heading"><div><h2>Missions ouvertes</h2><p>Des commerçants cherchent du renfort : vente, livraison, photo, gestion.</p></div><Link to="/opportunities" className="public-text-link">Toutes les missions</Link></div><div className="public-opportunities-grid">{opportunities.slice(0, 3).map((opportunity) => <OpportunityCard opportunity={opportunity} key={opportunity.id} />)}</div></section>
-      <section className="public-join-banner" id="about"><div><h2>Ouvrez votre boutique sur Orion</h2><p>Publiez vos produits, encaissez par Mobile Money et retirez vos gains quand vous le souhaitez.</p><Link to="/register" className="public-primary-button">Créer mon espace</Link></div><div className="join-banner-shape" aria-hidden="true"><Store size={56} strokeWidth={1.25} /></div></section>
+      <section className="public-section public-products-section"><div className="public-section-heading"><div><h2>Choisis pour vous</h2><BrushUnderline /><p>Des produits mis en avant par l’équipe Orion cette semaine.</p></div><Link to="/marketplace" className="public-text-link">Tout le marketplace</Link></div><div className="public-products-grid">{catalog.filter((product) => product.featured).slice(0, 3).map((product) => <ProductCard product={product} key={product.id} />)}</div></section>
+      <section className="public-section public-opportunities-section"><div className="public-section-heading"><div><h2>Missions ouvertes</h2><BrushUnderline /><p>Des commerçants cherchent du renfort : vente, livraison, photo, gestion.</p></div><Link to="/opportunities" className="public-text-link">Toutes les missions</Link></div><div className="public-opportunities-grid">{opportunities.slice(0, 3).map((opportunity) => <OpportunityCard opportunity={opportunity} key={opportunity.id} />)}</div></section>
+      <section className="public-join-banner" id="about"><div><h2>Ouvrez votre boutique sur Orion</h2><p>Publiez vos produits, encaissez par Mobile Money et retirez vos gains quand vous le souhaitez.</p><Link to="/register" className="public-primary-button">Créer mon espace</Link></div><div className="join-banner-shape" aria-hidden="true"><DoorDrawing kind="vendre" /></div></section>
     </main><PublicFooter />
   </>;
 }
