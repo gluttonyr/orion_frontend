@@ -5,7 +5,6 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { Link, Navigate, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowRight,
-  ArrowLeft,
   ArrowUpRight,
   BadgeCheck,
   Banknote,
@@ -255,59 +254,56 @@ export function PublicFooter() {
 export function HomePage() {
   const { products, session } = useOrion();
   const catalog = products;
-  const [siteSettings, setSiteSettings] = useState<{ heroImages: string[]; carouselProductIds: number[] }>({ heroImages: [], carouselProductIds: [] });
-  const [activeSlide, setActiveSlide] = useState(0);
+  const [carouselProductIds, setCarouselProductIds] = useState<number[]>([]);
   const [opportunities, setOpportunities] = useState<OpportunityRecord[]>([]);
-  const heroImages = Array.isArray(siteSettings.heroImages) ? siteSettings.heroImages : [];
-  const carouselProductIds = Array.isArray(siteSettings.carouselProductIds) ? siteSettings.carouselProductIds : [];
-  const selectedCarouselProducts = carouselProductIds
+  const pickedProducts = carouselProductIds
     .map((id) => catalog.find((product) => Number(product.id) === id))
     .filter((product): product is Product => Boolean(product));
-  const slides = selectedCarouselProducts.length ? selectedCarouselProducts : catalog.slice(0, 4);
-  const heroTrio: Array<{ image: string; product?: Product }> = [
-    ...heroImages.slice(0, 3).map((image) => ({ image: getUploadUrl(image) })),
-    ...catalog.slice(0, Math.max(0, 3 - Math.min(3, heroImages.length))).map((product) => ({ image: product.image, product })),
-  ];
+  const heroProducts = [...pickedProducts, ...catalog.filter((product) => !pickedProducts.includes(product))].slice(0, 3);
+  const selection = [...catalog.filter((product) => product.featured), ...catalog.filter((product) => !product.featured)].slice(0, 8);
+  const sellerPhotos = catalog.slice(3, 7);
+  const categories = useMemo(() => {
+    const byName = new Map<string, { name: string; count: number; image: string }>();
+    catalog.forEach((product) => {
+      const name = product.category?.trim();
+      if (!name) return;
+      const current = byName.get(name);
+      if (current) current.count += 1;
+      else byName.set(name, { name, count: 1, image: product.image });
+    });
+    return [...byName.values()].sort((a, b) => b.count - a.count).slice(0, 6);
+  }, [catalog]);
+  const sellLink = session ? "/dashboard" : "/register";
 
   useEffect(() => {
     getMissions().then((response) => setOpportunities(response.map(mapMissionToOpportunity))).catch(() => setOpportunities([]));
   }, []);
 
   useEffect(() => {
-    getSiteSettings().then((settings) => setSiteSettings({
-      heroImages: Array.isArray(settings?.heroImages) ? settings.heroImages : [],
-      carouselProductIds: Array.isArray(settings?.carouselProductIds) ? settings.carouselProductIds : [],
-    })).catch(() => undefined);
+    getSiteSettings().then((settings) => setCarouselProductIds(Array.isArray(settings?.carouselProductIds) ? settings.carouselProductIds : [])).catch(() => undefined);
   }, []);
-
-  useEffect(() => {
-    const count = slides.length;
-    if (count < 2) return;
-    const timer = window.setInterval(() => setActiveSlide((current) => (current + 1) % count), 6000);
-    return () => window.clearInterval(timer);
-  }, [slides.length]);
-
-  useEffect(() => { setActiveSlide((current) => slides.length ? current % slides.length : 0); }, [slides.length]);
-
-  const featured = slides.length ? slides[activeSlide % slides.length] : undefined;
-  const moveSlide = (direction: number) => setActiveSlide((current) => (current + direction + slides.length) % slides.length);
 
   return <>
     <main className="public-home">
       <section className="home-hero">
         <div className="home-hero-inner">
-          <div className="home-hero-head">
+          <div className="home-hero-copy">
             <h1 className="home-title">Le marché d’ici, en ligne.</h1>
-            <div className="home-hero-side">
-              <p className="home-lead">Les produits, les boutiques et les talents du Togo au même endroit. Paiement par Mobile Money.</p>
-              <div className="public-hero-actions"><Link to="/marketplace" className="public-primary-button">Explorer le marketplace</Link><Link to="/opportunities" className="public-secondary-button">Voir les missions</Link></div>
-            </div>
+            <p className="home-lead">Les produits des boutiques du Togo, livrés chez vous. Vous payez par Mobile Money ; le vendeur est payé à la remise du colis.</p>
+            <div className="public-hero-actions"><Link to="/marketplace" className="public-primary-button">Acheter maintenant <ArrowRight size={18} aria-hidden="true" /></Link><Link to={sellLink} className="public-secondary-button">Ouvrir ma boutique</Link></div>
+            <ul className="home-hero-trust" aria-label="Pourquoi acheter sur Orion">
+              <li><ShieldCheck size={18} aria-hidden="true" /> Argent protégé</li>
+              <li><Truck size={18} aria-hidden="true" /> Remise par code QR</li>
+              <li><Headphones size={18} aria-hidden="true" /> Service client 7j/7</li>
+            </ul>
           </div>
-          <div className="hero-triptych">
-            {heroTrio.map((item, index) => item.product
-              ? <Link to={`/product/${item.product.id}`} className={`triptych-item triptych-item-${index + 1}`} key={`p-${item.product.id}`}><img src={item.image} alt={item.product.name} /><span className="triptych-caption"><span>{item.product.name}</span><strong>{formatCfa(getSellingPrice(item.product))}</strong></span></Link>
-              : <Link to="/marketplace" className={`triptych-item triptych-item-${index + 1}`} key={`i-${index}`} aria-label={`Découvrir le marketplace, visuel ${index + 1}`}><img src={item.image} alt="" /></Link>)}
-          </div>
+          {heroProducts.length ? <div className="hero-showcase">
+            {heroProducts.map((product, index) => <Link to={`/product/${product.id}`} className={`showcase-item showcase-item-${index + 1}`} key={product.id}>
+              <img src={product.image} alt={product.name} />
+              {getSellingPrice(product) < product.price ? <span className="showcase-promo">Promo</span> : null}
+              <span className="showcase-tag"><span>{product.name}</span><strong>{formatCfa(getSellingPrice(product))}</strong></span>
+            </Link>)}
+          </div> : null}
         </div>
       </section>
       {catalog.length ? <section className="home-marquee" aria-label="Produits du moment">
@@ -318,29 +314,33 @@ export function HomePage() {
         </div>
       </section> : null}
       <nav className="sign-doors" aria-label="Que voulez-vous faire ?">
-        <Link to="/marketplace" className="sign-door door-acheter"><ShoppingBag size={30} strokeWidth={1.75} aria-hidden="true" /><strong>Acheter</strong><span>{catalog.length} produit{catalog.length > 1 ? "s" : ""} en vente</span></Link>
-        <Link to={session ? "/dashboard" : "/register"} className="sign-door door-vendre"><Store size={30} strokeWidth={1.75} aria-hidden="true" /><strong>Vendre</strong><span>Ouvrir ma boutique</span></Link>
-        <Link to="/opportunities" className="sign-door door-travailler"><BriefcaseBusiness size={30} strokeWidth={1.75} aria-hidden="true" /><strong>Travailler</strong><span>{opportunities.length} mission{opportunities.length > 1 ? "s" : ""} ouverte{opportunities.length > 1 ? "s" : ""}</span></Link>
+        <Link to="/marketplace" className="sign-door"><span className="door-icon"><ShoppingBag size={26} strokeWidth={1.75} aria-hidden="true" /></span><span className="door-text"><strong>Acheter</strong><span>{catalog.length} produit{catalog.length > 1 ? "s" : ""} de boutiques locales</span></span><ArrowUpRight className="door-arrow" size={22} aria-hidden="true" /></Link>
+        <Link to={sellLink} className="sign-door"><span className="door-icon"><Store size={26} strokeWidth={1.75} aria-hidden="true" /></span><span className="door-text"><strong>Vendre</strong><span>Votre boutique en ligne, payée par Mobile Money</span></span><ArrowUpRight className="door-arrow" size={22} aria-hidden="true" /></Link>
+        <Link to="/opportunities" className="sign-door"><span className="door-icon"><BriefcaseBusiness size={26} strokeWidth={1.75} aria-hidden="true" /></span><span className="door-text"><strong>Travailler</strong><span>{opportunities.length} mission{opportunities.length > 1 ? "s" : ""} proposée{opportunities.length > 1 ? "s" : ""} par des commerçants</span></span><ArrowUpRight className="door-arrow" size={22} aria-hidden="true" /></Link>
       </nav>
-      <ul className="sign-trust" aria-label="Pourquoi acheter sur Orion">
-        <li><ShieldCheck size={20} aria-hidden="true" /><span><strong>Argent protégé</strong> jusqu’à la remise du colis</span></li>
-        <li><Truck size={20} aria-hidden="true" /><span><strong>Remise par code QR</strong> à la livraison</span></li>
-        <li><Headphones size={20} aria-hidden="true" /><span><strong>Service client</strong> 7j/7</span></li>
-      </ul>
-      {featured ? <section className="home-featured-carousel" aria-label="Produits à la une">
-        <button type="button" className="home-carousel-arrow home-carousel-prev" aria-label="Produit précédent" onClick={() => moveSlide(-1)}><ArrowLeft size={22} /></button>
-        <div className="home-carousel-copy"><span className="home-carousel-badge">{getSellingPrice(featured) < featured.price ? "Promotion" : "À découvrir"}</span><span className="home-carousel-category">{featured.category}</span><h2>{featured.name}</h2><ProductPrice product={featured} className="home-carousel-price" /><Link to={`/product/${featured.id}`} className="home-carousel-cta">Voir le produit <ArrowRight size={18} /></Link></div>
-        <Link to={`/product/${featured.id}`} className="home-carousel-product"><img src={featured.image} alt={featured.name} /></Link>
-        <ul className="home-carousel-specs"><li><ShieldCheck size={20} /><span>Achat sécurisé<br />sur Orion</span></li><li><Package size={20} /><span>{featured.category || "Création locale"}<br />choisie pour vous</span></li><li><Truck size={21} /><span>Livraison rapide<br />partout en Afrique</span></li></ul>
-        <div className="home-carousel-dots">{slides.map((product, index) => <button type="button" key={product.id} aria-label={`Afficher ${product.name}`} aria-current={index === activeSlide} className={index === activeSlide ? "is-active" : ""} onClick={() => setActiveSlide(index)} />)}</div>
-        <button type="button" className="home-carousel-arrow home-carousel-next" aria-label="Produit suivant" onClick={() => moveSlide(1)}><ArrowRight size={22} /></button>
+      {categories.length ? <section className="public-section home-categories">
+        <div className="public-section-heading"><div><h2>Parcourir par catégorie</h2></div><Link to="/marketplace" className="public-text-link">Tout le marketplace</Link></div>
+        <ul className="category-tiles">{categories.map((category) => <li key={category.name}><Link to={`/marketplace?search=${encodeURIComponent(category.name)}`}><span className="category-photo"><img src={category.image} alt="" loading="lazy" /></span><strong>{category.name}</strong><span>{category.count} produit{category.count > 1 ? "s" : ""}</span></Link></li>)}</ul>
       </section> : null}
-      <section className="public-section public-products-section"><div className="public-section-heading"><div><h2>Choisis pour vous</h2><p>Des produits mis en avant par l’équipe Orion cette semaine.</p></div><Link to="/marketplace" className="public-text-link">Tout le marketplace</Link></div><div className="public-products-grid">{catalog.filter((product) => product.featured).slice(0, 3).map((product) => <ProductCard product={product} key={product.id} />)}</div></section>
+      {selection.length ? <section className="public-section public-products-section"><div className="public-section-heading"><div><h2>Choisis pour vous</h2><p>Des produits mis en avant par l’équipe Orion cette semaine.</p></div><Link to="/marketplace" className="public-text-link">Voir tous les produits</Link></div><div className="public-products-grid home-products-grid">{selection.map((product) => <ProductCard product={product} key={product.id} />)}</div></section> : null}
       <section className="public-section public-opportunities-section"><div className="public-section-heading"><div><h2>Missions ouvertes</h2><p>Des commerçants cherchent du renfort : vente, livraison, photo, gestion.</p></div><Link to="/opportunities" className="public-text-link">Toutes les missions</Link></div><div className="public-opportunities-grid">{opportunities.slice(0, 3).map((opportunity) => <OpportunityCard opportunity={opportunity} key={opportunity.id} />)}</div></section>
-      <section className="public-join-banner" id="about"><div><h2>Ouvrez votre boutique sur Orion</h2><p>Publiez vos produits, encaissez par Mobile Money et retirez vos gains quand vous le souhaitez.</p><Link to="/register" className="public-primary-button">Créer mon espace</Link></div><div className="join-banner-shape" aria-hidden="true"><Store size={56} strokeWidth={1.25} /></div></section>
+      <section className="home-sell" id="about">
+        <div className="home-sell-copy">
+          <h2>Ouvrez votre boutique sur Orion</h2>
+          <p>Vous vendez au marché, en magasin ou sur WhatsApp ? Mettez vos produits en ligne en quelques minutes.</p>
+          <ol className="home-sell-steps">
+            <li><strong>Créez votre boutique</strong><span>Nom, logo et catégorie.</span></li>
+            <li><strong>Publiez vos produits</strong><span>Photos, prix et stock.</span></li>
+            <li><strong>Encaissez par Mobile Money</strong><span>Retirez vos gains quand vous le souhaitez.</span></li>
+          </ol>
+          <Link to={sellLink} className="public-primary-button">Créer ma boutique <ArrowRight size={18} aria-hidden="true" /></Link>
+        </div>
+        {sellerPhotos.length === 4 ? <div className="home-sell-photos" aria-hidden="true">{sellerPhotos.map((product) => <img src={product.image} alt="" loading="lazy" key={product.id} />)}</div> : null}
+      </section>
     </main><PublicFooter />
   </>;
 }
+
 export function AboutPage() {
   const [team, setTeam] = useState<AboutTeamMember[]>([]);
   useEffect(() => { getAboutTeam().then(setTeam).catch(() => setTeam([])); }, []);
