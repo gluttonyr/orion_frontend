@@ -1,15 +1,14 @@
-@import "@fontsource/bungee/latin-400.css";
-@import "@fontsource/atkinson-hyperlegible/latin-400.css";
-@import "@fontsource/atkinson-hyperlegible/latin-700.css";
+@import "@fontsource-variable/urbanist/wght.css";
 
 /*
- * Orion — couleurs de la marque : le bordeaux du logo, le blanc et le noir.
- * Une seule couleur d'appoint, l'ocre, pour les prix et quelques touches peintes.
- * L'Afrique vit dans les motifs peints à la main (src/components/Motifs.tsx), pas dans la palette.
+ * Orion — couleurs de la marque : le bordeaux du logo domine, avec le blanc et le noir.
+ * Une seule couleur d'appoint, l'ocre, réservée aux promotions et aux appels à l'action sur bordeaux.
+ * Police unique : Urbanist, géométrique comme le lettrage du logo.
  */
 :root {
   --bordeaux: #8a1538;
   --bordeaux-deep: #5e0d26;
+  --bordeaux-night: #3a0817;
   --bordeaux-soft: #f6e9ed;
   --ocre: #e0a23a;
   --ocre-soft: #fbf0dc;
@@ -20,9 +19,9 @@
   --paper: #f6f6f6;
   --surface: #ffffff;
 
-  --font-sign: "Bungee", "Arial Black", sans-serif;
-  --font-display: "Atkinson Hyperlegible", "Segoe UI", sans-serif;
-  --font-body: "Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif;
+  --font-sign: "Urbanist Variable", "Segoe UI", sans-serif;
+  --font-display: "Urbanist Variable", "Segoe UI", sans-serif;
+  --font-body: "Urbanist Variable", "Segoe UI", Arial, sans-serif;
 
   --radius-lg: 14px;
   --radius-md: 10px;

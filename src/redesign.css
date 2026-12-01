@@ -1,27 +1,31 @@
 /*
- * Orion — direction « Enseigne ».
- * Les enseignes peintes à la main des boutiques de Lomé : aplats francs, lettrage d'enseigne (Bungee)
- * pour les titres courts, Atkinson Hyperlegible pour tout ce qui se lit.
- * Couleurs à rôle : bleu = marque / Travailler, jaune = Acheter / prix, vert = Vendre / confirmé.
+ * Orion — refonte : le bordeaux du logo domine.
+ * En-tête, héros, bande défilante, missions, bandeau boutique et pied de page sont bordeaux ;
+ * le blanc sert de respiration pour les listes de produits et les formulaires.
+ * Police unique Urbanist. Ocre seulement pour les promotions et l'action principale sur bordeaux.
  * Chargée après App.css.
  */
 
 /* =========================================================
- * Base commune (site public et tableau de bord)
+ * Base commune
  * ========================================================= */
 .public-site-shell,
-.app-frame {
-  background: var(--paper);
-  color: var(--ink);
+.app-frame,
+.auth-shell {
   font-family: var(--font-body);
 }
 
-.public-site-shell :is(h1, h2, h3),
-.app-frame :is(h1, h2, h3) {
+.public-site-shell,
+.app-frame {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+:is(.public-site-shell, .app-frame, .auth-shell) :is(h1, h2, h3) {
   font-family: var(--font-display);
   font-style: normal;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  font-weight: 800;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -30,8 +34,7 @@
   font-style: normal;
 }
 
-/* Pas d'étiquette au-dessus des titres : le titre parle seul.
-   Seule exception : l'indicateur d'étape de l'inscription, qui est une vraie séquence. */
+/* Pas d'étiquette au-dessus des titres ; seule l'étape d'inscription reste visible */
 :is(.public-site-shell, .app-frame, .auth-shell) :is(.public-kicker, .eyebrow, .hero-stamp, .about-eyebrow, .auth-visual-kicker) {
   display: none;
 }
@@ -44,17 +47,16 @@
   letter-spacing: 0;
 }
 
-/* Chiffres alignés dans les tableaux et les montants */
 :is(.public-site-shell, .app-frame) :is(table, .product-price-display, .seller-overview-card > strong, .management-kpi strong) {
   font-variant-numeric: tabular-nums;
 }
 
-/* Saisie : 16 px minimum pour qu'iOS ne zoome pas la page */
+/* Saisie à 16 px : iOS ne zoome pas la page */
 :is(.public-site-shell, .app-frame, .auth-shell) :is(input, select, textarea) {
   font-size: 16px;
 }
 
-/* Retour au toucher : le bouton s'enfonce légèrement */
+/* Retour au toucher */
 :is(.public-site-shell, .app-frame, .auth-shell) :is(button, .public-primary-button, .public-secondary-button, .sign-door, .button) {
   transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
   touch-action: manipulation;
@@ -64,49 +66,74 @@
   transform: scale(0.97);
 }
 
-/* Les effets de survol ne restent pas « collés » sur écran tactile */
+:is(.public-site-shell, .app-frame) :is(.public-product-card, .public-opportunity-card, .quick-action-card, .public-primary-button, .public-secondary-button):hover {
+  transform: none;
+}
+
 @media (hover: none) {
   .public-site-shell .public-product-card:hover .public-product-image img {
     transform: none;
   }
 }
 
-/* Pas de cartes qui se soulèvent au survol : bruit visuel */
-:is(.public-site-shell, .app-frame) :is(.public-product-card, .public-opportunity-card, .quick-action-card, .public-primary-button, .public-secondary-button):hover {
-  transform: none;
+/* Section pleine largeur bordeaux, même si le conteneur est centré */
+.bleed-bordeaux {
+  background: var(--bordeaux);
+  box-shadow: 0 0 0 100vmax var(--bordeaux);
+  clip-path: inset(0 -100vmax);
+  color: #fff;
 }
 
 /* =========================================================
  * Boutons
  * ========================================================= */
-.public-site-shell :is(.public-primary-button, .public-secondary-button),
-.auth-shell .public-primary-button {
-  min-height: 48px;
-  border-radius: var(--radius-md);
-  padding: 0 22px;
+:is(.public-site-shell, .auth-shell) :is(.public-primary-button, .public-secondary-button) {
+  min-height: 50px;
+  border-radius: 999px;
+  padding: 0 26px;
   font-size: 16px;
   font-weight: 700;
   box-shadow: none;
 }
 
-.public-site-shell .public-primary-button,
-.auth-shell .public-primary-button {
+:is(.public-site-shell, .auth-shell) .public-primary-button {
   background: var(--bordeaux);
   color: #fff;
 }
 
+.public-site-shell .public-secondary-button {
+  border: 2px solid var(--bordeaux);
+  background: transparent;
+  color: var(--bordeaux);
+}
+
 @media (hover: hover) {
-  .public-site-shell .public-primary-button:hover,
-  .auth-shell .public-primary-button:hover {
+  :is(.public-site-shell, .auth-shell) .public-primary-button:hover {
     background: var(--bordeaux-deep);
     color: #fff;
   }
 }
 
-.public-site-shell .public-secondary-button {
-  border: 2px solid var(--ink);
-  background: transparent;
-  color: var(--ink);
+/* Sur fond bordeaux : bouton blanc, bouton contour blanc */
+:is(.home-hero, .public-join-banner, .bleed-bordeaux) .public-primary-button {
+  background: #fff;
+  color: #8a1538;
+}
+
+:is(.home-hero, .public-join-banner, .bleed-bordeaux) .public-secondary-button {
+  border-color: #fff;
+  color: #fff;
+}
+
+@media (hover: hover) {
+  :is(.home-hero, .public-join-banner, .bleed-bordeaux) .public-primary-button:hover {
+    background: var(--ocre);
+    color: #141414;
+  }
+
+  :is(.home-hero, .public-join-banner, .bleed-bordeaux) .public-secondary-button:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
 }
 
 .public-site-shell .public-text-link {
@@ -119,11 +146,11 @@
 }
 
 /* =========================================================
- * En-tête public
+ * En-tête : bordeaux
  * ========================================================= */
 .public-site-shell .public-header {
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: #8a1538;
   backdrop-filter: none;
 }
 
@@ -131,53 +158,67 @@
   height: 68px;
 }
 
-.orion-brand-text strong {
-  font-family: var(--font-sign);
-  font-weight: 400;
-  letter-spacing: 0.02em;
+.public-site-shell .public-header .orion-brand-text strong {
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+.public-site-shell .public-header .orion-brand-text small {
+  color: #f0c9d5;
+  letter-spacing: 0.04em;
+}
+
+.public-site-shell .public-nav {
+  gap: 26px;
 }
 
 .public-site-shell .public-nav a {
-  color: var(--ink-2);
+  color: #f6dfe6;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
+}
+
+.public-site-shell .public-nav a:hover,
+.public-site-shell .public-nav a[aria-current="page"] {
+  color: #fff;
 }
 
 .public-site-shell .public-nav a[aria-current="page"]::after,
 .public-site-shell .public-nav a:hover::after {
-  height: 3px;
-  background: var(--ocre);
+  height: 2px;
+  background: #fff;
 }
 
 .public-site-shell .public-header-search {
   height: 44px;
   min-width: 160px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--paper);
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #646464;
 }
 
-.public-site-shell .public-header-search:focus-within {
-  border-color: var(--bordeaux);
-  background: var(--surface);
+.public-site-shell .public-header-search input {
+  color: #141414;
 }
 
-.public-site-shell :is(.public-cart-button, .public-account-button) {
+.public-site-shell .public-header-actions {
+  gap: 16px;
+  color: #fff;
+}
+
+.public-site-shell .public-header :is(.public-cart-button, .public-account-button, .public-menu-button, .theme-mode-button) {
+  border-color: rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: #fff;
   white-space: nowrap;
 }
 
 .public-site-shell .public-cart-button b {
   background: var(--ocre);
   color: #141414;
-}
-
-.public-site-shell .public-nav {
-  gap: 24px;
-}
-
-.public-site-shell .public-header-actions {
-  gap: 16px;
 }
 
 @media (max-width: 1360px) {
@@ -192,121 +233,237 @@
   }
 }
 
+/* Menu mobile ouvert */
+@media (max-width: 900px) {
+  .public-site-shell .public-nav.is-open {
+    background: #8a1538;
+  }
+}
+
 /* =========================================================
- * Accueil : fond blanc, titre d'enseigne, produit sous une arche,
- * motifs peints autour, frise, puis trois portes dessinées
+ * Accueil — 1. Héros : trois grandes images
  * ========================================================= */
 .home-hero {
-  position: relative;
-  overflow: hidden;
-  background: var(--surface);
+  background: #8a1538;
+  color: #fff;
 }
 
 .home-hero-inner {
-  display: grid;
-  width: min(1240px, calc(100% - 48px));
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  align-items: center;
-  gap: 48px;
+  width: min(1320px, calc(100% - 48px));
   margin: 0 auto;
-  padding: 56px 0 40px;
+  padding: 48px 0 56px;
 }
 
-.public-site-shell .sign-title {
-  max-width: 13ch;
-  margin: 0 0 20px;
-  color: var(--ink);
-  font-family: var(--font-sign);
-  font-size: clamp(40px, 6vw, 84px);
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 0.98;
+.home-hero-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: end;
+  gap: 40px;
+  margin-bottom: 36px;
 }
 
-.sign-lead {
-  max-width: 46ch;
-  margin: 0 0 30px;
-  color: var(--ink-2);
-  font-size: 19px;
+.public-site-shell .home-title {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(44px, 6.4vw, 92px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+
+.home-lead {
+  max-width: 44ch;
+  margin: 0 0 22px;
+  color: #f6dfe6;
+  font-size: 18px;
   line-height: 1.55;
 }
 
-.public-site-shell .home-hero .public-hero-actions {
+.home-hero .public-hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
 }
 
-.home-hero-art {
-  position: relative;
+.hero-triptych {
   display: grid;
-  min-height: 460px;
-  place-items: center;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  align-items: end;
+  gap: 16px;
 }
 
-/* L'arche des portes des takienta du Koutammakou */
-.hero-arch {
+.triptych-item {
   position: relative;
-  z-index: 1;
-  width: min(360px, 100%);
-  aspect-ratio: 3 / 4;
   overflow: hidden;
-  border: 6px solid var(--bordeaux);
-  border-radius: 999px 999px var(--radius-lg) var(--radius-lg);
-  background: var(--paper);
+  border-radius: 20px;
+  background: #5e0d26;
 }
 
-.hero-arch img {
+.triptych-item-1,
+.triptych-item-3 {
+  height: clamp(300px, 38vw, 480px);
+}
+
+.triptych-item-2 {
+  height: clamp(340px, 44vw, 560px);
+}
+
+.triptych-item img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.hero-sun {
+.triptych-caption {
   position: absolute;
-  top: 0;
-  right: 2%;
-  z-index: 2;
-  color: var(--bordeaux);
+  right: 14px;
+  bottom: 14px;
+  left: 14px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 12px;
+  background: rgba(20, 20, 20, 0.62);
+  color: #fff;
+  padding: 10px 14px;
+  backdrop-filter: blur(6px);
 }
 
-.hero-spiral {
-  position: absolute;
-  bottom: 18px;
-  left: 4%;
-  color: var(--ink);
+.triptych-caption span {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.hero-frieze {
-  display: block;
-  color: var(--bordeaux);
+.triptych-caption strong {
+  flex: 0 0 auto;
+  font-size: 17px;
+  font-weight: 800;
 }
 
-/* Animation unique de la page : les motifs se peignent à l'arrivée */
+/* Arrivée : les trois images montent l'une après l'autre (seule animation de la page) */
 @media (prefers-reduced-motion: no-preference) {
-  .home-hero .painted-motif {
-    animation: motif-in 700ms var(--ease-out) both;
+  .triptych-item {
+    animation: triptych-in 700ms var(--ease-out) both;
   }
 
-  .home-hero .hero-spiral {
-    animation-delay: 120ms;
+  .triptych-item-2 {
+    animation-delay: 80ms;
   }
 
-  @keyframes motif-in {
+  .triptych-item-3 {
+    animation-delay: 160ms;
+  }
+
+  @keyframes triptych-in {
     from {
       opacity: 0;
-      transform: scale(0.85) rotate(-12deg);
+      transform: translateY(24px);
     }
   }
 }
 
-/* Les trois portes */
+/* =========================================================
+ * Accueil — 2. Bande défilante de droite à gauche
+ * ========================================================= */
+.home-marquee {
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  background: #5e0d26;
+  padding: 18px 0;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+}
+
+.marquee-group {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 14px;
+  margin: 0;
+  padding: 0 14px 0 0;
+  list-style: none;
+}
+
+.marquee-group a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  padding: 6px 20px 6px 6px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.marquee-group img {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.marquee-group span {
+  display: flex;
+  flex-direction: column;
+}
+
+.marquee-group strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.marquee-group small {
+  color: #f0c9d5;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .marquee-group a:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: marquee 45s linear infinite;
+  }
+
+  .home-marquee:hover .marquee-track,
+  .home-marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-marquee {
+    overflow-x: auto;
+  }
+}
+
+/* =========================================================
+ * Accueil — 3. Trois portes
+ * ========================================================= */
 .sign-doors {
   display: grid;
-  width: min(1240px, calc(100% - 48px));
+  width: min(1320px, calc(100% - 48px));
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  margin: 32px auto 0;
+  margin: 48px auto 0;
 }
 
 .sign-door {
@@ -314,29 +471,30 @@
   grid-template-columns: auto 1fr;
   grid-template-rows: auto auto;
   align-items: center;
-  gap: 4px 18px;
-  min-height: 132px;
-  border-radius: var(--radius-lg);
-  padding: 20px 22px;
+  gap: 2px 16px;
+  border: 2px solid #8a1538;
+  border-radius: 20px;
+  padding: 22px 24px;
+  color: #8a1538;
   text-decoration: none;
 }
 
-.sign-door .door-drawing {
+.sign-door svg {
   grid-row: 1 / 3;
 }
 
 .sign-door strong {
   align-self: end;
-  font-family: var(--font-sign);
-  font-size: clamp(22px, 2.2vw, 30px);
-  font-weight: 400;
-  line-height: 1;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .sign-door span {
   align-self: start;
+  color: var(--muted);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .door-acheter {
@@ -344,30 +502,23 @@
   color: #fff;
 }
 
-.door-vendre {
-  background: #141414;
-  color: #fff;
-}
-
-.door-travailler {
-  border: 3px solid #8a1538;
-  background: #fff;
-  color: #8a1538;
-}
-
-.door-acheter span,
-.door-vendre span {
-  color: #f1e3e7;
+.door-acheter span {
+  color: #f6dfe6;
 }
 
 @media (hover: hover) {
-  .sign-door:hover .door-drawing {
-    transform: rotate(-4deg) scale(1.04);
+  .sign-door:hover {
+    background: #8a1538;
+    color: #fff;
   }
-}
 
-.sign-door .door-drawing {
-  transition: transform 260ms var(--ease-out);
+  .sign-door:hover span {
+    color: #f6dfe6;
+  }
+
+  .door-acheter:hover {
+    background: #5e0d26;
+  }
 }
 
 .sign-door:focus-visible {
@@ -375,62 +526,17 @@
   outline-offset: 3px;
 }
 
-/* Vitrine : les produits sous des arches */
-.vitrine {
-  display: grid;
-  width: min(1240px, calc(100% - 48px));
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin: 40px auto 0;
-}
-
-.vitrine-item {
-  position: relative;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  border-radius: 999px 999px var(--radius-lg) var(--radius-lg);
-  background: var(--paper);
-}
-
-.vitrine-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.price-tag {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  left: 10px;
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--radius-sm);
-  background: #fff;
-  color: #141414;
-  padding: 7px 10px 8px;
-}
-
-.price-tag span {
-  overflow: hidden;
-  font-size: 14px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.price-tag strong {
-  color: #8a1538;
-  font-size: 18px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+html[data-theme="dark"] .sign-door:not(.door-acheter) {
+  border-color: var(--bordeaux);
+  color: var(--bordeaux);
 }
 
 .sign-trust {
   display: flex;
-  width: min(1240px, calc(100% - 48px));
+  width: min(1320px, calc(100% - 48px));
   flex-wrap: wrap;
   gap: 12px 32px;
-  margin: 28px auto 0;
+  margin: 24px auto 0;
   padding: 0;
   color: var(--ink-2);
   font-size: 16px;
@@ -452,23 +558,15 @@
   color: var(--ink);
 }
 
-/* Trait de pinceau sous les titres de section */
-.brush-underline {
-  display: block;
-  margin-top: 6px;
-  color: var(--ocre);
-}
-
-/* Carrousel « à la une » */
+/* Carrousel « à la une » : bordeaux profond */
 .public-site-shell .home-featured-carousel {
   border-radius: 0;
-  background: var(--ink);
+  background: #3a0817;
 }
 
 .public-site-shell .home-carousel-copy h2 {
-  font-family: var(--font-sign);
-  font-weight: 400;
-  letter-spacing: 0;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
 .public-site-shell .home-carousel-badge {
@@ -478,7 +576,7 @@
 }
 
 /* =========================================================
- * Sections publiques
+ * Sections
  * ========================================================= */
 .public-site-shell .public-section {
   padding-top: 80px;
@@ -492,53 +590,68 @@
 .public-site-shell .public-section-heading h2 {
   margin: 0;
   color: var(--ink);
-  font-family: var(--font-sign);
-  font-size: clamp(26px, 3vw, 38px);
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.05;
+  font-size: clamp(30px, 3.4vw, 46px);
+  line-height: 1.02;
 }
 
 .public-site-shell .public-section-heading p {
   max-width: 60ch;
   margin: 10px 0 0;
   color: var(--muted);
-  font-size: 16px;
+  font-size: 17px;
+}
+
+/* Missions : section bordeaux pleine largeur */
+.public-site-shell .public-opportunities-section {
+  margin-top: 80px;
+  padding-bottom: 72px;
+  background: #8a1538;
+  box-shadow: 0 0 0 100vmax #8a1538;
+  clip-path: inset(0 -100vmax);
+}
+
+.public-site-shell .public-opportunities-section .public-section-heading :is(h2, p) {
+  color: #fff;
+}
+
+.public-site-shell .public-opportunities-section .public-section-heading p {
+  color: #f6dfe6;
+}
+
+.public-site-shell .public-opportunities-section .public-text-link {
+  color: #fff;
 }
 
 /* Titres de page */
-.public-site-shell :is(.public-page-heading h1, .opportunity-detail-main h1, .checkout-heading h1, .marketplace-hero h1, .marketplace-hero h2, .about-hero h1, .storefront-hero h1) {
-  font-family: var(--font-sign);
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.02;
-}
-
 .public-site-shell :is(.public-page-heading h1, .opportunity-detail-main h1, .checkout-heading h1) {
-  font-size: clamp(32px, 4.4vw, 56px);
+  font-size: clamp(34px, 4.6vw, 60px);
+  line-height: 1;
 }
 
 .public-site-shell .product-detail-copy h1 {
-  font-size: clamp(28px, 3.2vw, 40px);
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  font-size: clamp(30px, 3.4vw, 44px);
+  line-height: 1.05;
 }
 
-.public-site-shell .marketplace-hero {
-  border-radius: var(--radius-lg);
-  background: var(--bordeaux);
+.public-site-shell :is(.marketplace-hero, .storefront-hero) {
+  border-radius: 20px;
+  background: #8a1538;
+}
+
+.public-site-shell .storefront-hero-art {
+  display: none;
 }
 
 /* =========================================================
  * Cartes produit
  * ========================================================= */
 .public-site-shell .public-product-image {
-  border-radius: var(--radius-lg);
-  background: var(--line);
+  border-radius: 18px;
+  background: var(--paper);
 }
 
 .public-site-shell .public-product-card:hover .public-product-image img {
-  transform: scale(1.02);
+  transform: scale(1.03);
 }
 
 .public-site-shell .public-product-info {
@@ -550,13 +663,13 @@
   color: var(--ink);
   font-size: 18px;
   font-weight: 700;
-  letter-spacing: 0;
+  letter-spacing: -0.01em;
 }
 
 .public-site-shell :is(.public-product-category, .public-product-store) {
   color: var(--muted);
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0;
 }
 
@@ -568,9 +681,9 @@
 }
 
 .public-site-shell .product-price-display strong {
-  color: var(--ink);
-  font-size: 18px;
-  font-weight: 700;
+  color: var(--bordeaux);
+  font-size: 19px;
+  font-weight: 800;
 }
 
 .public-site-shell .product-price-display del {
@@ -579,17 +692,17 @@
 }
 
 .public-site-shell .product-price-display small {
-  border-radius: 4px;
+  border-radius: 999px;
   background: var(--ocre);
   color: #141414;
-  padding: 1px 6px;
+  padding: 1px 8px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .public-site-shell :is(.product-discount-badge, .product-featured) {
-  border-radius: 4px;
-  padding: 4px 9px;
+  border-radius: 999px;
+  padding: 5px 11px;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0;
@@ -603,31 +716,29 @@
 .public-site-shell .public-product-image .product-featured {
   top: 12px;
   left: 12px;
-  background: var(--surface);
-  color: var(--ink);
+  background: #8a1538;
+  color: #fff;
 }
 
 .public-site-shell .public-product-image .product-discount-badge + .product-featured {
-  top: 44px;
+  top: 46px;
 }
 
 .public-site-shell .product-add-button {
-  min-height: 40px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-sm);
-  color: var(--ink);
+  min-height: 42px;
+  border: 2px solid #8a1538;
+  border-radius: 999px;
+  color: #8a1538;
   font-weight: 700;
 }
 
 @media (hover: hover) {
   .public-site-shell .product-add-button:hover {
-    border-color: var(--bordeaux);
-    background: var(--bordeaux);
+    background: #8a1538;
     color: #fff;
   }
 }
 
-/* Fiche produit */
 .public-site-shell .product-detail-price {
   display: flex;
   flex-wrap: wrap;
@@ -636,7 +747,7 @@
 }
 
 .public-site-shell .product-detail-price strong {
-  font-size: 34px;
+  font-size: 36px;
 }
 
 .public-site-shell .product-detail-price del {
@@ -648,29 +759,23 @@
 }
 
 /* =========================================================
- * Cartes mission (bleu = travailler)
+ * Cartes mission (sur fond bordeaux à l'accueil)
  * ========================================================= */
 .public-site-shell .public-opportunity-card {
   overflow: hidden;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-lg);
+  border: 0;
+  border-radius: 20px;
   background: var(--surface);
   box-shadow: none;
 }
 
-@media (hover: hover) {
-  .public-site-shell .public-opportunity-card:hover {
-    border-color: var(--bordeaux);
-  }
-}
-
 .public-site-shell .public-opportunity-placeholder {
-  background: var(--bordeaux);
-  color: #e9b7c6;
+  background: #5e0d26;
+  color: #f0c9d5;
 }
 
 .public-site-shell .public-opportunity-tag {
-  border-radius: 4px;
+  border-radius: 999px;
   background: #fff;
   color: #8a1538;
   font-weight: 700;
@@ -681,118 +786,92 @@
   color: var(--ink);
   font-size: 18px;
   font-weight: 700;
-  letter-spacing: 0;
+  letter-spacing: -0.01em;
 }
 
 .public-site-shell .public-opportunity-meta strong {
   color: var(--bordeaux);
 }
 
-/* Bandeau « ouvrir sa boutique » : l'enseigne verte */
+/* =========================================================
+ * Bandeau « ouvrir sa boutique » et pied de page
+ * ========================================================= */
 .public-site-shell .public-join-banner {
-  border-radius: var(--radius-lg);
-  background: var(--bordeaux-deep);
+  border-radius: 24px;
+  background: #3a0817;
   color: #fff;
 }
 
 .public-site-shell .public-join-banner h2 {
   color: #fff;
-  font-family: var(--font-sign);
-  font-size: clamp(26px, 3vw, 40px);
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.05;
+  font-size: clamp(30px, 3.4vw, 46px);
+  line-height: 1.02;
 }
 
 .public-site-shell .public-join-banner p {
   max-width: 50ch;
-  color: #d9d9d9;
-  font-size: 17px;
-}
-
-.public-site-shell .public-join-banner .public-primary-button {
-  background: var(--ocre);
-  color: #141414;
+  color: #f0c9d5;
+  font-size: 18px;
 }
 
 .public-site-shell .join-banner-shape {
   border: 0;
-  background: transparent;
+  background: #8a1538;
   color: #fff;
 }
 
-.public-site-shell .join-banner-shape .door-drawing {
-  width: 150px;
-  height: 125px;
-}
-
-/* Pied de page */
 .public-footer {
-  background: #141414;
+  background: #3a0817;
 }
 
 .public-footer-brand p,
 .public-footer-column a,
 .public-footer-link-button {
-  color: #c9cbd4;
+  color: #f0c9d5;
   font-size: 15px;
 }
 
+.public-footer-column a:hover {
+  color: #fff;
+}
+
 .public-footer-column p {
-  color: var(--ocre);
+  color: #fff;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0;
 }
 
 .public-footer-bottom {
-  color: #9ea1ad;
+  border-top-color: rgba(255, 255, 255, 0.14);
+  color: #d9a8b7;
   font-size: 14px;
-}
-
-/* Boutique : son nom devient une enseigne */
-.public-site-shell .storefront-hero {
-  background: var(--bordeaux);
-}
-
-.public-site-shell .storefront-hero-art {
-  display: none;
 }
 
 /* =========================================================
  * Connexion et inscription
  * ========================================================= */
-.auth-shell {
-  font-family: var(--font-body);
-}
-
 .auth-visual {
-  background: var(--bordeaux);
+  background: #8a1538;
 }
 
 .auth-visual h1 {
   max-width: 13ch;
   color: #fff;
-  font-family: var(--font-sign);
-  font-size: clamp(30px, 3.4vw, 48px);
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.05;
+  font-size: clamp(34px, 3.6vw, 54px);
+  line-height: 1;
 }
 
 .auth-visual p {
   max-width: 40ch;
-  color: #f3dce3;
+  color: #f6dfe6;
   font-size: 17px;
 }
 
 .auth-form-wrap h1 {
   color: var(--ink);
-  font-family: var(--font-display);
-  font-size: clamp(30px, 3vw, 40px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  font-size: clamp(30px, 3vw, 42px);
+  line-height: 1.05;
 }
 
 .auth-form-wrap > p {
@@ -802,7 +881,7 @@
 
 .auth-form-wrap :is(input, select, textarea) {
   border: 1.5px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: 12px;
 }
 
 .auth-form-wrap :is(input, select, textarea):focus {
@@ -818,23 +897,24 @@
 
 .auth-form-wrap .auth-submit {
   min-height: 52px;
-  border-radius: var(--radius-md);
+  border-radius: 999px;
   background: var(--bordeaux);
   box-shadow: none;
 }
 
 /* =========================================================
- * Tableau de bord : sobre, l'enseigne seulement en touches
+ * Tableau de bord : barre latérale bordeaux, contenu clair
  * ========================================================= */
 .app-frame .sidebar-shell {
-  border-right: 1px solid var(--line);
-  background: var(--surface);
+  border-right: 0;
+  background: #5e0d26;
+  color: #fff;
 }
 
 .app-frame .sidebar-label {
   margin-top: 6px;
   padding-left: 11px;
-  color: var(--muted);
+  color: #d9a8b7;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0;
@@ -842,20 +922,20 @@
 
 .app-frame .sidebar-nav-item {
   min-height: 42px;
-  color: var(--ink-2);
+  color: #f6dfe6;
   font-size: 15px;
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .app-frame .sidebar-nav-item:hover {
-  background: var(--paper);
-  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
   transform: none;
 }
 
 .app-frame .sidebar-nav-item.is-active {
-  background: var(--bordeaux-soft);
-  color: var(--bordeaux);
+  background: #fff;
+  color: #8a1538;
   font-weight: 700;
 }
 
@@ -864,28 +944,34 @@
   background: var(--ocre);
   color: #141414;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .app-frame :is(.sidebar-profile, .sidebar-store-switcher) {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--paper);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
 }
 
-.app-frame .sidebar-store-switcher small {
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 400;
+.app-frame :is(.sidebar-profile-name, .sidebar-store-switcher strong) {
+  color: #fff;
+}
+
+.app-frame :is(.sidebar-profile-role, .sidebar-store-switcher small, .sidebar-store-switcher > svg, .sidebar-chevron) {
+  color: #d9a8b7;
   letter-spacing: 0;
 }
 
 .app-frame .workspace-pill {
-  border-color: var(--line);
-  background: var(--paper);
-  color: var(--ink-2);
+  border-color: rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #fff;
   font-size: 13px;
   letter-spacing: 0;
+}
+
+.app-frame :is(.sidebar-bottom-item, .sidebar-version) {
+  color: #f0c9d5;
 }
 
 .app-frame .topbar {
@@ -895,22 +981,20 @@
 
 .app-frame .search-field {
   border: 1.5px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: 999px;
   background: var(--paper);
 }
 
 .app-frame .page-header h1 {
   color: var(--ink);
-  font-size: clamp(28px, 2.8vw, 38px);
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  font-size: clamp(30px, 3vw, 42px);
+  line-height: 1.05;
 }
 
 .app-frame .management-heading h2 {
   color: var(--ink);
-  font-size: clamp(24px, 2.4vw, 32px);
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  font-size: clamp(26px, 2.6vw, 34px);
+  line-height: 1.08;
 }
 
 .app-frame :is(.page-description, .management-heading p) {
@@ -920,13 +1004,12 @@
 
 .app-frame :is(.section-heading h2, .panel-heading h2) {
   color: var(--ink);
-  font-size: 20px;
-  letter-spacing: -0.01em;
+  font-size: 21px;
 }
 
 .app-frame :is(.panel, .form-card, .subscription-checkout-card, .management-kpi, .seller-overview-card, .quick-action-card, .admin-dashboard-panel) {
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: 18px;
   background: var(--surface);
   box-shadow: none;
 }
@@ -943,7 +1026,7 @@
 
 @media (hover: hover) {
   .app-frame .quick-action-card:hover {
-    border-color: var(--ink-2);
+    border-color: var(--bordeaux);
     box-shadow: none;
   }
 }
@@ -961,12 +1044,10 @@
 }
 
 .app-frame :is(.seller-overview-card > strong, .management-kpi strong, .stat-card-content strong) {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  letter-spacing: -0.025em;
 }
 
-/* Le chiffre d'affaires est la seule enseigne du tableau de bord */
 .app-frame .seller-overview-card.seller-overview-primary {
   border-color: #8a1538;
   background: #8a1538;
@@ -974,11 +1055,11 @@
 }
 
 .app-frame .seller-overview-card.seller-overview-primary > :is(span, p) {
-  color: #f3dce3;
+  color: #f6dfe6;
 }
 
 .app-frame .seller-overview-card.seller-overview-primary > strong {
-  color: var(--ocre);
+  color: #fff;
 }
 
 .app-frame .seller-overview-card.seller-overview-primary > button {
@@ -986,18 +1067,14 @@
 }
 
 .app-frame .button {
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
   font-weight: 700;
   box-shadow: none;
 }
 
 .app-frame .button-dark {
-  background: var(--bordeaux);
-  color: #fff;
-}
-
-html[data-theme="dark"] .app-frame .button-dark {
   background: #8a1538;
+  color: #fff;
 }
 
 .app-frame .button-quiet {
@@ -1011,14 +1088,18 @@ html[data-theme="dark"] .app-frame .button-dark {
   font-weight: 700;
 }
 
-/* Boutons primaires en mode sombre : le bleu de marque, pas le bleu clair du texte */
-html[data-theme="dark"] :is(.public-site-shell, .auth-shell) :is(.public-primary-button, .auth-submit) {
-  background: #8a1538;
+/* =========================================================
+ * Mode sombre : le bordeaux reste la couleur de marque
+ * ========================================================= */
+html[data-theme="dark"] :is(.public-site-shell, .auth-shell) .public-primary-button:not(:is(.home-hero, .public-join-banner) *),
+html[data-theme="dark"] .auth-form-wrap .auth-submit,
+html[data-theme="dark"] .app-frame .button-dark {
+  background: #a51d47;
+  color: #fff;
 }
 
-html[data-theme="dark"] .public-site-shell .public-secondary-button {
-  border-color: var(--ink-2);
-  color: var(--ink);
+html[data-theme="dark"] .public-site-shell .public-opportunity-card {
+  background: var(--surface);
 }
 
 /* =========================================================
@@ -1027,75 +1108,88 @@ html[data-theme="dark"] .public-site-shell .public-secondary-button {
 @media (max-width: 900px) {
   .home-hero-inner {
     width: calc(100% - 32px);
+    padding: 32px 0 36px;
+  }
+
+  .home-hero-head {
     grid-template-columns: 1fr;
-    gap: 24px;
-    padding: 32px 0 24px;
+    gap: 18px;
+    margin-bottom: 24px;
   }
 
-  .home-hero-art {
-    min-height: 0;
-  }
-
-  .hero-arch {
-    width: min(280px, 80%);
-  }
-
-  .hero-sun {
-    width: 96px;
-    height: 96px;
-  }
-
-  .sign-lead {
-    margin-bottom: 22px;
+  .home-lead {
     font-size: 17px;
+  }
+
+  .hero-triptych {
+    display: flex;
+    gap: 12px;
+    margin-right: -16px;
+    padding-right: 16px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .hero-triptych::-webkit-scrollbar {
+    display: none;
+  }
+
+  .triptych-item,
+  .triptych-item-1,
+  .triptych-item-2,
+  .triptych-item-3 {
+    width: 78%;
+    height: 400px;
+    flex: 0 0 auto;
+    scroll-snap-align: start;
   }
 
   .sign-doors {
     width: calc(100% - 32px);
     grid-template-columns: 1fr;
     gap: 10px;
-    margin-top: 20px;
+    margin-top: 28px;
   }
 
   .sign-door {
-    min-height: 0;
-    padding: 14px 16px;
+    padding: 16px 18px;
   }
 
-  .sign-door .door-drawing {
-    width: 64px;
-    height: 54px;
-  }
-
-  .vitrine {
-    width: calc(100% - 32px);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 28px;
+  .sign-door strong {
+    font-size: 21px;
   }
 
   .sign-trust {
     width: calc(100% - 32px);
     flex-direction: column;
   }
+
+  .marquee-group img {
+    width: 44px;
+    height: 44px;
+  }
 }
 
-.public-footer .footer-frieze {
-  display: block;
-  margin: -57px 0 40px;
-  color: #8a1538;
-}
-
-/* Bandeau de la place de marché : bordeaux, motifs peints en filigrane */
-.public-site-shell .marketplace-hero {
-  background: var(--bordeaux-deep);
-}
-
-.public-site-shell .public-opportunity-placeholder {
+/* Prix du carrousel lisible sur bordeaux profond */
+.public-site-shell .home-featured-carousel .product-price-display strong {
   color: #fff;
 }
 
-.public-site-shell .public-opportunity-placeholder::before,
-.public-site-shell .public-opportunity-placeholder::after {
-  display: none;
+.public-site-shell .home-featured-carousel .product-price-display del {
+  color: #d9a8b7;
+}
+
+/* Choix du profil et de la boutique */
+.onboarding-center h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.onboarding-center h1 em {
+  color: inherit;
+  font-style: normal;
 }
