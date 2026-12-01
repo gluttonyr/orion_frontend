@@ -52,7 +52,7 @@ export function ReportDialog({ targetType, targetId, targetName, token }: Report
         <div className="public-report-heading">
           <span className="public-report-icon"><Flag size={18} /></span>
           <button type="button" className="public-report-close" aria-label="Fermer" onClick={() => setOpen(false)}><X size={17} /></button>
-          <span className="public-kicker">MODÉRATION ORION</span>
+          <span className="public-kicker">Modération Orion</span>
           <DialogPrimitive.Title>Signaler {targetLabel}</DialogPrimitive.Title>
           <DialogPrimitive.Description>Votre signalement sera examiné par l’équipe Orion.</DialogPrimitive.Description>
         </div>

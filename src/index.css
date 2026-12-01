@@ -1,24 +1,73 @@
+@import "@fontsource-variable/bricolage-grotesque/index.css";
+@import "@fontsource-variable/figtree/index.css";
+
+/*
+ * Orion — système de design (refonte 2026).
+ * Bordeaux = marque et achat ; indigo = opportunités ; safran = prix et promotions.
+ */
 :root {
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  --bordeaux: #8a1538;
+  --bordeaux-deep: #5c0d25;
+  --bordeaux-soft: #f7e8ed;
+  --indigo: #2b3a8c;
+  --indigo-soft: #e8ebf8;
+  --safran: #f2b134;
+  --safran-soft: #fdf1d8;
+  --leaf: #1e7a4e;
+  --ink: #1b1c22;
+  --ink-2: #4a4d5a;
+  --muted: #6b6e7c;
+  --line: #e3e5ec;
+  --paper: #f3f4f7;
+  --surface: #ffffff;
+
+  --font-display: "Bricolage Grotesque Variable", "Segoe UI", sans-serif;
+  --font-body: "Figtree Variable", "Segoe UI", Arial, sans-serif;
+
+  --radius-xl: 28px;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+
+  font-family: var(--font-body);
   line-height: 1.5;
   font-weight: 400;
-  color: #161517;
-  background: #f7f4ef;
+  color: var(--ink);
+  background: var(--paper);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+html[data-theme="dark"] {
+  --bordeaux: #e07a98;
+  --bordeaux-soft: #3a1d27;
+  --indigo: #9aa8f0;
+  --indigo-soft: #1f2442;
+  --safran-soft: #3a2f16;
+  --ink: #eceef4;
+  --ink-2: #c3c6d2;
+  --muted: #9a9eae;
+  --line: #2f333f;
+  --paper: #111318;
+  --surface: #1a1d24;
+}
+
 html {
   scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #f7f4ef;
+  background: var(--paper);
 }
 
 #root {
@@ -50,3 +99,7 @@ button {
   cursor: pointer;
 }
 
+:focus-visible {
+  outline: 2px solid var(--bordeaux);
+  outline-offset: 2px;
+}

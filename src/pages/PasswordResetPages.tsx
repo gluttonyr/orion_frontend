@@ -35,7 +35,7 @@ function ResetLayout({ step, children }: { step: 0 | 1 | 2 | 3; children: ReactN
   return <main className="auth-shell reset-shell">
     <div className="auth-visual reset-visual">
       <OrionBrand tone="light" />
-      <span className="auth-visual-kicker">SÉCURITÉ DU COMPTE</span>
+      <span className="auth-visual-kicker">Sécurité du compte</span>
       <h1>Un nouveau<br /><em>départ.</em></h1>
       <p>Retrouvez l’accès à votre espace Orion en trois étapes simples et sécurisées.</p>
       <ol className="reset-visual-steps" aria-label="Étapes">
@@ -296,7 +296,7 @@ export function PasswordResetDonePage() {
   return <ResetLayout step={3}>
     <div className="reset-success">
       <span className="reset-success-icon"><CheckCircle2 size={34} /></span>
-      <span className="public-kicker">C’EST FAIT</span>
+      <span className="public-kicker">C’est fait</span>
       <h1>Mot de passe<br /><em>modifié.</em></h1>
       <p>Votre mot de passe a bien été mis à jour. Un e-mail de confirmation vous a été envoyé. Vous pouvez maintenant vous connecter avec vos nouveaux identifiants.</p>
       <button type="button" className="public-primary-button auth-submit" onClick={() => navigate("/login", { replace: true })}>Se connecter <ArrowRight size={17} /></button>

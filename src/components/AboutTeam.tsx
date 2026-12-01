@@ -56,7 +56,7 @@ export function AboutTeam({ team }: { team: AboutTeamMember[] }) {
       <div className="team-section-inner">
         <header className="team-heading">
           <div>
-            <span className="team-eyebrow">LES PERSONNES DERRIÈRE ORION</span>
+            <span className="team-eyebrow">Les personnes derrière Orion</span>
             <h2 id="team-title">Une aventure portée <em>par des personnes.</em></h2>
           </div>
           <p>Découvrez celles et ceux qui imaginent, construisent et font grandir ORION au quotidien.</p>

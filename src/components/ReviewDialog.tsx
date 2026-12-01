@@ -53,12 +53,12 @@ export function ReviewDialog({ productId, productName, token, onSaved }: ReviewD
         <div className="public-report-heading">
           <span className="public-report-icon"><Star size={18} /></span>
           <button type="button" className="public-report-close" aria-label="Fermer" onClick={() => setOpen(false)}><X size={17} /></button>
-          <span className="public-kicker">VOTRE EXPÉRIENCE</span>
+          <span className="public-kicker">Votre expérience</span>
           <DialogPrimitive.Title>Donner votre avis</DialogPrimitive.Title>
           <DialogPrimitive.Description>Partagez votre expérience de ce produit avec la communauté Orion.</DialogPrimitive.Description>
         </div>
         <form onSubmit={submit}>
-          <div className="public-report-target"><span>PRODUIT</span><strong>{productName}</strong></div>
+          <div className="public-report-target"><span>Produit</span><strong>{productName}</strong></div>
           <fieldset className="product-review-rating">
             <legend>Votre note</legend>
             <div role="group" aria-label="Choisir une note sur 5">
