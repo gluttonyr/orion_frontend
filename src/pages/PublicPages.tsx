@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { OrionBrand } from "../components/OrionBrand";
 import { AboutTeam } from "../components/AboutTeam";
 import * as SelectPrimitive from "@radix-ui/react-select";
@@ -14,6 +14,7 @@ import {
   ChevronLeft,
   ChevronUp,
   CircleHelp,
+  Clock3,
   Filter,
   Globe2,
   Heart,
@@ -251,16 +252,45 @@ export function PublicFooter() {
   </div></div><div className="public-footer-column"><p>Explorer</p><Link to="/marketplace">Marketplace</Link><Link to="/opportunities">Opportunités</Link><Link to="/register">Rejoindre Orion</Link></div><div className="public-footer-column"><p>Orion</p><Link to="/login">Connexion</Link><Link to="/profile-selection">Choisir son profil</Link><Link to="/a-propos">À propos</Link></div><div className="public-footer-column"><p>Support</p><ContactEmail email="orionmarket9@gmail.com" className="public-footer-link-button">Nous contacter</ContactEmail><Link to="/aide">Centre d'aide</Link><Link to="/conditions">Conditions</Link></div></div><div className="public-footer-bottom"><span>© 2026 Orion Africa</span><span>Fait avec soin pour les personnes qui font avancer les choses.</span></div></footer>;
 }
 
+// Constellation d'Orion (épaules, ceinture, pieds, bouclier, massue), en coordonnées d'un cadre 420 × 560.
+const ORION_STARS: Array<[number, number, number]> = [
+  [205, 70, 2.4], [110, 135, 9], [300, 160, 4], [240, 285, 3.4], [208, 301, 3.6], [176, 317, 3.4],
+  [135, 482, 3.4], [318, 462, 9], [352, 92, 2], [372, 140, 2.2], [374, 190, 2], [360, 236, 2], [86, 72, 2], [60, 28, 2],
+];
+const ORION_LINES: Array<[number, number]> = [[0, 1], [0, 2], [1, 5], [2, 3], [3, 4], [4, 5], [5, 6], [3, 7], [8, 9], [9, 10], [10, 11], [2, 9], [1, 12], [12, 13]];
+const sparkle = (x: number, y: number, size: number) => `M${x},${y - size} L${x + size * 0.22},${y - size * 0.22} L${x + size},${y} L${x + size * 0.22},${y + size * 0.22} L${x},${y + size} L${x - size * 0.22},${y + size * 0.22} L${x - size},${y} L${x - size * 0.22},${y - size * 0.22}Z`;
+
+function OrionSky({ className = "" }: { className?: string }) {
+  return <svg className={`orion-sky ${className}`} viewBox="0 0 420 560" aria-hidden="true" focusable="false">
+    <g className="orion-lines">{ORION_LINES.map(([from, to], index) => <line key={index} pathLength={1} x1={ORION_STARS[from][0]} y1={ORION_STARS[from][1]} x2={ORION_STARS[to][0]} y2={ORION_STARS[to][1]} style={{ "--i": index } as CSSProperties} />)}</g>
+    <g className="orion-stars">{ORION_STARS.map(([x, y, size], index) => size > 5
+      ? <path key={index} className="orion-star is-bright" d={sparkle(x, y, size * 2)} style={{ "--i": index } as CSSProperties} />
+      : <circle key={index} className="orion-star" cx={x} cy={y} r={size} style={{ "--i": index } as CSSProperties} />)}</g>
+  </svg>;
+}
+
+function daysUntil(value?: string | Date) {
+  if (!value) return null;
+  const time = new Date(value).getTime();
+  if (Number.isNaN(time)) return null;
+  return Math.ceil((time - Date.now()) / 864e5);
+}
+
 export function HomePage() {
   const { products, session } = useOrion();
   const catalog = products;
   const [carouselProductIds, setCarouselProductIds] = useState<number[]>([]);
-  const [opportunities, setOpportunities] = useState<OpportunityRecord[]>([]);
+  const [missions, setMissions] = useState<MissionRecord[]>([]);
   const [stores, setStores] = useState<StoreRecord[]>([]);
   const pickedProducts = carouselProductIds
     .map((id) => catalog.find((product) => Number(product.id) === id))
     .filter((product): product is Product => Boolean(product));
-  const heroProducts = [...pickedProducts, ...catalog.filter((product) => !pickedProducts.includes(product))].slice(0, 3);
+  // Vitrine vivante : neuf produits tournent dans les trois cases, une case à la fois.
+  const heroPool = [...pickedProducts, ...catalog.filter((product) => !pickedProducts.includes(product))].slice(0, 9);
+  const [heroSlots, setHeroSlots] = useState<number[]>([0, 1, 2]);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const heroProducts = heroSlots.map((index) => heroPool[index]).filter((product): product is Product => Boolean(product));
+  const openMissions = missions.filter((mission) => !mission.statut || mission.statut === "OUVERTE");
   const selection = [...catalog.filter((product) => product.featured), ...catalog.filter((product) => !product.featured)].slice(0, 8);
   const sellerPhotos = catalog.slice(3, 7);
   const categories = useMemo(() => {
@@ -291,8 +321,23 @@ export function HomePage() {
   }, []);
 
   useEffect(() => {
-    getMissions().then((response) => setOpportunities(response.map(mapMissionToOpportunity))).catch(() => setOpportunities([]));
+    getMissions().then(setMissions).catch(() => setMissions([]));
   }, []);
+
+  useEffect(() => {
+    if (heroPool.length <= 3 || heroPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let turn = 0;
+    const timer = window.setInterval(() => {
+      const slot = [0, 2, 1][turn % 3];
+      turn += 1;
+      setHeroSlots((current) => {
+        let candidate = current[slot];
+        do candidate = (candidate + 1) % heroPool.length; while (current.includes(candidate));
+        return current.map((value, index) => index === slot ? candidate : value);
+      });
+    }, 3400);
+    return () => window.clearInterval(timer);
+  }, [heroPool.length, heroPaused]);
 
   useEffect(() => {
     getSiteSettings().then((settings) => setCarouselProductIds(Array.isArray(settings?.carouselProductIds) ? settings.carouselProductIds : [])).catch(() => undefined);
@@ -301,10 +346,12 @@ export function HomePage() {
   return <>
     <main className="public-home">
       <section className="home-hero">
+        <span className="hero-orbits" aria-hidden="true" />
+        <OrionSky className="hero-sky" />
         <div className="home-hero-inner">
           <div className="home-hero-copy">
             <h1 className="home-title">Le marché d’ici, en ligne.</h1>
-            <p className="home-lead">Les produits des boutiques du Togo, livrés chez vous. Vous payez par Mobile Money ; le vendeur est payé à la remise du colis.</p>
+            <p className="home-lead">Les produits des boutiques africaines, livrés chez vous. Vous payez par Mobile Money ; le vendeur est payé à la remise du colis.</p>
             <div className="public-hero-actions"><Link to="/marketplace" className="public-primary-button">Acheter maintenant <ArrowRight size={18} aria-hidden="true" /></Link><Link to={sellLink} className="public-secondary-button">Ouvrir ma boutique</Link></div>
             <ul className="home-hero-trust" aria-label="Pourquoi acheter sur Orion">
               <li><ShieldCheck size={18} aria-hidden="true" /> Argent protégé</li>
@@ -312,12 +359,12 @@ export function HomePage() {
               <li><Headphones size={18} aria-hidden="true" /> Service client 7j/7</li>
             </ul>
           </div>
-          {heroProducts.length ? <div className="hero-showcase">
-            <span className="hero-badge" aria-hidden="true"><svg className="hero-badge-ring" viewBox="0 0 120 120"><defs><path id="hero-badge-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs><text><textPath href="#hero-badge-circle" textLength="276">Fierté du local · Fait au Togo · </textPath></text></svg><ShoppingBag size={30} strokeWidth={2} /></span>
-            {heroProducts.map((product, index) => <Link to={`/product/${product.id}`} className={`showcase-item showcase-item-${index + 1}`} key={product.id}>
-              <img src={product.image} alt={product.name} />
-              {getSellingPrice(product) < product.price ? <span className="showcase-promo">Promo</span> : null}
-              <span className="showcase-tag"><span>{product.name}</span><strong className="market-tag">{formatCfa(getSellingPrice(product))}</strong></span>
+          {heroProducts.length ? <div className="hero-showcase" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)} onFocus={() => setHeroPaused(true)} onBlur={() => setHeroPaused(false)}>
+            <span className="hero-badge" aria-hidden="true"><svg className="hero-badge-ring" viewBox="0 0 120 120"><defs><path id="hero-badge-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs><text><textPath href="#hero-badge-circle" textLength="276">Fierté du local · Fait en Afrique · </textPath></text></svg><ShoppingBag size={30} strokeWidth={2} /></span>
+            {heroProducts.map((product, index) => <Link to={`/product/${product.id}`} className={`showcase-item showcase-item-${index + 1}`} key={index}>
+              <img src={product.image} alt={product.name} key={`img-${product.id}`} />
+              {getSellingPrice(product) < product.price ? <span className="showcase-promo" key={`promo-${product.id}`}>Promo</span> : null}
+              <span className="showcase-tag" key={`tag-${product.id}`}><span>{product.name}</span><strong className="market-tag">{formatCfa(getSellingPrice(product))}</strong></span>
             </Link>)}
           </div> : null}
         </div>
@@ -332,7 +379,7 @@ export function HomePage() {
       <nav className="sign-doors" aria-label="Que voulez-vous faire ?">
         <Link to="/marketplace" className="sign-door"><span className="door-icon"><ShoppingBag size={26} strokeWidth={1.75} aria-hidden="true" /></span><span className="door-text"><strong>Acheter</strong><span>{catalog.length} produit{catalog.length > 1 ? "s" : ""} de boutiques locales</span></span><ArrowUpRight className="door-arrow" size={22} aria-hidden="true" /></Link>
         <Link to={sellLink} className="sign-door"><span className="door-icon"><Store size={26} strokeWidth={1.75} aria-hidden="true" /></span><span className="door-text"><strong>Vendre</strong><span>Votre boutique en ligne, payée par Mobile Money</span></span><ArrowUpRight className="door-arrow" size={22} aria-hidden="true" /></Link>
-        <Link to="/opportunities" className="sign-door"><span className="door-icon"><BriefcaseBusiness size={26} strokeWidth={1.75} aria-hidden="true" /></span><span className="door-text"><strong>Travailler</strong><span>{opportunities.length} mission{opportunities.length > 1 ? "s" : ""} proposée{opportunities.length > 1 ? "s" : ""} par des commerçants</span></span><ArrowUpRight className="door-arrow" size={22} aria-hidden="true" /></Link>
+        <Link to="/opportunities" className="sign-door"><span className="door-icon"><BriefcaseBusiness size={26} strokeWidth={1.75} aria-hidden="true" /></span><span className="door-text"><strong>Travailler</strong><span>{openMissions.length} mission{openMissions.length > 1 ? "s" : ""} proposée{openMissions.length > 1 ? "s" : ""} par des commerçants</span></span><ArrowUpRight className="door-arrow" size={22} aria-hidden="true" /></Link>
       </nav>
       {categories.length ? <section className="public-section home-categories">
         <div className="public-section-heading"><div><h2>Parcourir par catégorie</h2></div><Link to="/marketplace" className="public-text-link">Tout le marketplace</Link></div>
@@ -348,7 +395,26 @@ export function HomePage() {
       </section> : null}
       {wordBand.length > 2 ? <section className="home-wordband" aria-hidden="true"><div className="wordband-track">{[0, 1].map((copy) => <span className="wordband-group" key={copy}>{wordBand.map((word) => <span key={`${copy}-${word}`}>{word}</span>)}</span>)}</div></section> : null}
       {selection.length ? <section className="public-section public-products-section"><div className="public-section-heading"><div><h2>Choisis pour vous</h2><p>Des produits mis en avant par l’équipe Orion cette semaine.</p></div><Link to="/marketplace" className="public-text-link">Voir tous les produits</Link></div><div className="public-products-grid home-products-grid">{selection.map((product) => <ProductCard product={product} key={product.id} />)}</div></section> : null}
-      <section className="public-section public-opportunities-section"><div className="public-section-heading"><div><h2>Missions ouvertes</h2><p>Des commerçants cherchent du renfort : vente, livraison, photo, gestion.</p></div><Link to="/opportunities" className="public-text-link">Toutes les missions</Link></div><div className="public-opportunities-grid">{opportunities.slice(0, 3).map((opportunity) => <OpportunityCard opportunity={opportunity} key={opportunity.id} />)}</div></section>
+      {openMissions.length ? <section className="home-missions" aria-labelledby="home-missions-title">
+        <OrionSky className="missions-sky" />
+        <div className="home-missions-inner">
+          <div className="missions-intro">
+            <h2 id="home-missions-title">Des commerçants cherchent du renfort</h2>
+            <p>Vente, livraison, photo, gestion : des missions payées, près de chez vous ou à distance. Vous postulez en ligne, le commerçant vous répond sur Orion.</p>
+            <div className="missions-actions"><Link to="/opportunities" className="public-primary-button">Voir les {openMissions.length} missions <ArrowRight size={18} aria-hidden="true" /></Link><Link to={sellLink} className="public-secondary-button">Publier une mission</Link></div>
+          </div>
+          <ul className="mission-board">{openMissions.slice(0, 4).map((mission) => {
+            const daysLeft = daysUntil(mission.dateLimiteCandidature);
+            const [pay, frequency] = formatMissionRemuneration(mission.montant, mission.frequencePaiement).split(" · ");
+            return <li key={mission.id}><Link to={`/opportunities/${mission.id}`} className="mission-row">
+              <span className="mission-type">{mission.type || "Mission"}</span>
+              <span className="mission-main"><strong>{mission.titre}</strong><span className="mission-meta"><span><MapPin size={14} aria-hidden="true" /> {mission.localisation || "À distance"}</span>{daysLeft != null && daysLeft >= 0 ? <span><Clock3 size={14} aria-hidden="true" /> {daysLeft === 0 ? "Clôture aujourd’hui" : `Clôture dans ${daysLeft} jour${daysLeft > 1 ? "s" : ""}`}</span> : null}</span></span>
+              <span className="mission-pay"><strong className="market-tag">{pay}</strong>{frequency ? <small>{frequency}</small> : null}</span>
+              <span className="mission-go"><ArrowUpRight size={20} aria-hidden="true" /></span>
+            </Link></li>;
+          })}</ul>
+        </div>
+      </section> : null}
       <section className="home-sell" id="about">
         <div className="home-sell-copy">
           <h2>Ouvrez votre boutique sur Orion</h2>

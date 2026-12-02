@@ -114,23 +114,23 @@
 }
 
 /* Sur fond bordeaux : bouton or, bouton contour blanc */
-:is(.home-hero, .bleed-bordeaux) .public-primary-button {
+:is(.home-hero, .home-missions, .bleed-bordeaux) .public-primary-button {
   background: var(--ocre);
   color: #3a0817;
 }
 
-:is(.home-hero, .bleed-bordeaux) .public-secondary-button {
+:is(.home-hero, .home-missions, .bleed-bordeaux) .public-secondary-button {
   border-color: #fff;
   color: #fff;
 }
 
 @media (hover: hover) {
-  :is(.home-hero, .bleed-bordeaux) .public-primary-button:hover {
+  :is(.home-hero, .home-missions, .bleed-bordeaux) .public-primary-button:hover {
     background: #fff;
     color: #8a1538;
   }
 
-  :is(.home-hero, .bleed-bordeaux) .public-secondary-button:hover {
+  :is(.home-hero, .home-missions, .bleed-bordeaux) .public-secondary-button:hover {
     background: rgba(255, 255, 255, 0.12);
   }
 }
@@ -1796,4 +1796,485 @@ html[data-theme="dark"] .public-site-shell .public-opportunity-card {
 /* « Choisis pour vous » dit déjà que ce sont des sélections */
 .home-products-grid .product-featured {
   display: none;
+}
+
+/* =========================================================
+ * Ciel d'Orion : champ d'étoiles, constellation, orbites du logo
+ * ========================================================= */
+.home-hero,
+.home-missions {
+  isolation: isolate;
+  background-color: #8a1538;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.42) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(232, 169, 58, 0.55) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.22) 0 0.8px, transparent 1.4px),
+    radial-gradient(ellipse 70% 60% at 22% 100%, rgba(176, 32, 76, 0.9), transparent 70%);
+  background-position: 13px 27px, 61px 9px, 37px 71px, 0 0;
+  background-size: 97px 89px, 173px 151px, 59px 67px, 100% 100%;
+}
+
+.home-hero-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.orion-sky {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.orion-lines line {
+  stroke: var(--ocre);
+  stroke-linecap: round;
+  stroke-opacity: 0.6;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.orion-star {
+  fill: #fff;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.orion-star.is-bright {
+  fill: var(--ocre);
+  filter: drop-shadow(0 0 8px rgba(232, 169, 58, 0.9));
+}
+
+.hero-sky {
+  top: 52%;
+  left: 41.5%;
+  height: 104%;
+  opacity: 0.85;
+  transform: translate(-50%, -50%);
+}
+
+/* Orbites : les anneaux du « O » du logo, autour de la vitrine */
+.hero-orbits {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  right: -300px;
+  width: 1120px;
+  aspect-ratio: 1;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.hero-orbits::before,
+.hero-orbits::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+
+.hero-orbits::before {
+  inset: -2px;
+  border: 3px solid transparent;
+  border-top-color: var(--ocre);
+  border-left-color: rgba(232, 169, 58, 0.35);
+}
+
+.hero-orbits::after {
+  inset: 90px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .orion-lines line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: orion-draw 900ms var(--ease-out) forwards;
+    animation-delay: calc(400ms + var(--i) * 110ms);
+  }
+
+  .orion-star {
+    animation:
+      orion-pop 500ms var(--ease-out) backwards,
+      orion-twinkle 3.8s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 90ms), calc(2s + var(--i) * 410ms);
+  }
+
+  .orion-star.is-bright {
+    animation:
+      orion-pop 600ms var(--ease-out) backwards,
+      orion-shine 6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 90ms), 2s;
+  }
+
+  .hero-orbits::before {
+    animation: orbit-turn 38s linear infinite;
+  }
+
+  .hero-orbits::after {
+    animation: orbit-turn 120s linear infinite reverse;
+  }
+
+  @keyframes orion-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes orion-pop {
+    from {
+      opacity: 0;
+      transform: scale(0);
+    }
+  }
+
+  @keyframes orion-twinkle {
+    50% {
+      opacity: 0.3;
+      transform: scale(0.7);
+    }
+  }
+
+  @keyframes orion-shine {
+    50% {
+      transform: rotate(45deg) scale(0.8);
+    }
+  }
+
+  @keyframes orbit-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+/* =========================================================
+ * Vitrine vivante : entrée en volet, flottement, relève des produits
+ * ========================================================= */
+.showcase-item {
+  background: #5e0d26;
+  box-shadow: 0 24px 50px rgba(30, 3, 12, 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .showcase-item {
+    animation:
+      showcase-in 1000ms var(--ease-out) both,
+      showcase-float 6s ease-in-out infinite alternate;
+    animation-delay: 0ms, 1.2s;
+  }
+
+  .showcase-item-2 {
+    animation-delay: 140ms, 2.2s;
+  }
+
+  .showcase-item-3 {
+    animation-delay: 280ms, 3.1s;
+  }
+
+  /* Chaque nouveau produit arrive en volet, de haut en bas */
+  .showcase-item img {
+    animation: showcase-swap 950ms cubic-bezier(0.7, 0, 0.2, 1) backwards;
+  }
+
+  .showcase-tag,
+  .showcase-promo {
+    animation: showcase-tag-in 600ms var(--ease-out) 450ms backwards;
+  }
+
+  @keyframes showcase-in {
+    from {
+      opacity: 0;
+      clip-path: inset(14% 14% 14% 14% round 24px);
+      transform: translateY(32px);
+    }
+
+    to {
+      clip-path: inset(0 round 24px);
+    }
+  }
+
+  @keyframes showcase-float {
+    from {
+      transform: translateY(0);
+    }
+
+    to {
+      transform: translateY(-12px);
+    }
+  }
+
+  @keyframes showcase-swap {
+    from {
+      clip-path: inset(0 0 100% 0);
+      transform: scale(1.2);
+    }
+
+    to {
+      clip-path: inset(0);
+      transform: scale(1);
+    }
+  }
+
+  @keyframes showcase-tag-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+}
+
+/* =========================================================
+ * Missions : tableau d'annonces sur ciel bordeaux
+ * ========================================================= */
+.home-missions {
+  position: relative;
+  overflow: hidden;
+  margin-top: 88px;
+  color: #fff;
+}
+
+.missions-sky {
+  bottom: -150px;
+  left: max(24px, calc(50% - 640px));
+  height: 520px;
+  opacity: 0.55;
+}
+
+.home-missions-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: min(1320px, calc(100% - 48px));
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 64px;
+  margin: 0 auto;
+  padding: 88px 0;
+}
+
+.public-site-shell .missions-intro h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(36px, 3.6vw, 54px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+.missions-intro h2::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 6px;
+  margin-top: 22px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+.missions-intro p {
+  max-width: 40ch;
+  margin: 22px 0 30px;
+  color: #f6dfe6;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.missions-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.missions-actions :is(.public-primary-button, .public-secondary-button) {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.mission-board {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.public-site-shell .mission-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: 20px;
+  border-radius: 20px;
+  background: #fff;
+  color: #141414;
+  padding: 18px 18px 18px 22px;
+  text-decoration: none;
+  transition: transform 260ms var(--ease-out), box-shadow 260ms var(--ease-out);
+}
+
+.mission-type {
+  justify-self: start;
+  border-radius: 999px;
+  background: var(--rose-2);
+  color: #8a1538;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mission-main {
+  min-width: 0;
+}
+
+.mission-main strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.mission-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 6px;
+  color: #6b5a60;
+  font-size: 14px;
+}
+
+.mission-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mission-pay {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+
+.mission-pay small {
+  color: #6b5a60;
+  font-size: 13px;
+}
+
+.public-site-shell .mission-pay .market-tag {
+  border-radius: 4px;
+  background: radial-gradient(circle at 11px 50%, transparent 3.5px, var(--ocre) 4px);
+  color: #3a0817;
+  padding: 6px 12px 6px 22px;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+  transition: transform 300ms var(--ease-out);
+}
+
+.mission-go {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: #8a1538;
+  color: #fff;
+  transition: background-color 200ms, color 200ms;
+}
+
+@media (hover: hover) {
+  .public-site-shell .mission-row:hover {
+    box-shadow: inset 6px 0 0 var(--ocre), 0 16px 36px rgba(30, 3, 12, 0.3);
+    transform: translateX(6px);
+  }
+
+  .mission-row:hover .mission-go {
+    background: var(--ocre);
+    color: #3a0817;
+  }
+
+  .mission-row:hover .market-tag {
+    transform: rotate(2deg);
+  }
+}
+
+.mission-row:focus-visible {
+  outline: 3px solid var(--ocre);
+  outline-offset: 3px;
+}
+
+html[data-theme="dark"] .public-site-shell .mission-row {
+  background: #24171b;
+  color: #fff;
+}
+
+html[data-theme="dark"] :is(.mission-meta, .mission-pay small) {
+  color: #d9c3ca;
+}
+
+/* Panneau boutique : deux orbites bordeaux en filigrane */
+.home-sell {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.home-sell::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: -360px;
+  left: -200px;
+  width: 620px;
+  aspect-ratio: 1;
+  border: 2px solid rgba(138, 21, 56, 0.2);
+  border-radius: 50%;
+  outline: 1px dashed rgba(138, 21, 56, 0.22);
+  outline-offset: 70px;
+}
+
+@media (max-width: 1100px) {
+  .home-missions-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .hero-sky {
+    left: 70%;
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: 700px) {
+  .public-site-shell .mission-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+
+  .mission-main {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .mission-pay {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .mission-go {
+    display: none;
+  }
+
+  .hero-orbits {
+    display: none;
+  }
 }
