@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /*
- * Carte « Orion au Togo » : l'Afrique en points, le Togo surligné en or,
- * puis agrandi à droite avec le repère du siège et de l'agence à Lomé.
+ * Carte « Orion au Togo » : l'Afrique en points, un seul repère or sur le Togo.
  * Le contour est une approximation du littoral (longitude, latitude) : à la taille
  * d'une grille de points, l'écart avec le tracé exact ne se voit pas.
  */
@@ -25,19 +24,10 @@ const MADAGASCAR: LonLat[] = [
   [49.3, -12], [50.5, -15.5], [49.8, -17.2], [48.5, -20.5], [47.3, -24.8], [45.2, -25.5], [43.7, -23.5], [43.3, -21.3],
   [44.4, -19.5], [44, -17], [46.3, -15.7], [48, -13.6],
 ];
-const TOGO: LonLat[] = [
-  [-0.15, 11.1], [0.92, 10.99], [0.78, 10.4], [1.38, 9.9], [1.62, 9.0], [1.62, 6.23], [1.2, 6.1], [0.65, 6.4], [0.53, 6.95],
-  [0.62, 7.4], [0.5, 7.7], [0.6, 8.3], [0.37, 8.75], [0.5, 9.5], [0.25, 10.4], [-0.1, 10.7],
-];
-const LOME: LonLat = [1.22, 6.17];
+const TOGO_CENTER: LonLat = [0.9, 8.6];
 
 // Afrique : 10 unités par degré, de 19° O à 53° E et de 38° N à 36° S.
 const africa = ([lon, lat]: LonLat): [number, number] => [(lon + 19) * 10, (38 - lat) * 10];
-// Togo agrandi : 112 unités par degré, à droite de l'Afrique.
-const ZOOM = 112;
-const togo = ([lon, lat]: LonLat): [number, number] => [800 + (lon + 0.25) * ZOOM, 70 + (11.2 - lat) * ZOOM];
-
-const toPoints = (polygon: LonLat[], project: (point: LonLat) => [number, number]) => polygon.map((point) => project(point).map((value) => value.toFixed(1)).join(",")).join(" ");
 
 function inside([x, y]: LonLat, polygon: LonLat[]) {
   let result = false;
@@ -49,21 +39,17 @@ function inside([x, y]: LonLat, polygon: LonLat[]) {
   return result;
 }
 
-// Grille en quinconce, un point tous les 1,5° ; les points du Togo sont laissés à la forme dorée.
+// Grille en quinconce, un point tous les 1,5°.
 const DOTS: Array<[number, number]> = [];
 for (let row = 0, lat = 37.5; lat > -36; row += 1, lat -= 1.3) {
   for (let lon = -18.5 + (row % 2) * 0.75; lon < 53; lon += 1.5) {
-    if ((inside([lon, lat], MAINLAND) || inside([lon, lat], MADAGASCAR)) && !inside([lon, lat], TOGO)) DOTS.push(africa([lon, lat]));
+    if (inside([lon, lat], MAINLAND) || inside([lon, lat], MADAGASCAR)) DOTS.push(africa([lon, lat]));
   }
 }
 
-const SMALL_TOP = africa([1.7, 11.2]);
-const SMALL_BOTTOM = africa([1.7, 6.0]);
-const BIG_TOP = togo([-0.25, 11.2]);
-const BIG_BOTTOM = togo([-0.25, 6.0]);
-const [LOME_X, LOME_Y] = togo(LOME);
+const [TOGO_X, TOGO_Y] = africa(TOGO_CENTER);
 
-export function OrionHqMap() {
+export function OrionTogoMap() {
   const ref = useRef<SVGSVGElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -75,31 +61,14 @@ export function OrionHqMap() {
     return () => observer.disconnect();
   }, []);
 
-  return <svg ref={ref} className={`hq-map ${visible ? "is-visible" : ""}`} viewBox="0 0 1250 740" role="img" aria-label="Carte de l’Afrique : Orion est présent au Togo, avec son siège et son agence à Lomé">
-    <defs>
-      <pattern id="hq-bogolan" width="80" height="80" patternUnits="userSpaceOnUse"><image href="/motifs/bogolan-bordeaux.svg" width="80" height="80" /></pattern>
-    </defs>
-    <g className="hq-dots">{DOTS.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={3.6} />)}</g>
-    <g className="hq-callout">
-      <line pathLength={1} x1={SMALL_TOP[0]} y1={SMALL_TOP[1]} x2={BIG_TOP[0]} y2={BIG_TOP[1]} />
-      <line pathLength={1} x1={SMALL_BOTTOM[0]} y1={SMALL_BOTTOM[1]} x2={BIG_BOTTOM[0]} y2={BIG_BOTTOM[1]} />
-    </g>
-    <g className="hq-togo-small">
-      <circle className="hq-pulse" cx={africa([0.8, 8.6])[0]} cy={africa([0.8, 8.6])[1]} r={22} />
-      <polygon points={toPoints(TOGO, africa)} />
-    </g>
-    <g className="hq-togo-big">
-      <polygon className="hq-togo-fill" points={toPoints(TOGO, togo)} />
-      <polygon className="hq-togo-weave" points={toPoints(TOGO, togo)} fill="url(#hq-bogolan)" />
-      <text className="hq-country" x={togo([0.68, 9.4])[0]} y={togo([0.68, 9.4])[1]} textAnchor="middle">TOGO</text>
-    </g>
-    <g className="hq-pin">
-      <circle className="hq-pulse" cx={LOME_X} cy={LOME_Y} r={16} />
-      <circle className="hq-pin-dot" cx={LOME_X} cy={LOME_Y} r={13} />
-      <line className="hq-pin-leader" x1={LOME_X + 14} y1={LOME_Y} x2={LOME_X + 34} y2={LOME_Y} />
-      <rect className="hq-pin-card" x={LOME_X + 34} y={LOME_Y - 44} width={212} height={88} rx={18} />
-      <text className="hq-pin-city" x={LOME_X + 56} y={LOME_Y - 6}>Lomé</text>
-      <text className="hq-pin-role" x={LOME_X + 56} y={LOME_Y + 24}>Siège et agence</text>
+  return <svg ref={ref} className={`africa-map ${visible ? "is-visible" : ""}`} viewBox="0 0 720 740" role="img" aria-label="Carte de l’Afrique : Orion est présent au Togo">
+    <g className="africa-dots">{DOTS.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={3.6} />)}</g>
+    <g className="africa-togo">
+      <circle className="africa-togo-pulse" cx={TOGO_X} cy={TOGO_Y} r={14} />
+      <circle className="africa-togo-dot" cx={TOGO_X} cy={TOGO_Y} r={12} />
+      <line className="africa-togo-leader" x1={TOGO_X - 12} y1={TOGO_Y - 12} x2={TOGO_X - 46} y2={TOGO_Y - 46} />
+      <rect className="africa-togo-label" x={TOGO_X - 166} y={TOGO_Y - 92} width={124} height={50} rx={25} />
+      <text x={TOGO_X - 104} y={TOGO_Y - 58} textAnchor="middle">Togo</text>
     </g>
   </svg>;
 }

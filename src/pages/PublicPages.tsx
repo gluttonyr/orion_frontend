@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { OrionBrand } from "../components/OrionBrand";
 import { AboutTeam } from "../components/AboutTeam";
-import { OrionHqMap } from "../components/AfricaMap";
+import { OrionTogoMap } from "../components/AfricaMap";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Link, Navigate, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
@@ -414,18 +414,17 @@ export function HomePage() {
           <span className="stall-foot"><span>{items.length} produit{items.length > 1 ? "s" : ""} en vente</span><span className="stall-visit">Visiter <ArrowRight size={16} aria-hidden="true" /></span></span>
         </Link></li>)}</ul>
       </section> : null}
-      <section className="home-hq" aria-labelledby="home-hq-title">
-        <div className="home-hq-panel">
-          <OrionHqMap />
-          <div className="hq-copy">
-            <h2 id="home-hq-title">Orion est né à Lomé</h2>
+      <section className="home-africa" aria-labelledby="home-africa-title">
+        <div className="africa-frame">
+          <OrionTogoMap />
+          <div className="africa-copy">
+            <h2 id="home-africa-title">Orion, depuis le Togo</h2>
             <p>Pour l’instant, Orion est présent au Togo. Notre siège et notre agence sont à Lomé : c’est de là que l’équipe accompagne les boutiques et les clients.</p>
-            <dl className="hq-facts">
-              <div><dt>Siège et agence</dt><dd>Lomé, Togo</dd></div>
-              <div><dt>Boutiques</dt><dd>{stores.length || "—"}</dd></div>
-              <div><dt>Villes</dt><dd>{cities.length || "—"}</dd></div>
-            </dl>
-            <div className="hq-actions"><ContactEmail email="orionmarket9@gmail.com" className="public-primary-button">Nous écrire</ContactEmail><Link to="/aide" className="public-secondary-button">Centre d’aide</Link></div>
+            <ul className="africa-city-list">
+              <li><span className="africa-city-mark" aria-hidden="true" /><strong>Lomé</strong><em>Siège et agence</em></li>
+              <li><span className="africa-city-mark" aria-hidden="true" /><strong>{stores.length || "—"}</strong><em>Boutique{stores.length > 1 ? "s" : ""} en ligne</em></li>
+            </ul>
+            <ContactEmail email="orionmarket9@gmail.com" className="public-primary-button">Nous écrire</ContactEmail>
           </div>
         </div>
       </section>
