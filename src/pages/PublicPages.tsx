@@ -418,7 +418,6 @@ export function HomePage() {
             <p>Pour l’instant, Orion est présent au Togo. Notre siège et notre agence sont à Lomé : c’est de là que l’équipe accompagne les boutiques et les clients.</p>
             <ul className="africa-city-list">
               <li><span className="africa-city-mark" aria-hidden="true" /><strong>Lomé</strong><em>Siège et agence</em></li>
-              <li><span className="africa-city-mark" aria-hidden="true" /><strong>{stores.length || "—"}</strong><em>Boutique{stores.length > 1 ? "s" : ""} en ligne</em></li>
             </ul>
             <ContactEmail email="orionmarket9@gmail.com" className="public-primary-button">Nous écrire</ContactEmail>
           </div>
