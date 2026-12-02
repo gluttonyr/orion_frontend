@@ -13,7 +13,6 @@ import {
   Check,
   ChevronDown,
   ChevronLeft,
-  ChevronRight,
   ChevronUp,
   CircleHelp,
   Clock3,
@@ -270,20 +269,14 @@ function EventBanner({ images }: { images: string[] }) {
     return () => window.clearInterval(timer);
   }, [count, paused]);
 
-  const goTo = (target: number) => { setAnimated(true); setIndex((target + count) % count); };
   const handleEnd = () => { if (index >= count) { setAnimated(false); setIndex(0); } };
 
-  return <section className="event-banner" aria-roledescription="carrousel" aria-label="Événements Orion" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+  return <section className="event-banner" aria-roledescription="carrousel" aria-label="Événements Orion" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
     <div className="event-frame">
       <div className={`event-track ${animated ? "" : "is-resetting"}`} style={{ transform: `translateX(${index * 100}%)` }} onTransitionEnd={handleEnd}>
         {slides.map((src, slide) => <div className="event-slide" key={`${src}-${slide}`} aria-hidden={slide % count !== current || slide === count ? true : undefined}><img src={src} alt={`Affiche d’événement ${(slide % count) + 1} sur ${count}`} loading={slide === 0 ? "eager" : "lazy"} /></div>)}
       </div>
-      {count > 1 ? <>
-        <button type="button" className="event-nav event-prev" aria-label="Affiche précédente" onClick={() => goTo(current - 1)}><ChevronLeft size={22} /></button>
-        <button type="button" className="event-nav event-next" aria-label="Affiche suivante" onClick={() => goTo(current + 1)}><ChevronRight size={22} /></button>
-      </> : null}
     </div>
-    {count > 1 ? <div className="event-dots">{images.map((src, dot) => <button type="button" key={`${src}-${dot}`} aria-label={`Afficher l’affiche ${dot + 1}`} aria-current={dot === current ? true : undefined} onClick={() => goTo(dot)} />)}</div> : null}
   </section>;
 }
 
