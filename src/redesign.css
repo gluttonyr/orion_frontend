@@ -2152,28 +2152,10 @@ html[data-theme="dark"] :is(.mission-meta, .mission-pay small) {
 }
 
 .africa-frame {
-  position: relative;
   display: grid;
-  overflow: hidden;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 56px;
-  border: 1px solid var(--line);
-  border-radius: 32px;
-  background: #fff;
-  box-shadow: 0 24px 50px rgba(58, 8, 23, 0.08);
-  padding: 56px 64px 48px;
-}
-
-/* Lisière de pagne en haut du cadre */
-.africa-frame::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 10px;
-  background: var(--pagne);
 }
 
 .africa-map {
@@ -2296,10 +2278,6 @@ html[data-theme="dark"] :is(.mission-meta, .mission-pay small) {
   cursor: pointer;
   font: inherit;
   font-weight: 700;
-}
-
-html[data-theme="dark"] .africa-frame {
-  background: #24171b;
 }
 
 html[data-theme="dark"] .africa-dots circle {
@@ -2480,7 +2458,6 @@ html[data-theme="dark"] .africa-dots circle {
   .africa-frame {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
-    padding: 40px 24px 32px;
   }
 
   .event-frame {
