@@ -1799,154 +1799,27 @@ html[data-theme="dark"] .public-site-shell .public-opportunity-card {
 }
 
 /* =========================================================
- * Ciel d'Orion : champ d'étoiles, constellation, orbites du logo
+ * Bogolan : le tissu de boue malien, ton sur ton sur le bordeaux
  * ========================================================= */
 .home-hero,
 .home-missions {
   isolation: isolate;
   background-color: #8a1538;
   background-image:
-    radial-gradient(circle, rgba(255, 255, 255, 0.42) 0 1px, transparent 1.6px),
-    radial-gradient(circle, rgba(232, 169, 58, 0.55) 0 1.2px, transparent 1.8px),
-    radial-gradient(circle, rgba(255, 255, 255, 0.22) 0 0.8px, transparent 1.4px),
-    radial-gradient(ellipse 70% 60% at 22% 100%, rgba(176, 32, 76, 0.9), transparent 70%);
-  background-position: 13px 27px, 61px 9px, 37px 71px, 0 0;
-  background-size: 97px 89px, 173px 151px, 59px 67px, 100% 100%;
+    linear-gradient(90deg, #8a1538 0%, rgba(138, 21, 56, 0.85) 28%, rgba(138, 21, 56, 0) 58%),
+    url("/motifs/bogolan-clair.svg");
+  background-size: 100% 100%, 220px 220px;
+}
+
+.home-missions {
+  background-image:
+    linear-gradient(90deg, #8a1538 0%, rgba(138, 21, 56, 0.9) 34%, rgba(138, 21, 56, 0.55) 100%),
+    url("/motifs/bogolan-clair.svg");
 }
 
 .home-hero-inner {
   position: relative;
   z-index: 1;
-}
-
-.orion-sky {
-  position: absolute;
-  z-index: 0;
-  pointer-events: none;
-  overflow: visible;
-}
-
-.orion-lines line {
-  stroke: var(--ocre);
-  stroke-linecap: round;
-  stroke-opacity: 0.6;
-  stroke-width: 1.4;
-  vector-effect: non-scaling-stroke;
-}
-
-.orion-star {
-  fill: #fff;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.orion-star.is-bright {
-  fill: var(--ocre);
-  filter: drop-shadow(0 0 8px rgba(232, 169, 58, 0.9));
-}
-
-.hero-sky {
-  top: 52%;
-  left: 41.5%;
-  height: 104%;
-  opacity: 0.85;
-  transform: translate(-50%, -50%);
-}
-
-/* Orbites : les anneaux du « O » du logo, autour de la vitrine */
-.hero-orbits {
-  position: absolute;
-  z-index: 0;
-  top: 50%;
-  right: -300px;
-  width: 1120px;
-  aspect-ratio: 1;
-  border: 1.5px solid rgba(255, 255, 255, 0.16);
-  border-radius: 50%;
-  pointer-events: none;
-  transform: translateY(-50%);
-}
-
-.hero-orbits::before,
-.hero-orbits::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-}
-
-.hero-orbits::before {
-  inset: -2px;
-  border: 3px solid transparent;
-  border-top-color: var(--ocre);
-  border-left-color: rgba(232, 169, 58, 0.35);
-}
-
-.hero-orbits::after {
-  inset: 90px;
-  border: 1px dashed rgba(255, 255, 255, 0.2);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .orion-lines line {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: orion-draw 900ms var(--ease-out) forwards;
-    animation-delay: calc(400ms + var(--i) * 110ms);
-  }
-
-  .orion-star {
-    animation:
-      orion-pop 500ms var(--ease-out) backwards,
-      orion-twinkle 3.8s ease-in-out infinite;
-    animation-delay: calc(var(--i) * 90ms), calc(2s + var(--i) * 410ms);
-  }
-
-  .orion-star.is-bright {
-    animation:
-      orion-pop 600ms var(--ease-out) backwards,
-      orion-shine 6s ease-in-out infinite;
-    animation-delay: calc(var(--i) * 90ms), 2s;
-  }
-
-  .hero-orbits::before {
-    animation: orbit-turn 38s linear infinite;
-  }
-
-  .hero-orbits::after {
-    animation: orbit-turn 120s linear infinite reverse;
-  }
-
-  @keyframes orion-draw {
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  @keyframes orion-pop {
-    from {
-      opacity: 0;
-      transform: scale(0);
-    }
-  }
-
-  @keyframes orion-twinkle {
-    50% {
-      opacity: 0.3;
-      transform: scale(0.7);
-    }
-  }
-
-  @keyframes orion-shine {
-    50% {
-      transform: rotate(45deg) scale(0.8);
-    }
-  }
-
-  @keyframes orbit-turn {
-    to {
-      transform: rotate(360deg);
-    }
-  }
 }
 
 /* =========================================================
@@ -2033,13 +1906,6 @@ html[data-theme="dark"] .public-site-shell .public-opportunity-card {
   overflow: hidden;
   margin-top: 88px;
   color: #fff;
-}
-
-.missions-sky {
-  bottom: -150px;
-  left: max(24px, calc(50% - 640px));
-  height: 520px;
-  opacity: 0.55;
 }
 
 .home-missions-inner {
@@ -2232,25 +2098,17 @@ html[data-theme="dark"] :is(.mission-meta, .mission-pay small) {
   content: "";
   position: absolute;
   z-index: -1;
-  bottom: -360px;
-  left: -200px;
-  width: 620px;
-  aspect-ratio: 1;
-  border: 2px solid rgba(138, 21, 56, 0.2);
-  border-radius: 50%;
-  outline: 1px dashed rgba(138, 21, 56, 0.22);
-  outline-offset: 70px;
+  inset: 0 0 0 auto;
+  width: 55%;
+  background: url("/motifs/bogolan-bordeaux.svg") 0 0 / 200px 200px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
 }
 
 @media (max-width: 1100px) {
   .home-missions-inner {
     grid-template-columns: minmax(0, 1fr);
     gap: 40px;
-  }
-
-  .hero-sky {
-    left: 70%;
-    opacity: 0.5;
   }
 }
 
@@ -2273,8 +2131,223 @@ html[data-theme="dark"] :is(.mission-meta, .mission-pay small) {
   .mission-go {
     display: none;
   }
+}
 
-  .hero-orbits {
-    display: none;
+/* =========================================================
+ * Carte : une constellation de boutiques à travers l'Afrique
+ * ========================================================= */
+.home-africa {
+  margin: 96px 0 0;
+}
+
+.home-africa-inner {
+  display: grid;
+  width: min(1320px, calc(100% - 48px));
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: 56px;
+  margin: 0 auto;
+}
+
+.africa-map {
+  display: block;
+  width: 100%;
+  max-height: 680px;
+  overflow: visible;
+}
+
+.africa-dots circle {
+  fill: #8a1538;
+  fill-opacity: 0.3;
+}
+
+.africa-route {
+  fill: none;
+  stroke: var(--ocre-deep);
+  stroke-dasharray: 0.012 0.008;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.africa-city-dot {
+  fill: var(--ocre);
+  stroke: #8a1538;
+  stroke-width: 4;
+}
+
+.africa-city-pulse {
+  fill: none;
+  stroke: var(--ocre);
+  stroke-width: 3;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.africa-city text {
+  fill: #3a0817;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 800;
+  paint-order: stroke;
+  stroke: var(--rose);
+  stroke-linejoin: round;
+  stroke-width: 6px;
+}
+
+.public-site-shell .africa-copy h2 {
+  margin: 0;
+  color: #8a1538;
+  font-size: clamp(36px, 3.6vw, 54px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+.africa-copy > p {
+  max-width: 40ch;
+  margin: 20px 0 28px;
+  color: #4a3a40;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.africa-city-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.africa-city-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  padding: 12px 16px;
+}
+
+.africa-city-mark {
+  grid-row: span 3;
+  width: 14px;
+  height: 14px;
+  border: 3px solid #8a1538;
+  border-radius: 50%;
+  background: var(--ocre);
+}
+
+.africa-city-list strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.africa-city-list span:not(.africa-city-mark) {
+  color: #6b5a60;
+  font-size: 14px;
+}
+
+.africa-city-list em {
+  color: #8a1538;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.africa-copy .public-primary-button {
+  display: inline-flex;
+  width: auto;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+html[data-theme="dark"] .africa-city-list li {
+  background: #24171b;
+}
+
+html[data-theme="dark"] .africa-city text {
+  fill: #fff;
+}
+
+html[data-theme="dark"] .africa-dots circle {
+  fill: #e8a0b6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .africa-dots {
+    clip-path: circle(0% at 40% 45%);
+    transition: clip-path 1600ms cubic-bezier(0.6, 0, 0.2, 1);
+  }
+
+  .africa-map.is-visible .africa-dots {
+    clip-path: circle(80% at 40% 45%);
+  }
+
+  .africa-route {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .africa-map.is-visible .africa-route {
+    animation: africa-route 1400ms var(--ease-out) 1300ms forwards;
+  }
+
+  .africa-city {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out);
+    transition-delay: calc(1100ms + var(--i) * 180ms);
+  }
+
+  .africa-map.is-visible .africa-city {
+    opacity: 1;
+    transform: none;
+  }
+
+  .africa-map.is-visible .africa-city-pulse {
+    animation: africa-pulse 2.4s ease-out infinite;
+    animation-delay: calc(1800ms + var(--i) * 400ms);
+  }
+
+  /* Le tracé pointillé apparaît une fois les villes reliées */
+  @keyframes africa-route {
+    99% {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+
+    to {
+      stroke-dasharray: 0.012 0.008;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes africa-pulse {
+    from {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+
+    to {
+      opacity: 0;
+      transform: scale(3.2);
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .home-africa-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .africa-city-list {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

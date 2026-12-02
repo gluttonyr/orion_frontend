@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { OrionBrand } from "../components/OrionBrand";
 import { AboutTeam } from "../components/AboutTeam";
+import { AfricaMap, locateCity } from "../components/AfricaMap";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Link, Navigate, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
@@ -252,23 +253,6 @@ export function PublicFooter() {
   </div></div><div className="public-footer-column"><p>Explorer</p><Link to="/marketplace">Marketplace</Link><Link to="/opportunities">Opportunités</Link><Link to="/register">Rejoindre Orion</Link></div><div className="public-footer-column"><p>Orion</p><Link to="/login">Connexion</Link><Link to="/profile-selection">Choisir son profil</Link><Link to="/a-propos">À propos</Link></div><div className="public-footer-column"><p>Support</p><ContactEmail email="orionmarket9@gmail.com" className="public-footer-link-button">Nous contacter</ContactEmail><Link to="/aide">Centre d'aide</Link><Link to="/conditions">Conditions</Link></div></div><div className="public-footer-bottom"><span>© 2026 Orion Africa</span><span>Fait avec soin pour les personnes qui font avancer les choses.</span></div></footer>;
 }
 
-// Constellation d'Orion (épaules, ceinture, pieds, bouclier, massue), en coordonnées d'un cadre 420 × 560.
-const ORION_STARS: Array<[number, number, number]> = [
-  [205, 70, 2.4], [110, 135, 9], [300, 160, 4], [240, 285, 3.4], [208, 301, 3.6], [176, 317, 3.4],
-  [135, 482, 3.4], [318, 462, 9], [352, 92, 2], [372, 140, 2.2], [374, 190, 2], [360, 236, 2], [86, 72, 2], [60, 28, 2],
-];
-const ORION_LINES: Array<[number, number]> = [[0, 1], [0, 2], [1, 5], [2, 3], [3, 4], [4, 5], [5, 6], [3, 7], [8, 9], [9, 10], [10, 11], [2, 9], [1, 12], [12, 13]];
-const sparkle = (x: number, y: number, size: number) => `M${x},${y - size} L${x + size * 0.22},${y - size * 0.22} L${x + size},${y} L${x + size * 0.22},${y + size * 0.22} L${x},${y + size} L${x - size * 0.22},${y + size * 0.22} L${x - size},${y} L${x - size * 0.22},${y - size * 0.22}Z`;
-
-function OrionSky({ className = "" }: { className?: string }) {
-  return <svg className={`orion-sky ${className}`} viewBox="0 0 420 560" aria-hidden="true" focusable="false">
-    <g className="orion-lines">{ORION_LINES.map(([from, to], index) => <line key={index} pathLength={1} x1={ORION_STARS[from][0]} y1={ORION_STARS[from][1]} x2={ORION_STARS[to][0]} y2={ORION_STARS[to][1]} style={{ "--i": index } as CSSProperties} />)}</g>
-    <g className="orion-stars">{ORION_STARS.map(([x, y, size], index) => size > 5
-      ? <path key={index} className="orion-star is-bright" d={sparkle(x, y, size * 2)} style={{ "--i": index } as CSSProperties} />
-      : <circle key={index} className="orion-star" cx={x} cy={y} r={size} style={{ "--i": index } as CSSProperties} />)}</g>
-  </svg>;
-}
-
 function daysUntil(value?: string | Date) {
   if (!value) return null;
   const time = new Date(value).getTime();
@@ -312,6 +296,18 @@ export function HomePage() {
     items: catalog.filter((product) => product.storeId === store.id || (!product.storeId && store.proprietaireId != null && product.ownerId === store.proprietaireId)),
   }));
   const cities = [...new Set(stores.map(storeCity).filter(Boolean))];
+  // Villes où vendent des boutiques actives, avec leur pays, pour la carte.
+  const mapCities = useMemo(() => {
+    const byCity = new Map<string, { name: string; country: string; count: number }>();
+    stores.filter((store) => store.active !== false).forEach((store) => {
+      const name = storeCity(store);
+      if (!name || !locateCity(name)) return;
+      const current = byCity.get(name);
+      if (current) current.count += 1;
+      else byCity.set(name, { name, country: store.location?.split(",")[1]?.trim() ?? "", count: 1 });
+    });
+    return [...byCity.values()].sort((a, b) => b.count - a.count);
+  }, [stores]);
   const categoryNames = categories.map((category) => category.name);
   // Villes et catégories en alternance : Lomé, Mode, Kara, Beauté…
   const wordBand = [...new Set(Array.from({ length: Math.max(cities.length, categoryNames.length) }, (_, index) => [cities[index], categoryNames[index]]).flat().filter((word): word is string => Boolean(word)))];
@@ -346,8 +342,6 @@ export function HomePage() {
   return <>
     <main className="public-home">
       <section className="home-hero">
-        <span className="hero-orbits" aria-hidden="true" />
-        <OrionSky className="hero-sky" />
         <div className="home-hero-inner">
           <div className="home-hero-copy">
             <h1 className="home-title">Le marché d’ici, en ligne.</h1>
@@ -393,10 +387,20 @@ export function HomePage() {
           <span className="stall-foot"><span>{items.length} produit{items.length > 1 ? "s" : ""} en vente</span><span className="stall-visit">Visiter <ArrowRight size={16} aria-hidden="true" /></span></span>
         </Link></li>)}</ul>
       </section> : null}
+      {mapCities.length ? <section className="home-africa" aria-labelledby="home-africa-title">
+        <div className="home-africa-inner">
+          <AfricaMap cities={mapCities} />
+          <div className="africa-copy">
+            <h2 id="home-africa-title">Une constellation de boutiques à travers l’Afrique</h2>
+            <p>Chaque point or est une ville où des commerçants vendent déjà sur Orion.</p>
+            <ul className="africa-city-list">{mapCities.slice(0, 8).map((city) => <li key={city.name}><span className="africa-city-mark" aria-hidden="true" /><strong>{city.name}</strong>{city.country ? <span>{city.country}</span> : null}<em>{city.count} boutique{city.count > 1 ? "s" : ""}</em></li>)}</ul>
+            <Link to={sellLink} className="public-primary-button">Ajouter ma ville à la carte <ArrowRight size={18} aria-hidden="true" /></Link>
+          </div>
+        </div>
+      </section> : null}
       {wordBand.length > 2 ? <section className="home-wordband" aria-hidden="true"><div className="wordband-track">{[0, 1].map((copy) => <span className="wordband-group" key={copy}>{wordBand.map((word) => <span key={`${copy}-${word}`}>{word}</span>)}</span>)}</div></section> : null}
       {selection.length ? <section className="public-section public-products-section"><div className="public-section-heading"><div><h2>Choisis pour vous</h2><p>Des produits mis en avant par l’équipe Orion cette semaine.</p></div><Link to="/marketplace" className="public-text-link">Voir tous les produits</Link></div><div className="public-products-grid home-products-grid">{selection.map((product) => <ProductCard product={product} key={product.id} />)}</div></section> : null}
       {openMissions.length ? <section className="home-missions" aria-labelledby="home-missions-title">
-        <OrionSky className="missions-sky" />
         <div className="home-missions-inner">
           <div className="missions-intro">
             <h2 id="home-missions-title">Des commerçants cherchent du renfort</h2>
