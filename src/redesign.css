@@ -2440,3 +2440,299 @@ html[data-theme="dark"] .africa-dots circle {
   top: auto;
   bottom: -80px;
 }
+
+/* =========================================================
+ * Signature Orion sur toutes les pages :
+ * bogolan ton sur ton sur le bordeaux, lisière de pagne en bas
+ * ========================================================= */
+.public-site-shell :is(.marketplace-hero, .storefront-hero, .public-page-heading),
+.auth-visual,
+.about-hero,
+.app-frame :is(.storefront-hero, .seller-overview-card.seller-overview-primary) {
+  position: relative;
+  overflow: hidden;
+  background-color: #8a1538;
+  background-image:
+    linear-gradient(90deg, #8a1538 0%, rgba(138, 21, 56, 0.88) 32%, rgba(138, 21, 56, 0) 72%),
+    var(--pagne),
+    url("/motifs/bogolan-clair.svg");
+  background-position: 0 0, left bottom, 0 0;
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 10px, 220px 220px;
+}
+
+/* Anciens décors circulaires : remplacés par le tissu */
+.auth-visual::after,
+.about-hero-orbit,
+.auth-visual-orbit,
+.opportunities-heading-art {
+  display: none;
+}
+
+/* Connexion, inscription, mot de passe : le titre reçoit le trait or */
+.auth-visual h1::after,
+.about-hero h1::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 6px;
+  margin-top: 22px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+/* En-têtes des pages claires (missions, panier, achats) : bandeau bordeaux */
+.public-site-shell .public-page-heading {
+  align-items: center;
+  margin-bottom: 40px;
+  border-radius: 20px;
+  color: #fff;
+  padding: 44px 56px 56px;
+}
+
+.public-site-shell .public-page-heading h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(36px, 4vw, 56px);
+  line-height: 1;
+}
+
+.public-site-shell .public-page-heading h1::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 5px;
+  margin-top: 18px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+.public-site-shell .public-page-heading h1 em {
+  color: inherit;
+  font-style: normal;
+}
+
+.public-site-shell .public-page-heading p {
+  max-width: 54ch;
+  margin-top: 18px;
+  color: #f6dfe6;
+  font-size: 17px;
+}
+
+.public-site-shell .public-page-heading .public-kicker {
+  color: var(--ocre);
+}
+
+/* Missions : la page reprend le tableau d'annonces de l'accueil */
+.mission-board-page {
+  margin-bottom: 32px;
+}
+
+/* Détail d'une mission : panneau tissé avec le type et la paie */
+.public-site-shell .opportunity-detail-placeholder {
+  display: flex;
+  min-height: 360px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  border-radius: 24px;
+  background-color: #8a1538;
+  background-image: var(--pagne), url("/motifs/bogolan-clair.svg");
+  background-position: left bottom, 0 0;
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 10px, 200px 200px;
+  color: #fff;
+}
+
+.public-site-shell .opportunity-detail-placeholder::after {
+  display: none;
+}
+
+.public-site-shell .opportunity-detail-placeholder > .mission-type {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+}
+
+.public-site-shell .opportunity-detail-placeholder > svg {
+  color: var(--ocre);
+}
+
+.public-site-shell .opportunity-detail-placeholder .market-tag {
+  border-radius: 4px;
+  background: radial-gradient(circle at 13px 50%, transparent 4.5px, var(--ocre) 5px);
+  color: #3a0817;
+  padding: 10px 20px 10px 30px;
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%);
+  font-size: 26px;
+  font-weight: 800;
+  transform: rotate(-3deg);
+}
+
+.public-site-shell .opportunity-detail-placeholder small {
+  color: #f6dfe6;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Bogolan coloré sur les pages claires à grille : une bande, côté droit */
+.public-site-shell :is(.storefront-page, .opportunities-page) {
+  position: relative;
+  isolation: isolate;
+}
+
+.public-site-shell :is(.storefront-page, .opportunities-page)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 380px;
+  right: calc(50% - 50vw);
+  width: 62vw;
+  height: 360px;
+  background: url("/motifs/bogolan-couleur.svg") 0 0 / 200px 200px;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(transparent, #000 15%, #000 80%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(transparent, #000 15%, #000 80%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* =========================================================
+ * Tableau de bord : tissu discret en bas de la barre latérale,
+ * carte principale tissée, icônes aux couleurs de la marque
+ * ========================================================= */
+.app-frame .sidebar-shell {
+  background-color: #5e0d26;
+  background-image:
+    linear-gradient(#5e0d26 45%, rgba(94, 13, 38, 0.55) 100%),
+    url("/motifs/bogolan-clair.svg");
+  background-size: 100% 100%, 200px 200px;
+}
+
+.app-frame .page-header h1::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 5px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+.app-frame .seller-overview-primary {
+  padding-bottom: 32px;
+}
+
+.app-frame .quick-action-icon:is(.action-pink, .action-blue) {
+  background: var(--rose-2);
+  color: #8a1538;
+}
+
+.app-frame .quick-action-icon:is(.action-gold, .action-green) {
+  background: var(--ocre-soft);
+  color: #8a5a0c;
+}
+
+html[data-theme="dark"] .app-frame .sidebar-shell {
+  background-color: #1d0a10;
+  background-image:
+    linear-gradient(#1d0a10 45%, rgba(29, 10, 16, 0.6) 100%),
+    url("/motifs/bogolan-clair.svg");
+}
+
+.public-site-shell .storefront-page::after {
+  top: 560px;
+}
+
+/* Tableau de bord : visuels de remplacement tissés, bandeaux bordeaux */
+.app-frame :is(.store-management-art, .management-opportunity-placeholder, .management-opportunity-detail-placeholder) {
+  background-color: #8a1538;
+  background-image: url("/motifs/bogolan-clair.svg");
+  background-size: 180px 180px;
+  color: var(--ocre);
+}
+
+.app-frame .store-management-card:nth-child(even) .store-management-art {
+  background-color: var(--ocre);
+  background-image: url("/motifs/bogolan-bordeaux.svg");
+  color: #8a1538;
+}
+
+.app-frame .seller-analytics-summary {
+  border: 0;
+  background-color: #8a1538;
+  background-image:
+    linear-gradient(90deg, #8a1538 0%, rgba(138, 21, 56, 0.88) 32%, rgba(138, 21, 56, 0) 72%),
+    var(--pagne),
+    url("/motifs/bogolan-clair.svg");
+  background-position: 0 0, left bottom, 0 0;
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 10px, 220px 220px;
+  color: #fff;
+}
+
+.app-frame .seller-analytics-summary :is(h2, h3, p, span, small, em) {
+  color: #f6dfe6;
+}
+
+.app-frame .seller-analytics-summary strong {
+  color: var(--ocre);
+}
+
+.app-frame .management-heading h2::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 5px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+/* Mots en italique des anciens titres : couleurs de la marque, sans italique */
+.auth-visual h1 em {
+  color: var(--ocre);
+  font-style: normal;
+}
+
+.auth-form-wrap h1 em {
+  color: #8a1538;
+  font-style: normal;
+}
+
+/* Page introuvable : fond rosé, bandes de bogolan coloré en haut et en bas */
+.not-found-shell {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--rose);
+}
+
+.not-found-shell::before,
+.not-found-shell::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  left: 0;
+  height: 200px;
+  background: url("/motifs/bogolan-couleur.svg") 0 0 / 200px 200px;
+  pointer-events: none;
+}
+
+.not-found-shell::before {
+  top: 0;
+  -webkit-mask-image: linear-gradient(#000, transparent);
+  mask-image: linear-gradient(#000, transparent);
+}
+
+.not-found-shell::after {
+  bottom: 0;
+  -webkit-mask-image: linear-gradient(transparent, #000);
+  mask-image: linear-gradient(transparent, #000);
+}
+
+.not-found-code {
+  color: #8a1538;
+}
