@@ -1491,3 +1491,309 @@ html[data-theme="dark"] .public-site-shell .public-opportunity-card {
 .public-site-shell .marketplace-hero::after {
   display: none;
 }
+
+/* =========================================================
+ * Touche « marché vivant »
+ * ========================================================= */
+:root {
+  /* Lisière de pagne : bandes tissées aux couleurs de la marque */
+  --pagne: repeating-linear-gradient(90deg,
+    #3a0817 0 22px, #8a1538 22px 44px, #fff 44px 48px,
+    #e8a93a 48px 70px, #3a0817 70px 74px, #e8a93a 74px 80px,
+    #8a1538 80px 102px, #fff 102px 106px);
+}
+
+.home-marquee,
+.public-footer {
+  position: relative;
+}
+
+.home-marquee::before,
+.home-marquee::after,
+.public-footer::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 8px;
+  background: var(--pagne);
+}
+
+.home-marquee::before,
+.public-footer::before {
+  top: 0;
+}
+
+.home-marquee::after {
+  bottom: 0;
+}
+
+.home-marquee {
+  padding: 22px 0;
+}
+
+/* Badge tournant « Fierté du local » */
+.hero-showcase {
+  position: relative;
+}
+
+.hero-badge {
+  position: absolute;
+  z-index: 2;
+  bottom: 112px;
+  left: -70px;
+  display: grid;
+  width: 140px;
+  height: 140px;
+  place-items: center;
+  border: 4px solid #8a1538;
+  border-radius: 50%;
+  background: var(--ocre);
+  color: #3a0817;
+  box-shadow: 0 12px 30px rgba(58, 8, 23, 0.35);
+}
+
+.hero-badge-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #3a0817;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-badge-ring {
+    animation: badge-turn 18s linear infinite;
+  }
+
+  @keyframes badge-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+/* Prix en étiquette de marché : carton or, œillet, légère inclinaison */
+.public-site-shell .showcase-tag .market-tag {
+  border-radius: 4px;
+  background: radial-gradient(circle at 11px 50%, transparent 3.5px, var(--ocre) 4px);
+  padding: 6px 12px 6px 22px;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  transform: rotate(-4deg);
+  transition: transform 300ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .showcase-item:hover .market-tag {
+    transform: rotate(3deg);
+  }
+}
+
+/* Les étals : boutiques réelles avec trois de leurs produits */
+.stall-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stall-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 14px;
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 16px;
+  text-decoration: none;
+  transition: box-shadow 200ms ease;
+}
+
+.stall-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stall-logo {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #8a1538;
+  color: var(--ocre);
+  object-fit: cover;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.stall-name {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.stall-name strong {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stall-name small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.stall-verified {
+  flex: 0 0 auto;
+  color: var(--ocre-deep);
+}
+
+.stall-items {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.stall-items > * {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: var(--rose-2);
+  object-fit: cover;
+}
+
+.stall-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  border-top: 1px dashed var(--line);
+  padding-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.stall-visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #8a1538;
+  font-weight: 800;
+}
+
+@media (hover: hover) {
+  .stall-card:hover {
+    box-shadow: 0 14px 34px rgba(138, 21, 56, 0.14);
+  }
+
+  .stall-card:hover .stall-visit svg {
+    transform: translateX(3px);
+  }
+}
+
+.stall-visit svg {
+  transition: transform 200ms var(--ease-out);
+}
+
+/* Bande des villes et catégories : grande typographie, sens inverse */
+.home-wordband {
+  overflow: hidden;
+  margin-top: 80px;
+  padding: 6px 0;
+  user-select: none;
+}
+
+.wordband-track {
+  display: flex;
+  width: max-content;
+}
+
+.wordband-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.wordband-group > span {
+  display: inline-flex;
+  align-items: center;
+  color: #8a1538;
+  font-family: var(--font-display);
+  font-size: clamp(54px, 7vw, 112px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.wordband-group > span:nth-child(even) {
+  color: transparent;
+  -webkit-text-stroke: 2px #8a1538;
+}
+
+.wordband-group > span::after {
+  content: "";
+  width: 0.22em;
+  height: 0.22em;
+  margin: 0 0.45em;
+  border-radius: 50%;
+  background: var(--ocre);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wordband-track {
+    animation: wordband 70s linear infinite;
+  }
+
+  @keyframes wordband {
+    from {
+      transform: translateX(-50%);
+    }
+
+    to {
+      transform: translateX(0);
+    }
+  }
+}
+
+@media (max-width: 1100px) {
+  .stall-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero-badge {
+    left: auto;
+    right: -10px;
+    bottom: auto;
+    top: -40px;
+    width: 104px;
+    height: 104px;
+  }
+}
+
+@media (max-width: 600px) {
+  .stall-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* « Choisis pour vous » dit déjà que ce sont des sélections */
+.home-products-grid .product-featured {
+  display: none;
+}

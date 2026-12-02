@@ -256,6 +256,7 @@ export function HomePage() {
   const catalog = products;
   const [carouselProductIds, setCarouselProductIds] = useState<number[]>([]);
   const [opportunities, setOpportunities] = useState<OpportunityRecord[]>([]);
+  const [stores, setStores] = useState<StoreRecord[]>([]);
   const pickedProducts = carouselProductIds
     .map((id) => catalog.find((product) => Number(product.id) === id))
     .filter((product): product is Product => Boolean(product));
@@ -274,6 +275,20 @@ export function HomePage() {
     return [...byName.values()].sort((a, b) => b.count - a.count).slice(0, 6);
   }, [catalog]);
   const sellLink = session ? "/dashboard" : "/register";
+  const storeCity = (store: StoreRecord) => store.location && !/^https?:\/\//i.test(store.location) ? store.location.split(",")[0].trim() : "";
+  const stalls = stores.filter((store) => store.active !== false).slice(0, 4).map((store) => ({
+    store,
+    city: storeCity(store),
+    items: catalog.filter((product) => product.storeId === store.id || (!product.storeId && store.proprietaireId != null && product.ownerId === store.proprietaireId)),
+  }));
+  const cities = [...new Set(stores.map(storeCity).filter(Boolean))];
+  const categoryNames = categories.map((category) => category.name);
+  // Villes et catégories en alternance : Lomé, Mode, Kara, Beauté…
+  const wordBand = [...new Set(Array.from({ length: Math.max(cities.length, categoryNames.length) }, (_, index) => [cities[index], categoryNames[index]]).flat().filter((word): word is string => Boolean(word)))];
+
+  useEffect(() => {
+    getStores().then(setStores).catch(() => setStores([]));
+  }, []);
 
   useEffect(() => {
     getMissions().then((response) => setOpportunities(response.map(mapMissionToOpportunity))).catch(() => setOpportunities([]));
@@ -298,10 +313,11 @@ export function HomePage() {
             </ul>
           </div>
           {heroProducts.length ? <div className="hero-showcase">
+            <span className="hero-badge" aria-hidden="true"><svg className="hero-badge-ring" viewBox="0 0 120 120"><defs><path id="hero-badge-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs><text><textPath href="#hero-badge-circle" textLength="276">Fierté du local · Fait au Togo · </textPath></text></svg><ShoppingBag size={30} strokeWidth={2} /></span>
             {heroProducts.map((product, index) => <Link to={`/product/${product.id}`} className={`showcase-item showcase-item-${index + 1}`} key={product.id}>
               <img src={product.image} alt={product.name} />
               {getSellingPrice(product) < product.price ? <span className="showcase-promo">Promo</span> : null}
-              <span className="showcase-tag"><span>{product.name}</span><strong>{formatCfa(getSellingPrice(product))}</strong></span>
+              <span className="showcase-tag"><span>{product.name}</span><strong className="market-tag">{formatCfa(getSellingPrice(product))}</strong></span>
             </Link>)}
           </div> : null}
         </div>
@@ -322,6 +338,15 @@ export function HomePage() {
         <div className="public-section-heading"><div><h2>Parcourir par catégorie</h2></div><Link to="/marketplace" className="public-text-link">Tout le marketplace</Link></div>
         <ul className="category-tiles">{categories.map((category) => <li key={category.name}><Link to={`/marketplace?search=${encodeURIComponent(category.name)}`}><span className="category-photo"><img src={category.image} alt="" loading="lazy" /></span><strong>{category.name}</strong><span>{category.count} produit{category.count > 1 ? "s" : ""}</span></Link></li>)}</ul>
       </section> : null}
+      {stalls.length ? <section className="public-section home-stalls">
+        <div className="public-section-heading"><div><h2>Les étals du marché</h2><p>Les boutiques qui vendent sur Orion, et ce qu’elles proposent aujourd’hui.</p></div><Link to="/marketplace" className="public-text-link">Tout le marketplace</Link></div>
+        <ul className="stall-grid">{stalls.map(({ store, city, items }) => <li key={store.id}><Link to={`/store/${store.id}`} className="stall-card">
+          <span className="stall-head">{store.logo ? <img className="stall-logo" src={getUploadUrl(store.logo)} alt="" /> : <span className="stall-logo">{store.nom.slice(0, 1)}</span>}<span className="stall-name"><strong>{store.nom}</strong><small>{city ? <><MapPin size={13} aria-hidden="true" /> {city}</> : store.category || "Boutique locale"}</small></span><BadgeCheck className="stall-verified" size={18} aria-label="Boutique vérifiée" /></span>
+          <span className="stall-items">{[0, 1, 2].map((slot) => items[slot] ? <img src={items[slot].image} alt="" loading="lazy" key={slot} /> : <span className="stall-empty" key={slot} />)}</span>
+          <span className="stall-foot"><span>{items.length} produit{items.length > 1 ? "s" : ""} en vente</span><span className="stall-visit">Visiter <ArrowRight size={16} aria-hidden="true" /></span></span>
+        </Link></li>)}</ul>
+      </section> : null}
+      {wordBand.length > 2 ? <section className="home-wordband" aria-hidden="true"><div className="wordband-track">{[0, 1].map((copy) => <span className="wordband-group" key={copy}>{wordBand.map((word) => <span key={`${copy}-${word}`}>{word}</span>)}</span>)}</div></section> : null}
       {selection.length ? <section className="public-section public-products-section"><div className="public-section-heading"><div><h2>Choisis pour vous</h2><p>Des produits mis en avant par l’équipe Orion cette semaine.</p></div><Link to="/marketplace" className="public-text-link">Voir tous les produits</Link></div><div className="public-products-grid home-products-grid">{selection.map((product) => <ProductCard product={product} key={product.id} />)}</div></section> : null}
       <section className="public-section public-opportunities-section"><div className="public-section-heading"><div><h2>Missions ouvertes</h2><p>Des commerçants cherchent du renfort : vente, livraison, photo, gestion.</p></div><Link to="/opportunities" className="public-text-link">Toutes les missions</Link></div><div className="public-opportunities-grid">{opportunities.slice(0, 3).map((opportunity) => <OpportunityCard opportunity={opportunity} key={opportunity.id} />)}</div></section>
       <section className="home-sell" id="about">
