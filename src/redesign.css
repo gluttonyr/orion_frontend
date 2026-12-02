@@ -2059,7 +2059,7 @@ html[data-theme="dark"] .public-site-shell .public-opportunity-card {
 
 @media (hover: hover) {
   .public-site-shell .mission-row:hover {
-    box-shadow: inset 6px 0 0 var(--ocre), 0 16px 36px rgba(30, 3, 12, 0.3);
+    box-shadow: 0 16px 36px rgba(30, 3, 12, 0.3);
     transform: translateX(6px);
   }
 
@@ -2134,201 +2134,285 @@ html[data-theme="dark"] :is(.mission-meta, .mission-pay small) {
 }
 
 /* =========================================================
- * Carte : une constellation de boutiques à travers l'Afrique
+ * Carte : Orion au Togo, siège et agence à Lomé
  * ========================================================= */
-.home-africa {
-  margin: 96px 0 0;
-}
-
-.home-africa-inner {
-  display: grid;
+.home-hq {
   width: min(1320px, calc(100% - 48px));
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  align-items: center;
-  gap: 56px;
-  margin: 0 auto;
+  margin: 96px auto 0;
 }
 
-.africa-map {
+.home-hq-panel {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  isolation: isolate;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  border-radius: 32px;
+  background-color: #8a1538;
+  background-image:
+    radial-gradient(ellipse 45% 75% at 22% 50%, #8a1538 35%, rgba(138, 21, 56, 0) 100%),
+    url("/motifs/bogolan-clair.svg");
+  background-size: 100% 100%, 220px 220px;
+  color: #fff;
+  padding: 48px 56px 48px 40px;
+}
+
+/* Lisière de pagne en haut et en bas du panneau */
+.home-hq-panel::before,
+.home-hq-panel::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 10px;
+  background: var(--pagne);
+}
+
+.home-hq-panel::before {
+  top: 0;
+}
+
+.home-hq-panel::after {
+  bottom: 0;
+}
+
+.hq-map {
   display: block;
   width: 100%;
-  max-height: 680px;
   overflow: visible;
 }
 
-.africa-dots circle {
-  fill: #8a1538;
-  fill-opacity: 0.3;
+.hq-dots circle {
+  fill: #fff;
+  fill-opacity: 0.55;
 }
 
-.africa-route {
-  fill: none;
-  stroke: var(--ocre-deep);
-  stroke-dasharray: 0.012 0.008;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 3;
-}
-
-.africa-city-dot {
-  fill: var(--ocre);
-  stroke: #8a1538;
-  stroke-width: 4;
-}
-
-.africa-city-pulse {
-  fill: none;
+.hq-callout line {
   stroke: var(--ocre);
+  stroke-dasharray: 0.015 0.012;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.hq-togo-small polygon {
+  fill: var(--ocre);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.hq-togo-fill {
+  fill: var(--ocre);
+  stroke: #fff;
+  stroke-linejoin: round;
+  stroke-width: 4;
+  filter: drop-shadow(0 18px 24px rgba(30, 3, 12, 0.45));
+}
+
+.hq-togo-weave {
+  opacity: 0.9;
+}
+
+.hq-country {
+  fill: #3a0817;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+.hq-pulse {
+  fill: none;
+  stroke: #fff;
   stroke-width: 3;
   opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
 }
 
-.africa-city text {
-  fill: #3a0817;
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 800;
-  paint-order: stroke;
-  stroke: var(--rose);
-  stroke-linejoin: round;
-  stroke-width: 6px;
+.hq-togo-small .hq-pulse {
+  stroke: var(--ocre);
 }
 
-.public-site-shell .africa-copy h2 {
+.hq-pin-dot {
+  fill: #8a1538;
+  stroke: #fff;
+  stroke-width: 5;
+}
+
+.hq-pin-leader {
+  stroke: #fff;
+  stroke-width: 3;
+}
+
+.hq-pin-card {
+  fill: #fff;
+  filter: drop-shadow(0 12px 22px rgba(30, 3, 12, 0.35));
+}
+
+.hq-pin-city {
+  fill: #8a1538;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.hq-pin-role {
+  fill: #6b5a60;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.public-site-shell .hq-copy h2 {
   margin: 0;
-  color: #8a1538;
-  font-size: clamp(36px, 3.6vw, 54px);
+  color: #fff;
+  font-size: clamp(38px, 3.8vw, 58px);
   font-weight: 800;
   letter-spacing: -0.035em;
-  line-height: 1.02;
+  line-height: 1;
 }
 
-.africa-copy > p {
+.hq-copy h2::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 6px;
+  margin-top: 22px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+.hq-copy > p {
   max-width: 40ch;
-  margin: 20px 0 28px;
-  color: #4a3a40;
+  margin: 22px 0 28px;
+  color: #f6dfe6;
   font-size: 18px;
   line-height: 1.55;
 }
 
-.africa-city-list {
+.hq-facts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1.4fr 1fr 1fr;
   gap: 10px;
-  margin: 0 0 32px;
-  padding: 0;
-  list-style: none;
+  margin: 0 0 30px;
 }
 
-.africa-city-list li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: 12px;
-  border: 1px solid var(--line);
+.hq-facts div {
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 16px;
-  background: #fff;
-  padding: 12px 16px;
+  background: rgba(58, 8, 23, 0.35);
+  padding: 14px 16px;
 }
 
-.africa-city-mark {
-  grid-row: span 3;
-  width: 14px;
-  height: 14px;
-  border: 3px solid #8a1538;
-  border-radius: 50%;
-  background: var(--ocre);
+.hq-facts dt {
+  color: #f6dfe6;
+  font-size: 13px;
+  font-weight: 600;
 }
 
-.africa-city-list strong {
-  font-size: 17px;
+.hq-facts dd {
+  margin: 4px 0 0;
+  color: var(--ocre);
+  font-size: 22px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
-.africa-city-list span:not(.africa-city-mark) {
-  color: #6b5a60;
-  font-size: 14px;
+.hq-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
-.africa-city-list em {
-  color: #8a1538;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 700;
-}
-
-.africa-copy .public-primary-button {
+.hq-actions :is(.public-primary-button, .public-secondary-button) {
   display: inline-flex;
   width: auto;
   min-width: 0;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
 }
 
-html[data-theme="dark"] .africa-city-list li {
-  background: #24171b;
+.public-site-shell .hq-actions .public-primary-button {
+  border: 0;
+  background: var(--ocre);
+  color: #3a0817;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
 }
 
-html[data-theme="dark"] .africa-city text {
-  fill: #fff;
-}
-
-html[data-theme="dark"] .africa-dots circle {
-  fill: #e8a0b6;
+.public-site-shell .hq-actions .public-secondary-button {
+  border-color: #fff;
+  background: transparent;
+  color: #fff;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .africa-dots {
-    clip-path: circle(0% at 40% 45%);
-    transition: clip-path 1600ms cubic-bezier(0.6, 0, 0.2, 1);
+  .hq-dots {
+    clip-path: circle(0% at 15% 40%);
+    transition: clip-path 1500ms cubic-bezier(0.6, 0, 0.2, 1);
   }
 
-  .africa-map.is-visible .africa-dots {
-    clip-path: circle(80% at 40% 45%);
+  .hq-map.is-visible .hq-dots {
+    clip-path: circle(90% at 15% 40%);
   }
 
-  .africa-route {
+  .hq-callout line {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
   }
 
-  .africa-map.is-visible .africa-route {
-    animation: africa-route 1400ms var(--ease-out) 1300ms forwards;
+  .hq-map.is-visible .hq-callout line {
+    animation: hq-callout 900ms var(--ease-out) 1000ms forwards;
   }
 
-  .africa-city {
+  .hq-togo-big {
     opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out);
-    transition-delay: calc(1100ms + var(--i) * 180ms);
+    transform: scale(0.6);
+    transform-box: fill-box;
+    transform-origin: left center;
+    transition: opacity 600ms var(--ease-out) 1500ms, transform 800ms cubic-bezier(0.2, 1.3, 0.4, 1) 1500ms;
   }
 
-  .africa-map.is-visible .africa-city {
+  .hq-map.is-visible .hq-togo-big {
     opacity: 1;
     transform: none;
   }
 
-  .africa-map.is-visible .africa-city-pulse {
-    animation: africa-pulse 2.4s ease-out infinite;
-    animation-delay: calc(1800ms + var(--i) * 400ms);
+  .hq-pin {
+    opacity: 0;
+    transform: translateY(-40px);
+    transition: opacity 300ms ease-out 2200ms, transform 600ms cubic-bezier(0.3, 1.6, 0.5, 1) 2200ms;
   }
 
-  /* Le tracé pointillé apparaît une fois les villes reliées */
-  @keyframes africa-route {
+  .hq-map.is-visible .hq-pin {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hq-map.is-visible .hq-pulse {
+    animation: hq-pulse 2.4s ease-out 2.6s infinite;
+  }
+
+  .hq-map.is-visible .hq-togo-small .hq-pulse {
+    animation-delay: 0.8s;
+  }
+
+  @keyframes hq-callout {
     99% {
       stroke-dasharray: 1;
       stroke-dashoffset: 0;
     }
 
     to {
-      stroke-dasharray: 0.012 0.008;
+      stroke-dasharray: 0.015 0.012;
       stroke-dashoffset: 0;
     }
   }
 
-  @keyframes africa-pulse {
+  @keyframes hq-pulse {
     from {
       opacity: 0.9;
       transform: scale(1);
@@ -2336,18 +2420,228 @@ html[data-theme="dark"] .africa-dots circle {
 
     to {
       opacity: 0;
-      transform: scale(3.2);
+      transform: scale(3);
+    }
+  }
+}
+
+/* =========================================================
+ * Bannière d'événements : affiches qui défilent de gauche à droite
+ * ========================================================= */
+.event-banner {
+  width: min(1320px, calc(100% - 48px));
+  margin: 48px auto 0;
+}
+
+.event-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #3a0817;
+  box-shadow: 0 24px 50px rgba(58, 8, 23, 0.22);
+  aspect-ratio: 32 / 9;
+}
+
+.event-frame::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 8px;
+  background: var(--pagne);
+  pointer-events: none;
+}
+
+.event-track {
+  display: flex;
+  height: 100%;
+  flex-direction: row-reverse;
+  transition: transform 900ms cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.event-track.is-resetting {
+  transition: none;
+}
+
+.event-slide {
+  flex: 0 0 100%;
+  height: 100%;
+}
+
+.event-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.event-nav {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #8a1538;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 200ms, background-color 200ms;
+}
+
+.event-prev {
+  left: 18px;
+}
+
+.event-next {
+  right: 18px;
+}
+
+.event-banner:hover .event-nav,
+.event-nav:focus-visible {
+  opacity: 1;
+}
+
+.event-nav:hover {
+  background: var(--ocre);
+}
+
+.event-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.event-dots button {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(138, 21, 56, 0.25);
+  cursor: pointer;
+  padding: 0;
+  transition: width 300ms var(--ease-out), background-color 300ms;
+}
+
+.event-dots button[aria-current="true"] {
+  width: 32px;
+  background: #8a1538;
+}
+
+/* =========================================================
+ * Coupons de kente sur le fond rosé : trois touches, au bord de l'écran
+ * ========================================================= */
+.public-home {
+  overflow-x: clip;
+}
+
+.public-home :is(.home-categories, .home-stalls, .public-products-section) {
+  position: relative;
+  isolation: isolate;
+}
+
+.public-home :is(.home-categories, .home-stalls, .public-products-section)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 150px;
+  aspect-ratio: 1;
+  border: 5px solid #fff;
+  border-radius: 20px;
+  background: url("/motifs/kente.svg") 0 0 / 80px 80px;
+  box-shadow: 0 18px 36px rgba(58, 8, 23, 0.22);
+  pointer-events: none;
+}
+
+.public-home .home-categories::after {
+  top: 150px;
+  right: calc(50% - 50vw - 96px);
+  transform: rotate(14deg);
+}
+
+.public-home .home-stalls::after {
+  top: 55%;
+  left: calc(50% - 50vw - 112px);
+  width: 170px;
+  transform: rotate(-10deg);
+}
+
+.public-home .public-products-section::after {
+  right: calc(50% - 50vw - 84px);
+  bottom: 12%;
+  width: 130px;
+  transform: rotate(-18deg);
+}
+
+@media (max-width: 1100px) {
+  .public-home :is(.home-categories, .home-stalls, .public-products-section)::after {
+    display: none;
+  }
+}
+
+/* =========================================================
+ * Bords tissés : au survol, une bordure perlée tourne autour des cartes
+ * ========================================================= */
+@property --weave-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.public-site-shell :is(.public-product-card, .public-opportunity-card, .mission-row, .stall-card) {
+  position: relative;
+}
+
+.public-site-shell :is(.public-product-card, .public-opportunity-card, .mission-row, .stall-card)::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border-radius: inherit;
+  background: repeating-conic-gradient(from var(--weave-angle), #8a1538 0deg 9deg, var(--ocre) 9deg 18deg, #1a0a0f 18deg 21deg, #fff 21deg 24deg, var(--ocre) 24deg 30deg);
+  opacity: 0;
+  padding: 4px;
+  pointer-events: none;
+  transition: opacity 250ms var(--ease-out);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+@media (hover: hover) {
+  .public-site-shell :is(.public-product-card, .public-opportunity-card, .mission-row, .stall-card):hover::after {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .public-site-shell :is(.public-product-card, .public-opportunity-card, .mission-row, .stall-card):hover::after {
+    animation: weave-turn 6s linear infinite;
+  }
+
+  @keyframes weave-turn {
+    to {
+      --weave-angle: 360deg;
     }
   }
 }
 
 @media (max-width: 900px) {
-  .home-africa-inner {
+  .home-hq-panel {
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+    padding: 40px 24px;
   }
 
-  .africa-city-list {
+  .hq-facts {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .event-frame {
+    aspect-ratio: 16 / 9;
   }
 }

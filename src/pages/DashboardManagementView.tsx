@@ -1458,15 +1458,15 @@ function AdminSettingsView() {
   };
 
   return <div className="management-view admin-management-view">
-    <ManagementHeading eyebrow="Contenu public" title="Images de la page d’accueil" description="Gérez les visuels de l’en-tête et choisissez jusqu’à 10 produits pour le carrousel de la page d’accueil." />
+    <ManagementHeading eyebrow="Contenu public" title="Images de la page d’accueil" description="Publiez les affiches de vos événements (Noël, promotions, foires) et choisissez jusqu’à 10 produits pour le carrousel de la page d’accueil." />
     {error ? <p className="auth-error" role="alert">{error}</p> : null}
     {message ? <p className="handover-success">{message}</p> : null}
     <form className="admin-settings-form" onSubmit={submit}>
       <section className="panel admin-image-panel">
-        <div className="panel-heading"><div><span className="public-kicker">En-tête</span><h2>Images principales</h2></div><span>{heroCount + heroFiles.length}/3 images</span></div>
+        <div className="panel-heading"><div><span className="public-kicker">Bannière d’événements</span><h2>Affiches de l’accueil</h2></div><span>{heroCount + heroFiles.length}/3 images</span></div>
         <label className="admin-image-picker"><ImagePlus size={18} /><span>{heroRemaining ? `Ajouter des images (maximum ${heroRemaining} de plus)` : "Limite de 3 images atteinte"}</span><input type="file" accept="image/*" multiple disabled={!heroRemaining} onChange={(event) => { setHeroFiles((current) => [...current, ...Array.from(event.target.files ?? []).slice(0, heroRemaining)]); event.currentTarget.value = ""; }} /></label>
         <div className="admin-image-grid">{heroPreview.map((src, index) => <div className="admin-image-preview-item" key={`${src}-${index}`}><img src={src} alt={`Visuel d’en-tête ${index + 1}`} /><button type="button" aria-label={`Retirer l’image d’en-tête ${index + 1}`} onClick={() => removeHeroImage(index)}><Trash2 size={15} /></button></div>)}</div>
-        <p>Retirez une image avec la corbeille, puis enregistrez pour appliquer le changement.</p>
+        <p>Les affiches défilent sous la bande de produits de l’accueil. Format large conseillé : 1600 × 450 px. Retirez une affiche avec la corbeille, puis enregistrez pour appliquer le changement.</p>
       </section>
 
       <section className="panel admin-image-panel admin-carousel-product-panel">

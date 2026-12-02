@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /*
- * Carte de l'Afrique en points.
- * Le contour est une approximation du littoral (longitude, latitude) : à la taille d'une grille
- * de points, l'écart avec le tracé exact ne se voit pas.
+ * Carte « Orion au Togo » : l'Afrique en points, le Togo surligné en or,
+ * puis agrandi à droite avec le repère du siège et de l'agence à Lomé.
+ * Le contour est une approximation du littoral (longitude, latitude) : à la taille
+ * d'une grille de points, l'écart avec le tracé exact ne se voit pas.
  */
-const MAINLAND: Array<[number, number]> = [
+type LonLat = [number, number];
+
+const MAINLAND: LonLat[] = [
   [-5.9, 35.8], [-1, 35.1], [3, 36.8], [10.2, 37.2], [11, 35.5], [10.1, 34.3], [11.1, 33.2], [15.2, 32.3], [19.9, 30.9],
   [20.1, 32.1], [23.1, 32.6], [25, 31.6], [29.9, 31.2], [32.3, 31.3], [34.2, 31.3], [34.9, 29.5], [32.6, 29.9], [33.6, 27.2],
   [35.5, 24], [37.2, 21], [38.6, 18], [39.7, 15.5], [41.7, 13.4], [43.3, 12.5], [44.5, 10.4], [48, 11.2], [51.3, 11.8],
@@ -18,41 +21,25 @@ const MAINLAND: Array<[number, number]> = [
   [-16.5, 16], [-16, 18.1], [-17, 21], [-16.5, 22.3], [-14.9, 24.8], [-13, 27.7], [-9.8, 29.6], [-9.6, 30.4],
   [-9.8, 32.2], [-7.6, 33.6], [-6.8, 34.1],
 ];
-const MADAGASCAR: Array<[number, number]> = [
+const MADAGASCAR: LonLat[] = [
   [49.3, -12], [50.5, -15.5], [49.8, -17.2], [48.5, -20.5], [47.3, -24.8], [45.2, -25.5], [43.7, -23.5], [43.3, -21.3],
   [44.4, -19.5], [44, -17], [46.3, -15.7], [48, -13.6],
 ];
+const TOGO: LonLat[] = [
+  [-0.15, 11.1], [0.92, 10.99], [0.78, 10.4], [1.38, 9.9], [1.62, 9.0], [1.62, 6.23], [1.2, 6.1], [0.65, 6.4], [0.53, 6.95],
+  [0.62, 7.4], [0.5, 7.7], [0.6, 8.3], [0.37, 8.75], [0.5, 9.5], [0.25, 10.4], [-0.1, 10.7],
+];
+const LOME: LonLat = [1.22, 6.17];
 
-const CITY_COORDS: Record<string, [number, number]> = {
-  lome: [1.22, 6.13], agoe: [1.2, 6.24], kara: [1.19, 9.55], kpalime: [0.63, 6.9], sokode: [1.13, 8.98], atakpame: [1.13, 7.53],
-  abidjan: [-4.03, 5.36], bouake: [-5.03, 7.69], yamoussoukro: [-5.28, 6.82], dakar: [-17.45, 14.69], thies: [-16.93, 14.79],
-  "saint-louis": [-16.49, 16.03], cotonou: [2.42, 6.37], "porto-novo": [2.63, 6.5], parakou: [2.63, 9.34], accra: [-0.19, 5.6],
-  kumasi: [-1.62, 6.69], lagos: [3.38, 6.52], ibadan: [3.9, 7.38], abuja: [7.49, 9.06], kano: [8.52, 12], douala: [9.7, 4.05],
-  yaounde: [11.5, 3.87], libreville: [9.45, 0.39], kinshasa: [15.27, -4.32], brazzaville: [15.28, -4.27], "pointe-noire": [11.86, -4.78],
-  lubumbashi: [27.48, -11.66], luanda: [13.23, -8.84], nairobi: [36.82, -1.29], mombasa: [39.67, -4.04], kampala: [32.58, 0.35],
-  kigali: [30.06, -1.95], bujumbura: [29.36, -3.38], "dar es salaam": [39.28, -6.79], "addis-abeba": [38.75, 9.03],
-  "addis abeba": [38.75, 9.03], "addis ababa": [38.75, 9.03], "le caire": [31.24, 30.04], caire: [31.24, 30.04], cairo: [31.24, 30.04],
-  khartoum: [32.53, 15.5], casablanca: [-7.59, 33.57], rabat: [-6.84, 34.02], marrakech: [-8, 31.63], alger: [3.06, 36.75],
-  tunis: [10.18, 36.8], tripoli: [13.19, 32.89], bamako: [-8, 12.64], ouagadougou: [-1.52, 12.37], "bobo-dioulasso": [-4.3, 11.18],
-  niamey: [2.11, 13.51], conakry: [-13.68, 9.64], freetown: [-13.23, 8.48], monrovia: [-10.8, 6.3], nouakchott: [-15.98, 18.09],
-  banjul: [-16.58, 13.45], bissau: [-15.6, 11.86], ndjamena: [15.04, 12.13], bangui: [18.56, 4.36], malabo: [8.78, 3.75],
-  johannesburg: [28.05, -26.2], "le cap": [18.42, -33.92], "cape town": [18.42, -33.92], durban: [31.02, -29.86], pretoria: [28.19, -25.75],
-  maputo: [32.57, -25.97], lusaka: [28.32, -15.39], harare: [31.05, -17.83], antananarivo: [47.52, -18.88], windhoek: [17.08, -22.56],
-  gaborone: [25.91, -24.65], lilongwe: [33.79, -13.96], djibouti: [43.15, 11.59], mogadiscio: [45.32, 2.05], asmara: [38.93, 15.32],
-};
+// Afrique : 10 unités par degré, de 19° O à 53° E et de 38° N à 36° S.
+const africa = ([lon, lat]: LonLat): [number, number] => [(lon + 19) * 10, (38 - lat) * 10];
+// Togo agrandi : 112 unités par degré, à droite de l'Afrique.
+const ZOOM = 112;
+const togo = ([lon, lat]: LonLat): [number, number] => [800 + (lon + 0.25) * ZOOM, 70 + (11.2 - lat) * ZOOM];
 
-const normalize = (value: string) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, "").toLowerCase().trim();
+const toPoints = (polygon: LonLat[], project: (point: LonLat) => [number, number]) => polygon.map((point) => project(point).map((value) => value.toFixed(1)).join(",")).join(" ");
 
-export function locateCity(name: string): [number, number] | null {
-  return CITY_COORDS[normalize(name)] ?? null;
-}
-
-// Projection simple : 10 unités par degré, de 19° O à 53° E et de 38° N à 36° S.
-const project = ([lon, lat]: [number, number]): [number, number] => [(lon + 19) * 10, (38 - lat) * 10];
-const WIDTH = 720;
-const HEIGHT = 740;
-
-function inside([x, y]: [number, number], polygon: Array<[number, number]>) {
+function inside([x, y]: LonLat, polygon: LonLat[]) {
   let result = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
     const [xi, yi] = polygon[i];
@@ -62,49 +49,23 @@ function inside([x, y]: [number, number], polygon: Array<[number, number]>) {
   return result;
 }
 
-// Grille en quinconce, un point tous les 1,5°.
+// Grille en quinconce, un point tous les 1,5° ; les points du Togo sont laissés à la forme dorée.
 const DOTS: Array<[number, number]> = [];
 for (let row = 0, lat = 37.5; lat > -36; row += 1, lat -= 1.3) {
   for (let lon = -18.5 + (row % 2) * 0.75; lon < 53; lon += 1.5) {
-    if (inside([lon, lat], MAINLAND) || inside([lon, lat], MADAGASCAR)) DOTS.push(project([lon, lat]));
+    if ((inside([lon, lat], MAINLAND) || inside([lon, lat], MADAGASCAR)) && !inside([lon, lat], TOGO)) DOTS.push(africa([lon, lat]));
   }
 }
 
-export type MapCity = { name: string; count: number };
+const SMALL_TOP = africa([1.7, 11.2]);
+const SMALL_BOTTOM = africa([1.7, 6.0]);
+const BIG_TOP = togo([-0.25, 11.2]);
+const BIG_BOTTOM = togo([-0.25, 6.0]);
+const [LOME_X, LOME_Y] = togo(LOME);
 
-type Placed = { name: string; count: number; x: number; y: number; label: { x: number; y: number; anchor: "start" | "end" } | null };
-
-function placeLabels(cities: Array<MapCity & { x: number; y: number }>): Placed[] {
-  const boxes: Array<[number, number, number, number]> = cities.map(({ x, y }) => [x - 10, y - 10, x + 10, y + 10]);
-  const overlaps = (box: [number, number, number, number]) => box[0] < 0 || box[2] > WIDTH || boxes.some((other) => box[0] < other[2] && box[2] > other[0] && box[1] < other[3] && box[3] > other[1]);
-  return [...cities].sort((a, b) => b.count - a.count).map((city) => {
-    const width = city.name.length * 11 + 12;
-    const candidates: Array<{ box: [number, number, number, number]; x: number; y: number; anchor: "start" | "end" }> = [
-      { box: [city.x + 14, city.y - 14, city.x + 14 + width, city.y + 14], x: city.x + 18, y: city.y + 6, anchor: "start" },
-      { box: [city.x - 14 - width, city.y - 14, city.x - 14, city.y + 14], x: city.x - 18, y: city.y + 6, anchor: "end" },
-      { box: [city.x + 8, city.y - 44, city.x + 8 + width, city.y - 16], x: city.x + 12, y: city.y - 24, anchor: "start" },
-      { box: [city.x + 8, city.y + 16, city.x + 8 + width, city.y + 44], x: city.x + 12, y: city.y + 36, anchor: "start" },
-      { box: [city.x - 8 - width, city.y + 16, city.x - 8, city.y + 44], x: city.x - 12, y: city.y + 36, anchor: "end" },
-      { box: [city.x - 8 - width, city.y - 44, city.x - 8, city.y - 16], x: city.x - 12, y: city.y - 24, anchor: "end" },
-    ];
-    const spot = candidates.find((candidate) => !overlaps(candidate.box));
-    if (spot) boxes.push(spot.box);
-    return { ...city, label: spot ? { x: spot.x, y: spot.y, anchor: spot.anchor } : null };
-  });
-}
-
-export function AfricaMap({ cities }: { cities: MapCity[] }) {
+export function OrionHqMap() {
   const ref = useRef<SVGSVGElement>(null);
   const [visible, setVisible] = useState(false);
-  const located = cities.flatMap((city) => {
-    const coords = locateCity(city.name);
-    if (!coords) return [];
-    const [x, y] = project(coords);
-    return [{ ...city, x, y }];
-  });
-  const placed = placeLabels(located);
-  // Les villes se relient d'ouest en est, comme les étoiles d'une constellation.
-  const route = [...located].sort((a, b) => a.x - b.x);
 
   useEffect(() => {
     const node = ref.current;
@@ -114,13 +75,31 @@ export function AfricaMap({ cities }: { cities: MapCity[] }) {
     return () => observer.disconnect();
   }, []);
 
-  return <svg ref={ref} className={`africa-map ${visible ? "is-visible" : ""}`} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={located.length ? `Carte de l’Afrique : boutiques Orion à ${located.map((city) => city.name).join(", ")}` : "Carte de l’Afrique"}>
-    <g className="africa-dots">{DOTS.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={3.6} />)}</g>
-    {route.length > 1 ? <polyline className="africa-route" pathLength={1} points={route.map(({ x, y }) => `${x},${y}`).join(" ")} /> : null}
-    <g className="africa-cities">{placed.map((city, index) => <g key={city.name} className="africa-city" style={{ "--i": index } as CSSProperties}>
-      <circle className="africa-city-pulse" cx={city.x} cy={city.y} r={10} />
-      <circle className="africa-city-dot" cx={city.x} cy={city.y} r={8} />
-      {city.label ? <text x={city.label.x} y={city.label.y} textAnchor={city.label.anchor}>{city.name}</text> : null}
-    </g>)}</g>
+  return <svg ref={ref} className={`hq-map ${visible ? "is-visible" : ""}`} viewBox="0 0 1250 740" role="img" aria-label="Carte de l’Afrique : Orion est présent au Togo, avec son siège et son agence à Lomé">
+    <defs>
+      <pattern id="hq-bogolan" width="80" height="80" patternUnits="userSpaceOnUse"><image href="/motifs/bogolan-bordeaux.svg" width="80" height="80" /></pattern>
+    </defs>
+    <g className="hq-dots">{DOTS.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={3.6} />)}</g>
+    <g className="hq-callout">
+      <line pathLength={1} x1={SMALL_TOP[0]} y1={SMALL_TOP[1]} x2={BIG_TOP[0]} y2={BIG_TOP[1]} />
+      <line pathLength={1} x1={SMALL_BOTTOM[0]} y1={SMALL_BOTTOM[1]} x2={BIG_BOTTOM[0]} y2={BIG_BOTTOM[1]} />
+    </g>
+    <g className="hq-togo-small">
+      <circle className="hq-pulse" cx={africa([0.8, 8.6])[0]} cy={africa([0.8, 8.6])[1]} r={22} />
+      <polygon points={toPoints(TOGO, africa)} />
+    </g>
+    <g className="hq-togo-big">
+      <polygon className="hq-togo-fill" points={toPoints(TOGO, togo)} />
+      <polygon className="hq-togo-weave" points={toPoints(TOGO, togo)} fill="url(#hq-bogolan)" />
+      <text className="hq-country" x={togo([0.68, 9.4])[0]} y={togo([0.68, 9.4])[1]} textAnchor="middle">TOGO</text>
+    </g>
+    <g className="hq-pin">
+      <circle className="hq-pulse" cx={LOME_X} cy={LOME_Y} r={16} />
+      <circle className="hq-pin-dot" cx={LOME_X} cy={LOME_Y} r={13} />
+      <line className="hq-pin-leader" x1={LOME_X + 14} y1={LOME_Y} x2={LOME_X + 34} y2={LOME_Y} />
+      <rect className="hq-pin-card" x={LOME_X + 34} y={LOME_Y - 44} width={212} height={88} rx={18} />
+      <text className="hq-pin-city" x={LOME_X + 56} y={LOME_Y - 6}>Lomé</text>
+      <text className="hq-pin-role" x={LOME_X + 56} y={LOME_Y + 24}>Siège et agence</text>
+    </g>
   </svg>;
 }

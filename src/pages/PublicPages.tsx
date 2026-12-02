@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { OrionBrand } from "../components/OrionBrand";
 import { AboutTeam } from "../components/AboutTeam";
-import { AfricaMap, locateCity } from "../components/AfricaMap";
+import { OrionHqMap } from "../components/AfricaMap";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Link, Navigate, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
@@ -13,6 +13,7 @@ import {
   Check,
   ChevronDown,
   ChevronLeft,
+  ChevronRight,
   ChevronUp,
   CircleHelp,
   Clock3,
@@ -253,6 +254,39 @@ export function PublicFooter() {
   </div></div><div className="public-footer-column"><p>Explorer</p><Link to="/marketplace">Marketplace</Link><Link to="/opportunities">Opportunités</Link><Link to="/register">Rejoindre Orion</Link></div><div className="public-footer-column"><p>Orion</p><Link to="/login">Connexion</Link><Link to="/profile-selection">Choisir son profil</Link><Link to="/a-propos">À propos</Link></div><div className="public-footer-column"><p>Support</p><ContactEmail email="orionmarket9@gmail.com" className="public-footer-link-button">Nous contacter</ContactEmail><Link to="/aide">Centre d'aide</Link><Link to="/conditions">Conditions</Link></div></div><div className="public-footer-bottom"><span>© 2026 Orion Africa</span><span>Fait avec soin pour les personnes qui font avancer les choses.</span></div></footer>;
 }
 
+/* Bannière d'événements : les affiches réglées par l'admin défilent de gauche à droite. */
+function EventBanner({ images }: { images: string[] }) {
+  const count = images.length;
+  const [index, setIndex] = useState(0);
+  const [animated, setAnimated] = useState(true);
+  const [paused, setPaused] = useState(false);
+  // Une copie de la première affiche en fin de piste permet de boucler sans retour en arrière visible.
+  const slides = count > 1 ? [...images, images[0]] : images;
+  const current = index % count;
+
+  useEffect(() => {
+    if (count < 2 || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => { setAnimated(true); setIndex((value) => value + 1); }, 5000);
+    return () => window.clearInterval(timer);
+  }, [count, paused]);
+
+  const goTo = (target: number) => { setAnimated(true); setIndex((target + count) % count); };
+  const handleEnd = () => { if (index >= count) { setAnimated(false); setIndex(0); } };
+
+  return <section className="event-banner" aria-roledescription="carrousel" aria-label="Événements Orion" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+    <div className="event-frame">
+      <div className={`event-track ${animated ? "" : "is-resetting"}`} style={{ transform: `translateX(${index * 100}%)` }} onTransitionEnd={handleEnd}>
+        {slides.map((src, slide) => <div className="event-slide" key={`${src}-${slide}`} aria-hidden={slide % count !== current || slide === count ? true : undefined}><img src={src} alt={`Affiche d’événement ${(slide % count) + 1} sur ${count}`} loading={slide === 0 ? "eager" : "lazy"} /></div>)}
+      </div>
+      {count > 1 ? <>
+        <button type="button" className="event-nav event-prev" aria-label="Affiche précédente" onClick={() => goTo(current - 1)}><ChevronLeft size={22} /></button>
+        <button type="button" className="event-nav event-next" aria-label="Affiche suivante" onClick={() => goTo(current + 1)}><ChevronRight size={22} /></button>
+      </> : null}
+    </div>
+    {count > 1 ? <div className="event-dots">{images.map((src, dot) => <button type="button" key={`${src}-${dot}`} aria-label={`Afficher l’affiche ${dot + 1}`} aria-current={dot === current ? true : undefined} onClick={() => goTo(dot)} />)}</div> : null}
+  </section>;
+}
+
 function daysUntil(value?: string | Date) {
   if (!value) return null;
   const time = new Date(value).getTime();
@@ -264,6 +298,7 @@ export function HomePage() {
   const { products, session } = useOrion();
   const catalog = products;
   const [carouselProductIds, setCarouselProductIds] = useState<number[]>([]);
+  const [eventImages, setEventImages] = useState<string[]>([]);
   const [missions, setMissions] = useState<MissionRecord[]>([]);
   const [stores, setStores] = useState<StoreRecord[]>([]);
   const pickedProducts = carouselProductIds
@@ -296,18 +331,6 @@ export function HomePage() {
     items: catalog.filter((product) => product.storeId === store.id || (!product.storeId && store.proprietaireId != null && product.ownerId === store.proprietaireId)),
   }));
   const cities = [...new Set(stores.map(storeCity).filter(Boolean))];
-  // Villes où vendent des boutiques actives, avec leur pays, pour la carte.
-  const mapCities = useMemo(() => {
-    const byCity = new Map<string, { name: string; country: string; count: number }>();
-    stores.filter((store) => store.active !== false).forEach((store) => {
-      const name = storeCity(store);
-      if (!name || !locateCity(name)) return;
-      const current = byCity.get(name);
-      if (current) current.count += 1;
-      else byCity.set(name, { name, country: store.location?.split(",")[1]?.trim() ?? "", count: 1 });
-    });
-    return [...byCity.values()].sort((a, b) => b.count - a.count);
-  }, [stores]);
   const categoryNames = categories.map((category) => category.name);
   // Villes et catégories en alternance : Lomé, Mode, Kara, Beauté…
   const wordBand = [...new Set(Array.from({ length: Math.max(cities.length, categoryNames.length) }, (_, index) => [cities[index], categoryNames[index]]).flat().filter((word): word is string => Boolean(word)))];
@@ -336,7 +359,10 @@ export function HomePage() {
   }, [heroPool.length, heroPaused]);
 
   useEffect(() => {
-    getSiteSettings().then((settings) => setCarouselProductIds(Array.isArray(settings?.carouselProductIds) ? settings.carouselProductIds : [])).catch(() => undefined);
+    getSiteSettings().then((settings) => {
+      setCarouselProductIds(Array.isArray(settings?.carouselProductIds) ? settings.carouselProductIds : []);
+      setEventImages(Array.isArray(settings?.heroImages) ? settings.heroImages.filter(Boolean).map((file) => getUploadUrl(file)) : []);
+    }).catch(() => undefined);
   }, []);
 
   return <>
@@ -370,6 +396,7 @@ export function HomePage() {
           </ul>)}
         </div>
       </section> : null}
+      {eventImages.length ? <EventBanner images={eventImages} /> : null}
       <nav className="sign-doors" aria-label="Que voulez-vous faire ?">
         <Link to="/marketplace" className="sign-door"><span className="door-icon"><ShoppingBag size={26} strokeWidth={1.75} aria-hidden="true" /></span><span className="door-text"><strong>Acheter</strong><span>{catalog.length} produit{catalog.length > 1 ? "s" : ""} de boutiques locales</span></span><ArrowUpRight className="door-arrow" size={22} aria-hidden="true" /></Link>
         <Link to={sellLink} className="sign-door"><span className="door-icon"><Store size={26} strokeWidth={1.75} aria-hidden="true" /></span><span className="door-text"><strong>Vendre</strong><span>Votre boutique en ligne, payée par Mobile Money</span></span><ArrowUpRight className="door-arrow" size={22} aria-hidden="true" /></Link>
@@ -387,17 +414,21 @@ export function HomePage() {
           <span className="stall-foot"><span>{items.length} produit{items.length > 1 ? "s" : ""} en vente</span><span className="stall-visit">Visiter <ArrowRight size={16} aria-hidden="true" /></span></span>
         </Link></li>)}</ul>
       </section> : null}
-      {mapCities.length ? <section className="home-africa" aria-labelledby="home-africa-title">
-        <div className="home-africa-inner">
-          <AfricaMap cities={mapCities} />
-          <div className="africa-copy">
-            <h2 id="home-africa-title">Une constellation de boutiques à travers l’Afrique</h2>
-            <p>Chaque point or est une ville où des commerçants vendent déjà sur Orion.</p>
-            <ul className="africa-city-list">{mapCities.slice(0, 8).map((city) => <li key={city.name}><span className="africa-city-mark" aria-hidden="true" /><strong>{city.name}</strong>{city.country ? <span>{city.country}</span> : null}<em>{city.count} boutique{city.count > 1 ? "s" : ""}</em></li>)}</ul>
-            <Link to={sellLink} className="public-primary-button">Ajouter ma ville à la carte <ArrowRight size={18} aria-hidden="true" /></Link>
+      <section className="home-hq" aria-labelledby="home-hq-title">
+        <div className="home-hq-panel">
+          <OrionHqMap />
+          <div className="hq-copy">
+            <h2 id="home-hq-title">Orion est né à Lomé</h2>
+            <p>Pour l’instant, Orion est présent au Togo. Notre siège et notre agence sont à Lomé : c’est de là que l’équipe accompagne les boutiques et les clients.</p>
+            <dl className="hq-facts">
+              <div><dt>Siège et agence</dt><dd>Lomé, Togo</dd></div>
+              <div><dt>Boutiques</dt><dd>{stores.length || "—"}</dd></div>
+              <div><dt>Villes</dt><dd>{cities.length || "—"}</dd></div>
+            </dl>
+            <div className="hq-actions"><ContactEmail email="orionmarket9@gmail.com" className="public-primary-button">Nous écrire</ContactEmail><Link to="/aide" className="public-secondary-button">Centre d’aide</Link></div>
           </div>
         </div>
-      </section> : null}
+      </section>
       {wordBand.length > 2 ? <section className="home-wordband" aria-hidden="true"><div className="wordband-track">{[0, 1].map((copy) => <span className="wordband-group" key={copy}>{wordBand.map((word) => <span key={`${copy}-${word}`}>{word}</span>)}</span>)}</div></section> : null}
       {selection.length ? <section className="public-section public-products-section"><div className="public-section-heading"><div><h2>Choisis pour vous</h2><p>Des produits mis en avant par l’équipe Orion cette semaine.</p></div><Link to="/marketplace" className="public-text-link">Voir tous les produits</Link></div><div className="public-products-grid home-products-grid">{selection.map((product) => <ProductCard product={product} key={product.id} />)}</div></section> : null}
       {openMissions.length ? <section className="home-missions" aria-labelledby="home-missions-title">
