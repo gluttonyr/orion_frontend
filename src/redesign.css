@@ -2577,12 +2577,13 @@ html[data-theme="dark"] .africa-dots circle {
 }
 
 /* Bogolan coloré sur les pages claires à grille : une bande, côté droit */
-.public-site-shell :is(.storefront-page, .opportunities-page) {
+.public-site-shell main:is(.public-page, .support-page, .about-page) {
   position: relative;
   isolation: isolate;
+  overflow-y: clip;
 }
 
-.public-site-shell :is(.storefront-page, .opportunities-page)::after {
+.public-site-shell main:is(.public-page, .support-page, .about-page)::after {
   content: "";
   position: absolute;
   z-index: -1;
@@ -2641,7 +2642,7 @@ html[data-theme="dark"] .app-frame .sidebar-shell {
     url("/motifs/bogolan-clair.svg");
 }
 
-.public-site-shell .storefront-page::after {
+.public-site-shell main.storefront-page::after {
   top: 560px;
 }
 
@@ -2735,4 +2736,113 @@ html[data-theme="dark"] .app-frame .sidebar-shell {
 
 .not-found-code {
   color: #8a1538;
+}
+
+/* =========================================================
+ * Fonds clairs de toutes les pages : rosés, jamais blancs,
+ * avec quelques bandes de bogolan coloré comme à l'accueil
+ * ========================================================= */
+.auth-shell,
+.onboarding-shell,
+.public-site-shell :is(.about-page, .support-page) {
+  background-color: var(--rose);
+}
+
+/* Seconde bande, à gauche et plus bas, sur les pages longues */
+.public-site-shell main:is(.public-page, .support-page, .about-page)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 1250px;
+  left: calc(50% - 50vw);
+  width: 62vw;
+  height: 360px;
+  background: url("/motifs/bogolan-couleur.svg") 0 0 / 200px 200px;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(270deg, transparent, #000 45%), linear-gradient(transparent, #000 15%, #000 80%, transparent);
+  mask-image: linear-gradient(270deg, transparent, #000 45%), linear-gradient(transparent, #000 15%, #000 80%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* La fiche produit garde sa colonne de texte nette : bande sous la photo */
+.public-site-shell main.product-detail-page::after {
+  top: 700px;
+  width: 48vw;
+  height: 230px;
+}
+
+.public-site-shell main.product-detail-page::before {
+  display: none;
+}
+
+.public-site-shell main.about-page::after {
+  top: 1560px;
+}
+
+.public-site-shell main.about-page::before {
+  top: 2380px;
+}
+
+/* À propos : la bande grise devient rosé foncé */
+.public-site-shell .about-purpose {
+  background-color: var(--rose-2);
+}
+
+/* Connexion, inscription, choix du profil : bande en bas du côté clair */
+.auth-form-side,
+.onboarding-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.auth-form-side::after,
+.onboarding-shell::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 220px;
+  background: url("/motifs/bogolan-couleur.svg") 0 0 / 200px 200px;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000);
+  mask-image: linear-gradient(transparent, #000);
+}
+
+.onboarding-shell::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 180px;
+  background: url("/motifs/bogolan-couleur.svg") 0 0 / 200px 200px;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000, transparent);
+  mask-image: linear-gradient(#000, transparent);
+}
+
+/* Tableau de bord : une bande en haut à droite, derrière le titre de la page */
+.app-frame .main-content {
+  position: relative;
+  isolation: isolate;
+}
+
+.app-frame .main-content::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: 55%;
+  height: 240px;
+  background: url("/motifs/bogolan-couleur.svg") 0 0 / 200px 200px;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%), linear-gradient(#000 40%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 60%), linear-gradient(#000 40%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
