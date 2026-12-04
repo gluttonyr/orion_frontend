@@ -118,23 +118,23 @@
 }
 
 /* Sur fond bordeaux : bouton or, bouton contour blanc */
-:is(.home-hero, .home-missions, .bleed-bordeaux) .public-primary-button {
+:is(.home-hero, .home-missions, .jobs-hero, .ab-hero, .bleed-bordeaux) .public-primary-button {
   background: var(--ocre);
   color: #3a0817;
 }
 
-:is(.home-hero, .home-missions, .bleed-bordeaux) .public-secondary-button {
+:is(.home-hero, .home-missions, .jobs-hero, .ab-hero, .bleed-bordeaux) .public-secondary-button {
   border-color: #fff;
   color: #fff;
 }
 
 @media (hover: hover) {
-  :is(.home-hero, .home-missions, .bleed-bordeaux) .public-primary-button:hover {
+  :is(.home-hero, .home-missions, .jobs-hero, .ab-hero, .bleed-bordeaux) .public-primary-button:hover {
     background: #fff;
     color: #8a1538;
   }
 
-  :is(.home-hero, .home-missions, .bleed-bordeaux) .public-secondary-button:hover {
+  :is(.home-hero, .home-missions, .jobs-hero, .ab-hero, .bleed-bordeaux) .public-secondary-button:hover {
     background: rgba(255, 255, 255, 0.12);
   }
 }
@@ -2851,4 +2851,957 @@ html[data-theme="dark"] .app-frame .sidebar-shell {
   mask-image: linear-gradient(90deg, transparent, #000 60%), linear-gradient(#000 40%, transparent);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
+}
+
+/* =========================================================
+ * Pages publiques : chacune sa composition, le langage de l'accueil
+ * ========================================================= */
+
+/* Surfaces bordeaux tissées propres aux nouvelles pages */
+.public-site-shell :is(.market-hero, .jobs-hero),
+.about-page .ab-hero,
+.about-page .ab-mission {
+  position: relative;
+  overflow: hidden;
+  background-color: #8a1538;
+  background-image:
+    linear-gradient(90deg, #8a1538 0%, rgba(138, 21, 56, 0.9) 34%, rgba(138, 21, 56, 0) 74%),
+    var(--pagne),
+    url("/motifs/bogolan-clair.svg");
+  background-position: 0 0, left bottom, 0 0;
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 10px, 220px 220px;
+  color: #fff;
+}
+
+.public-site-shell :is(.market-hero, .jobs-hero) h1,
+.about-page .ab-hero h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(44px, 5vw, 76px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+}
+
+.public-site-shell :is(.market-hero, .jobs-hero) h1::after,
+.about-page .ab-hero h1::after {
+  content: "";
+  display: block;
+  width: 88px;
+  height: 6px;
+  margin-top: 24px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+.public-site-shell :is(.market-hero, .jobs-hero) p,
+.about-page .ab-hero p {
+  max-width: 44ch;
+  margin: 22px 0 30px;
+  color: #f6dfe6;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+/* ---------- Connexion et inscription ---------- */
+.auth-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 44px 8% 0;
+}
+
+.auth-visual h1 {
+  margin: 12px 0 0;
+}
+
+.auth-visual > p {
+  margin: 0;
+}
+
+.auth-fan {
+  position: relative;
+  height: 330px;
+  margin-top: 8px;
+}
+
+.auth-fan-card {
+  position: absolute;
+  top: 0;
+  width: 46%;
+  margin: 0;
+  overflow: hidden;
+  border: 5px solid #fff;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 22px 44px rgba(30, 3, 12, 0.4);
+}
+
+.auth-fan-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.auth-fan-card figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 8px 6px 10px;
+  color: #141414;
+}
+
+.auth-fan-card figcaption span {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-fan-card .market-tag {
+  flex: 0 0 auto;
+  border-radius: 4px;
+  background: radial-gradient(circle at 10px 50%, transparent 3px, var(--ocre) 3.5px);
+  color: #3a0817;
+  padding: 4px 9px 4px 18px;
+  clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.auth-fan-1 {
+  left: 0;
+  transform: rotate(-8deg) translateY(30px);
+}
+
+.auth-fan-2 {
+  z-index: 2;
+  left: 27%;
+  transform: rotate(2deg);
+}
+
+.auth-fan-3 {
+  left: 54%;
+  transform: rotate(9deg) translateY(36px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-fan-card {
+    animation: auth-card-in 800ms var(--ease-out) backwards;
+  }
+
+  .auth-fan-2 {
+    animation-delay: 120ms;
+  }
+
+  .auth-fan-3 {
+    animation-delay: 240ms;
+  }
+
+  @keyframes auth-card-in {
+    from {
+      opacity: 0;
+      translate: 0 40px;
+    }
+  }
+}
+
+.auth-steps {
+  display: grid;
+  gap: 18px;
+  margin: 4px 0 0;
+  padding: 0;
+  counter-reset: auth-step;
+  list-style: none;
+}
+
+.auth-steps li {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  column-gap: 16px;
+  align-items: center;
+  counter-increment: auth-step;
+}
+
+.auth-steps li::before {
+  content: counter(auth-step);
+  display: grid;
+  width: 48px;
+  height: 48px;
+  grid-row: 1 / 3;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ocre);
+  color: #3a0817;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.auth-steps strong {
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.auth-steps span {
+  color: #f6dfe6;
+  font-size: 15px;
+}
+
+.auth-thumbs {
+  display: flex;
+  align-items: center;
+}
+
+.auth-thumbs img {
+  width: 72px;
+  height: 72px;
+  margin-right: -16px;
+  border: 4px solid #8a1538;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.auth-thumbs span {
+  margin-left: 30px;
+  color: #f6dfe6;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Bande or de confiance en bas du panneau */
+.auth-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  margin: auto -9.5% 0;
+  border-top: 10px solid transparent;
+  background:
+    linear-gradient(var(--ocre), var(--ocre)) padding-box,
+    var(--pagne) border-box;
+  color: #3a0817;
+  padding: 20px 9.5% 24px;
+  font-size: 15px;
+  font-weight: 700;
+  list-style: none;
+}
+
+.auth-trust li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Marketplace : « Le grand marché » ---------- */
+.public-site-shell .market-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 48px;
+  border-radius: 28px 28px 0 0;
+  padding: 52px 56px 60px;
+}
+
+.market-hero-search {
+  display: flex;
+  max-width: 480px;
+  height: 58px;
+  align-items: center;
+  gap: 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #8a1538;
+  padding: 0 22px;
+  box-shadow: 0 14px 30px rgba(30, 3, 12, 0.3);
+}
+
+.market-hero-search input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #141414;
+  font: inherit;
+  font-size: 17px;
+}
+
+.market-hero-stalls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.market-hero-stalls button {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+
+.market-stall-photo {
+  display: block;
+  width: 112px;
+  height: 112px;
+  overflow: hidden;
+  margin-bottom: 8px;
+  border: 4px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: #5e0d26;
+  box-shadow: 0 12px 24px rgba(30, 3, 12, 0.35);
+  transition: border-color 200ms, transform 300ms var(--ease-out);
+}
+
+.market-stall-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.market-hero-stalls strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.market-hero-stalls small {
+  color: #f6dfe6;
+  font-size: 13px;
+}
+
+.market-hero-stalls button.is-active .market-stall-photo {
+  border-color: var(--ocre);
+  box-shadow: 0 0 0 4px var(--ocre), 0 12px 24px rgba(30, 3, 12, 0.35);
+}
+
+.market-hero-stalls button:focus-visible {
+  outline: 3px solid var(--ocre);
+  outline-offset: 4px;
+  border-radius: 16px;
+}
+
+@media (hover: hover) {
+  .market-hero-stalls button:hover .market-stall-photo {
+    transform: translateY(-4px) rotate(-3deg);
+  }
+}
+
+.market-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 34px;
+  margin-bottom: 36px;
+  border-radius: 0 0 28px 28px;
+  background: var(--ocre);
+  color: #3a0817;
+  padding: 18px 56px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.market-ribbon span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.market-ribbon strong {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* ---------- Boutique : une enseigne ---------- */
+.public-site-shell .storefront-hero {
+  min-height: 300px;
+  border-radius: 28px;
+  padding: 48px 460px 52px 52px;
+}
+
+.public-site-shell .storefront-brand {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.public-site-shell .storefront-brand > img,
+.storefront-initial {
+  display: grid;
+  width: 104px;
+  height: 104px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: var(--ocre);
+  color: #8a1538;
+  font-size: 48px;
+  font-weight: 800;
+  object-fit: cover;
+}
+
+.public-site-shell .storefront-brand h1 {
+  margin: 4px 0;
+  color: #fff;
+  font-size: clamp(40px, 4.4vw, 64px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.public-site-shell .storefront-eyebrow,
+.public-site-shell .storefront-brand p,
+.public-site-shell .storefront-description {
+  color: #f6dfe6;
+}
+
+.public-site-shell .storefront-description {
+  max-width: 52ch;
+  margin-top: 20px;
+  font-size: 17px;
+}
+
+.public-site-shell .storefront-hero-count {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 24px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.public-site-shell .storefront-hero-count span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.public-site-shell .storefront-hero-count .market-tag {
+  border-radius: 4px;
+  background: radial-gradient(circle at 11px 50%, transparent 3.5px, var(--ocre) 4px);
+  color: #3a0817;
+  padding: 7px 14px 7px 24px;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  font-size: 16px;
+  font-weight: 800;
+  transform: rotate(-3deg);
+}
+
+.storefront-hero-photos {
+  position: absolute;
+  top: 50%;
+  right: 48px;
+  width: 380px;
+  height: 240px;
+  transform: translateY(-50%);
+}
+
+.storefront-hero-photos img {
+  position: absolute;
+  top: 0;
+  width: 170px;
+  height: 210px;
+  border: 5px solid #fff;
+  border-radius: 20px;
+  object-fit: cover;
+  box-shadow: 0 18px 36px rgba(30, 3, 12, 0.4);
+}
+
+.storefront-hero-photos img:nth-child(1) {
+  left: 0;
+  transform: rotate(-8deg) translateY(20px);
+}
+
+.storefront-hero-photos img:nth-child(2) {
+  z-index: 2;
+  left: 105px;
+  transform: rotate(3deg);
+}
+
+.storefront-hero-photos img:nth-child(3) {
+  left: 210px;
+  transform: rotate(10deg) translateY(26px);
+}
+
+/* ---------- Fiche produit ---------- */
+.public-site-shell .product-detail-price {
+  color: #8a1538;
+  font-size: clamp(30px, 3vw, 40px);
+}
+
+.product-trust {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 26px 0 0;
+  border-radius: 18px;
+  background: var(--ocre-soft);
+  padding: 16px;
+  list-style: none;
+}
+
+.product-trust li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #3a0817;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.product-trust svg {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #8a1538;
+  color: var(--ocre);
+  padding: 9px;
+}
+
+.product-related {
+  margin-top: 88px;
+}
+
+/* ---------- Missions : tableau d'affichage ---------- */
+.public-site-shell .jobs-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: 48px;
+  margin-bottom: 36px;
+  border-radius: 28px;
+  padding: 52px 56px 62px;
+}
+
+.jobs-hero-copy .public-primary-button {
+  display: inline-flex;
+  width: auto;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.jobs-hero-board {
+  position: relative;
+  border-radius: 20px;
+  background: #fff;
+  color: #141414;
+  padding: 34px 26px 24px;
+  box-shadow: 0 24px 48px rgba(30, 3, 12, 0.35);
+  transform: rotate(1.5deg);
+}
+
+/* La punaise de l'affiche */
+.jobs-hero-board::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: var(--ocre);
+  box-shadow: 0 4px 10px rgba(30, 3, 12, 0.35);
+  transform: translateX(-50%);
+}
+
+.jobs-hero-board .market-tag {
+  display: inline-block;
+  margin-bottom: 18px;
+  border-radius: 4px;
+  background: radial-gradient(circle at 11px 50%, transparent 3.5px, var(--ocre) 4px);
+  color: #3a0817;
+  padding: 8px 16px 8px 26px;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  font-size: 18px;
+  font-weight: 800;
+  transform: rotate(-3deg);
+}
+
+.jobs-hero-board ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jobs-hero-board button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  border-bottom: 1px dashed var(--line);
+  background: transparent;
+  color: #141414;
+  cursor: pointer;
+  padding: 10px 4px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.jobs-hero-board button b {
+  display: grid;
+  min-width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--rose-2);
+  color: #8a1538;
+  font-size: 14px;
+}
+
+.jobs-hero-board button.is-active,
+.jobs-hero-board button:hover {
+  color: #8a1538;
+}
+
+.jobs-hero-board button.is-active b {
+  background: #8a1538;
+  color: #fff;
+}
+
+.public-site-shell .opportunity-type-pills button.is-active {
+  border-color: #8a1538;
+  background: #8a1538;
+  color: #fff;
+}
+
+/* Détail d'une mission : les étapes */
+.mission-steps {
+  margin-top: 72px;
+}
+
+.public-site-shell .mission-steps h2 {
+  margin: 0 0 28px;
+  color: #8a1538;
+  font-size: clamp(30px, 3vw, 44px);
+}
+
+.mission-steps .home-sell-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.mission-steps .home-sell-steps li {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  padding: 20px;
+}
+
+/* ---------- À propos ---------- */
+.public-site-shell .about-page {
+  overflow-y: visible;
+}
+
+.about-page .ab-hero {
+  padding: 72px 0 84px;
+}
+
+.ab-hero-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: min(1320px, calc(100% - 48px));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 64px;
+  margin: 0 auto;
+}
+
+.ab-hero-photos {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ab-hero-photos img {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 5px solid #fff;
+  border-radius: 22px;
+  object-fit: cover;
+  box-shadow: 0 18px 36px rgba(30, 3, 12, 0.4);
+  transform: rotate(-3deg);
+}
+
+.ab-hero-photos img:nth-child(2),
+.ab-hero-photos img:nth-child(3) {
+  transform: rotate(3deg) translateY(16px);
+}
+
+.ab-hero-photos .ab-badge {
+  top: 50%;
+  bottom: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.about-page .ab-wordband {
+  margin-top: 56px;
+}
+
+.ab-intro,
+.ab-pillars,
+.ab-duo,
+.ab-commitments {
+  width: min(1320px, calc(100% - 48px));
+  margin: 88px auto 0;
+}
+
+.ab-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  align-items: center;
+  gap: 56px;
+}
+
+.about-page :is(.ab-intro, .ab-pillars, .ab-commitments) h2 {
+  margin: 0 0 22px;
+  color: #8a1538;
+  font-size: clamp(34px, 3.6vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+.ab-intro-copy p {
+  max-width: 62ch;
+  color: #4a3a40;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.ab-ambition {
+  display: grid;
+  gap: 12px;
+  border-radius: 28px;
+  background-color: var(--ocre);
+  background-image: url("/motifs/bogolan-bordeaux.svg");
+  background-size: 200px 200px;
+  color: #3a0817;
+  padding: 36px;
+  transform: rotate(1.5deg);
+}
+
+.ab-ambition span {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ab-ambition strong {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.ab-ambition i {
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.ab-pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.public-site-shell .ab-pillar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fff;
+  color: #141414;
+  padding: 28px;
+  text-decoration: none;
+  transition: border-color 200ms, box-shadow 200ms;
+}
+
+.ab-pillar .door-icon {
+  margin-bottom: 8px;
+}
+
+.ab-pillar strong {
+  color: #8a1538;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.ab-pillar > span:not(.door-icon) {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.ab-pillar .door-arrow {
+  position: absolute;
+  top: 28px;
+  right: 28px;
+}
+
+@media (hover: hover) {
+  .public-site-shell .ab-pillar:hover {
+    border-color: #8a1538;
+    box-shadow: 0 14px 34px rgba(138, 21, 56, 0.12);
+  }
+}
+
+.ab-duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.about-page :is(.ab-mission, .ab-vision) {
+  border-radius: 28px;
+  padding: 44px 44px 52px;
+}
+
+.about-page .ab-vision {
+  background-color: var(--ocre);
+  background-image: url("/motifs/bogolan-bordeaux.svg");
+  background-size: 200px 200px;
+  color: #3a0817;
+}
+
+.about-page :is(.ab-mission, .ab-vision) span {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.about-page :is(.ab-mission, .ab-vision) h2 {
+  margin: 10px 0 16px;
+  color: inherit;
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.about-page .ab-mission p {
+  color: #f6dfe6;
+}
+
+.about-page :is(.ab-mission, .ab-vision) p {
+  max-width: 44ch;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.ab-commitments .home-sell-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ab-commitments .home-sell-steps li {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  padding: 22px;
+}
+
+.about-page .ab-join {
+  margin-top: 96px;
+}
+
+@media (max-width: 1100px) {
+  .public-site-shell .storefront-hero {
+    padding-right: 52px;
+  }
+
+  .storefront-hero-photos {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .public-site-shell :is(.market-hero, .jobs-hero),
+  .ab-hero-inner,
+  .ab-intro,
+  .ab-duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .public-site-shell :is(.market-hero, .jobs-hero) {
+    padding: 36px 24px 44px;
+  }
+
+  .market-ribbon {
+    padding: 16px 24px;
+  }
+
+  .ab-pillar-grid,
+  .mission-steps .home-sell-steps,
+  .ab-commitments .home-sell-steps,
+  .product-trust {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-fan {
+    display: none;
+  }
+}
+
+.public-site-shell main.about-page {
+  overflow-x: clip;
+}
+
+/* À propos : l'équipe sur le fond rosé, titre bordeaux, sans décor circulaire */
+.about-page .team-section {
+  background: transparent;
+}
+
+.about-page .team-section::before,
+.about-page .team-section::after,
+.about-page .team-section-inner::before,
+.about-page .team-section-inner::after {
+  display: none;
+}
+
+.about-page .team-heading h2 {
+  color: #8a1538;
+  font-weight: 800;
+}
+
+.about-page .team-eyebrow {
+  color: var(--ocre-deep);
+}
+
+.about-page .team-empty {
+  border-left-color: var(--ocre);
+  background: #fff;
+}
+
+/* Détail d'une mission : la bande passe derrière les étapes, pas derrière le texte */
+.public-site-shell main.opportunity-detail-page::after {
+  top: auto;
+  bottom: 40px;
+  height: 260px;
+}
+
+.public-site-shell main.opportunity-detail-page::before {
+  display: none;
 }

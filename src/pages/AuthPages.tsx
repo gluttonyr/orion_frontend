@@ -1,8 +1,8 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowRight, BriefcaseBusiness, ChevronDown, Eye, EyeOff, Store, X } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, ChevronDown, Eye, EyeOff, Headphones, ShieldCheck, Store, Truck, X } from "lucide-react";
 import { toast } from "../components/ui/sonner";
-import { useOrion, type UserRole } from "../OrionContext";
+import { formatCfa, getSellingPrice, useOrion, type UserRole } from "../OrionContext";
 import { countryCallingCodes, countryFlagImageUrl } from "../lib/country-calling-codes";
 import { OrionBrand } from "../components/OrionBrand";
 import "../password-reset.css";
@@ -18,7 +18,9 @@ type RegistrationFields = {
 export function AuthPage({ register = false }: { register?: boolean }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, register: registerUser } = useOrion();
+  const { login, register: registerUser, products } = useOrion();
+  // Vraies photos du catalogue pour le panneau de gauche
+  const showcase = products.filter((product) => product.image).slice(0, 4);
   const authState = location.state as { from?: string; role?: UserRole } | null;
   const [role, setRole] = useState<UserRole | null>(register ? null : authState?.role ?? "UTILISATEUR");
   const [registrationStep, setRegistrationStep] = useState<1 | 2>(1);
@@ -108,7 +110,23 @@ export function AuthPage({ register = false }: { register?: boolean }) {
   );
 
   return <main className="auth-shell">
-    <div className="auth-visual"><OrionBrand tone="light" /><h1>Le marché d’ici, en ligne.</h1><p>Achetez, vendez ou trouvez une mission. Paiement et retraits par Mobile Money.</p></div>
+    <div className={`auth-visual ${register ? "is-register" : "is-login"}`}>
+      <OrionBrand tone="light" />
+      {register ? <>
+        <h1>Rejoignez le marché d’ici.</h1>
+        <ol className="auth-steps">
+          <li><strong>Créez votre compte</strong><span>Nom, téléphone et mot de passe.</span></li>
+          <li><strong>Choisissez votre profil</strong><span>Commerçant ou jeune entrepreneur.</span></li>
+          <li><strong>Vendez, achetez, travaillez</strong><span>Paiement et retraits par Mobile Money.</span></li>
+        </ol>
+        {showcase.length === 4 ? <div className="auth-thumbs" aria-hidden="true">{showcase.map((product) => <img src={product.image} alt="" key={product.id} />)}<span>Déjà en vente sur Orion</span></div> : null}
+      </> : <>
+        <h1>Le marché d’ici, en ligne.</h1>
+        <p>Achetez, vendez ou trouvez une mission. Paiement et retraits par Mobile Money.</p>
+        {showcase.length >= 3 ? <div className="auth-fan" aria-hidden="true">{showcase.slice(0, 3).map((product, index) => <figure className={`auth-fan-card auth-fan-${index + 1}`} key={product.id}><img src={product.image} alt="" /><figcaption><span>{product.name}</span><strong className="market-tag">{formatCfa(getSellingPrice(product))}</strong></figcaption></figure>)}</div> : null}
+      </>}
+      <ul className="auth-trust"><li><ShieldCheck size={17} aria-hidden="true" /> Argent protégé</li><li><Truck size={17} aria-hidden="true" /> Remise par code QR</li><li><Headphones size={17} aria-hidden="true" /> Service client 7j/7</li></ul>
+    </div>
     <div className="auth-form-side"><header className="auth-form-header"><Link to="/" className="auth-close" aria-label="Fermer"><X size={19} /></Link></header><div className="auth-form-wrap">
       {register ? <span className="public-kicker">{registrationStep === 1 ? "Étape 1 sur 2 · vos informations" : "Étape 2 sur 2 · votre projet"}</span> : null}<h1>{register ? registrationStep === 1 ? "Créer votre espace." : "Bienvenue sur Orion." : "Ravi de vous revoir."}</h1><p>{register ? registrationStep === 1 ? "Renseignez vos informations de compte pour continuer." : "Choisissez ce que vous souhaitez faire sur Orion pour finaliser votre inscription." : "Connectez-vous pour retrouver vos boutiques, vos messages et vos opportunités."}</p>
       <form onSubmit={submit}>
