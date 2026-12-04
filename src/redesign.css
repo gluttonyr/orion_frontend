@@ -4287,3 +4287,245 @@ html[data-theme="dark"] .app-frame .sidebar-shell {
     padding: 36px 24px 44px;
   }
 }
+
+/* =========================================================
+ * Catalogue encore vide : la page reste pleine
+ * ========================================================= */
+.hero-showcase.is-photos .showcase-item {
+  display: block;
+}
+
+.stall-soon {
+  display: flex;
+  min-height: 96px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  background: var(--rose);
+  color: #8a1538;
+  padding: 16px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.public-site-shell .jobs-hero .jobs-board-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Images de l'admin souvent détourées (PNG transparents) : fond clair, image entière */
+.hero-showcase.is-photos .showcase-item {
+  background: var(--rose);
+}
+
+.hero-showcase.is-photos .showcase-item img {
+  object-fit: contain;
+  padding: 18px;
+}
+
+/* =========================================================
+ * À propos : l'équipe en portraits ronds, membres en alternance
+ * ========================================================= */
+.about-page .team-section-inner {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.about-page .team-heading {
+  display: block;
+  margin-bottom: 56px;
+  text-align: center;
+}
+
+.about-page .team-heading h2 {
+  margin: 0;
+  font-size: clamp(34px, 3.6vw, 52px);
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+.about-page .team-heading h2::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 6px;
+  margin: 20px auto 0;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+.about-page .team-heading p {
+  max-width: 48ch;
+  margin: 18px auto 0;
+  color: #4a3a40;
+  font-size: 18px;
+}
+
+.team-members {
+  display: grid;
+  gap: 72px;
+}
+
+.team-member {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: center;
+  gap: 56px;
+}
+
+/* Un membre sur deux : portrait à droite */
+.team-member:nth-child(even) {
+  grid-template-columns: minmax(0, 1fr) 280px;
+}
+
+.team-member:nth-child(even) .team-portrait {
+  order: 2;
+}
+
+.team-portrait {
+  position: relative;
+  display: grid;
+  width: 280px;
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border: 6px solid var(--ocre);
+  border-radius: 50%;
+  background-color: #8a1538;
+  background-image: url("/motifs/bogolan-clair.svg");
+  background-size: 160px 160px;
+  box-shadow: 0 0 0 10px var(--rose), 0 0 0 14px #8a1538, 0 24px 48px rgba(58, 8, 23, 0.25);
+}
+
+.team-portrait-initials {
+  color: var(--ocre);
+  font-size: 72px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.team-portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 500ms var(--ease-out), transform 700ms var(--ease-out);
+}
+
+.team-portrait.is-loaded img {
+  opacity: 1;
+  transform: none;
+}
+
+/* Tant que la photo charge, les initiales respirent doucement */
+@media (prefers-reduced-motion: no-preference) {
+  .team-portrait:not(.is-loaded) .team-portrait-initials {
+    animation: team-wait 1.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes team-wait {
+    to {
+      opacity: 0.45;
+    }
+  }
+}
+
+.public-site-shell .team-member-role {
+  display: inline-block;
+  border-radius: 4px;
+  background: radial-gradient(circle at 11px 50%, transparent 3.5px, var(--ocre) 4px);
+  color: #3a0817;
+  padding: 7px 16px 7px 26px;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  font-size: 15px;
+  font-weight: 800;
+  transform: rotate(-3deg);
+}
+
+.about-page .team-member h3 {
+  margin: 16px 0 18px;
+  color: #8a1538;
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+.team-member-copy p {
+  max-width: 60ch;
+  margin: 0 0 14px;
+  color: #4a3a40;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+/* Première phrase en citation, guillemet or */
+.team-member-copy .team-member-lead {
+  position: relative;
+  padding-left: 28px;
+  border-left: 4px solid var(--ocre);
+  color: #2a1a20;
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+.team-member-more {
+  border: 0;
+  background: transparent;
+  color: #8a1538;
+  cursor: pointer;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+html[data-theme="dark"] .team-member-copy p {
+  color: #e7d6dc;
+}
+
+@media (max-width: 800px) {
+  .team-member,
+  .team-member:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 28px;
+    text-align: center;
+  }
+
+  .team-member:nth-child(even) .team-portrait {
+    order: 0;
+  }
+
+  .team-portrait {
+    width: 220px;
+  }
+
+  .team-member-copy .team-member-lead {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+.about-page .team-heading h2,
+.about-page .team-heading p {
+  max-width: none;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+/* Pas de bande de motif derrière les textes de l'équipe */
+.public-site-shell main.about-page::before {
+  display: none;
+}
