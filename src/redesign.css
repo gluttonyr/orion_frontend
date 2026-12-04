@@ -3805,3 +3805,485 @@ html[data-theme="dark"] .app-frame .sidebar-shell {
 .public-site-shell main.opportunity-detail-page::before {
   display: none;
 }
+
+/* =========================================================
+ * Aide et Conditions : bandeau tissé avec un encadré propre à chaque page
+ * ========================================================= */
+.public-site-shell .support-hero,
+.public-site-shell .checkout-heading {
+  position: relative;
+  overflow: hidden;
+  background-color: #8a1538;
+  background-image:
+    linear-gradient(90deg, #8a1538 0%, rgba(138, 21, 56, 0.9) 34%, rgba(138, 21, 56, 0) 74%),
+    var(--pagne),
+    url("/motifs/bogolan-clair.svg");
+  background-position: 0 0, left bottom, 0 0;
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 10px, 220px 220px;
+  color: #fff;
+}
+
+.public-site-shell .support-hero {
+  display: grid;
+  width: min(1320px, calc(100% - 48px));
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: 48px;
+  margin: 40px auto 0;
+  border-radius: 28px;
+  padding: 52px 56px 62px;
+}
+
+.public-site-shell .support-hero h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(40px, 4.6vw, 68px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+}
+
+.public-site-shell .support-hero h1::after {
+  content: "";
+  display: block;
+  width: 88px;
+  height: 6px;
+  margin-top: 22px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+.public-site-shell .support-hero p {
+  max-width: 44ch;
+  margin: 20px 0 26px;
+  color: #f6dfe6;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.public-site-shell .support-search {
+  display: flex;
+  max-width: 480px;
+  height: 58px;
+  align-items: center;
+  gap: 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #8a1538;
+  padding: 0 22px;
+  box-shadow: 0 14px 30px rgba(30, 3, 12, 0.3);
+}
+
+.public-site-shell .support-search input {
+  font-size: 17px;
+}
+
+/* Les deux encadrés : une affiche blanche épinglée */
+.support-shortcuts,
+.support-facts {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  border-radius: 20px;
+  background: #fff;
+  color: #141414;
+  padding: 34px 24px 22px;
+  box-shadow: 0 24px 48px rgba(30, 3, 12, 0.35);
+  transform: rotate(1.5deg);
+}
+
+.support-shortcuts::before,
+.support-facts::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: var(--ocre);
+  box-shadow: 0 4px 10px rgba(30, 3, 12, 0.35);
+  transform: translateX(-50%);
+}
+
+:is(.support-shortcuts, .support-facts) .market-tag {
+  justify-self: start;
+  margin-bottom: 6px;
+  border-radius: 4px;
+  background: radial-gradient(circle at 11px 50%, transparent 3.5px, var(--ocre) 4px);
+  color: #3a0817;
+  padding: 7px 16px 7px 26px;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  font-size: 16px;
+  font-weight: 800;
+  transform: rotate(-3deg);
+}
+
+.public-site-shell .support-shortcuts a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 14px;
+  color: #141414;
+  padding: 8px;
+  text-decoration: none;
+  transition: background-color 200ms;
+}
+
+.support-shortcuts .door-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+}
+
+.support-shortcuts a > span:nth-child(2) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.support-shortcuts b {
+  color: #8a1538;
+  font-size: 17px;
+}
+
+.support-shortcuts small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.support-shortcuts a > svg {
+  color: #8a1538;
+}
+
+@media (hover: hover) {
+  .public-site-shell .support-shortcuts a:hover {
+    background: var(--rose);
+  }
+}
+
+.support-facts dl {
+  display: grid;
+  margin: 0;
+}
+
+.support-facts dl div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed var(--line);
+  padding: 12px 4px;
+}
+
+.support-facts dt {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.support-facts dd {
+  margin: 0;
+  color: #8a1538;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+/* Corps des pages d'aide */
+.public-site-shell .support-body {
+  width: min(1320px, calc(100% - 48px));
+  margin: 40px auto 0;
+}
+
+.public-site-shell .support-tabs button.is-active {
+  border-color: #8a1538;
+  background: #8a1538;
+  color: #fff;
+}
+
+.public-site-shell .support-faq-item {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.public-site-shell .support-faq-item summary svg {
+  color: #8a1538;
+}
+
+.public-site-shell .support-empty {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+}
+
+/* Contact du support : panneau or tissé */
+.public-site-shell .support-contact {
+  border: 0;
+  border-radius: 28px;
+  background-color: var(--ocre);
+  background-image: url("/motifs/bogolan-bordeaux.svg");
+  background-size: 200px 200px;
+  color: #3a0817;
+  padding: 32px 36px;
+}
+
+.public-site-shell .support-contact h2 {
+  color: #3a0817;
+  font-weight: 800;
+}
+
+.public-site-shell .support-contact p {
+  color: #5b2a36;
+}
+
+.public-site-shell .support-contact-icon {
+  background: #8a1538;
+  color: var(--ocre);
+}
+
+.public-site-shell .support-contact .public-secondary-button {
+  border-color: #8a1538;
+  background: #fff;
+  color: #8a1538;
+}
+
+/* Conditions : sommaire épinglé, numéros dans des ronds bordeaux */
+.public-site-shell .conditions-toc {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.public-site-shell .conditions-toc a span {
+  color: var(--ocre-deep);
+  font-weight: 800;
+}
+
+.public-site-shell .conditions-toc a:hover {
+  color: #8a1538;
+}
+
+.public-site-shell .conditions-article {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.public-site-shell .conditions-article-index {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 50%;
+  background: #8a1538;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.public-site-shell .conditions-article h2 {
+  color: #8a1538;
+  font-weight: 800;
+}
+
+/* =========================================================
+ * Panier, paiement, achats
+ * ========================================================= */
+.public-site-shell .public-page-heading .heading-tag,
+.public-site-shell .checkout-heading .heading-tag {
+  flex: 0 0 auto;
+  border-radius: 4px;
+  background: radial-gradient(circle at 11px 50%, transparent 3.5px, var(--ocre) 4px);
+  color: #3a0817;
+  padding: 9px 18px 9px 28px;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  font-size: 18px;
+  font-weight: 800;
+  transform: rotate(-3deg);
+}
+
+/* Le ticket de caisse : bords dentelés, pointillés, total sur étiquette */
+.public-site-shell .order-ticket {
+  position: relative;
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  background: #fff;
+  padding: 30px 28px 40px;
+  box-shadow: 0 18px 40px rgba(58, 8, 23, 0.1);
+  -webkit-mask:
+    radial-gradient(circle 9px at 50% 100%, transparent 98%, #000) 0 100% / 22px 100% repeat-x;
+  mask:
+    radial-gradient(circle 9px at 50% 100%, transparent 98%, #000) 0 100% / 22px 100% repeat-x;
+}
+
+.public-site-shell .order-ticket h2 {
+  margin: 0 0 18px;
+  border-bottom: 2px dashed var(--line);
+  color: #8a1538;
+  padding-bottom: 16px;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.public-site-shell .order-ticket :is(.cart-summary-row, .checkout-order-line) {
+  border-bottom: 1px dashed var(--line);
+}
+
+.public-site-shell .order-ticket :is(.cart-summary-total, .checkout-summary-total) {
+  align-items: center;
+  border-top: 2px dashed var(--line);
+}
+
+.public-site-shell .order-ticket :is(.cart-summary-total, .checkout-summary-total) strong {
+  border-radius: 4px;
+  background: radial-gradient(circle at 11px 50%, transparent 3.5px, var(--ocre) 4px);
+  color: #3a0817;
+  padding: 7px 14px 7px 24px;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.ticket-trust {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  color: #5b2a36;
+  font-size: 14px;
+  font-weight: 600;
+  list-style: none;
+}
+
+.ticket-trust li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ticket-trust svg {
+  color: #8a1538;
+}
+
+.public-site-shell .cart-line {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.public-site-shell .cart-line img {
+  border-radius: 14px;
+}
+
+.cart-suggestions {
+  margin-top: 24px;
+}
+
+/* Paiement : bandeau tissé, étapes en or, sections numérotées */
+.public-site-shell .checkout-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 36px;
+  border-radius: 28px;
+  padding: 44px 52px 54px;
+}
+
+.public-site-shell .checkout-heading h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(36px, 4vw, 56px);
+  line-height: 1;
+}
+
+.public-site-shell .checkout-heading h1::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 5px;
+  margin-top: 18px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+.public-site-shell .checkout-heading p {
+  margin: 16px 0 0;
+  color: #f6dfe6;
+  font-size: 17px;
+}
+
+.public-site-shell .checkout-stepper {
+  color: #f6dfe6;
+}
+
+.public-site-shell .checkout-stepper span {
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-weight: 700;
+}
+
+.public-site-shell .checkout-stepper .is-active {
+  background: var(--ocre);
+  color: #3a0817;
+}
+
+.public-site-shell .checkout-stepper .is-done {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.public-site-shell .checkout-section {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.public-site-shell .checkout-section-title > span {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #8a1538;
+  color: #fff;
+  font-weight: 800;
+}
+
+/* Achats : référence sur étiquette, carte claire */
+.public-site-shell .purchase-card {
+  border: 1px solid var(--line);
+  border-left: 6px solid #8a1538;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.purchase-ref {
+  display: inline-block;
+  margin-bottom: 8px;
+  border-radius: 999px;
+  background: var(--rose-2);
+  color: #8a1538;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.public-site-shell .purchase-status {
+  border-radius: 999px;
+  background: var(--ocre-soft);
+  color: #8a5a0c;
+  padding: 4px 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .public-site-shell .support-hero,
+  .public-site-shell .checkout-heading {
+    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 36px 24px 44px;
+  }
+}
