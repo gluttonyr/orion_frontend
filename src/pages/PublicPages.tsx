@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { OrionBrand } from "../components/OrionBrand";
 import { AboutTeam } from "../components/AboutTeam";
+import { OrionTogoMap } from "../components/AfricaMap";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Link, Navigate, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowRight,
-  ArrowLeft,
   ArrowUpRight,
   BadgeCheck,
   Banknote,
@@ -14,9 +14,8 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronUp,
-  CircleHelp,
+  Clock3,
   Filter,
-  Globe2,
   Heart,
   Grid2X2,
   List,
@@ -172,17 +171,20 @@ function ProductCard({ product, onAdd, marketplace = false, list = false }: { pr
   };
   const handleFavorite = (event: import("react").MouseEvent<HTMLButtonElement>) => { event.preventDefault(); event.stopPropagation(); toggleFavorite(); };
   return <article className={`public-product-card ${marketplace ? `marketplace-product-card ${list ? "is-list" : ""}` : ""}`} role="link" tabIndex={0} onClick={() => navigate(`/product/${product.id}`)} onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); navigate(`/product/${product.id}`); } }}>
-    <div className="public-product-image"><Link to={`/product/${product.id}`} className="public-product-image-link"><img src={product.image} alt={product.name} />{getSellingPrice(product) < product.price ? <span className="product-discount-badge">PROMO</span> : null}{product.featured ? <span className="product-featured">SÉLECTION</span> : null}</Link><button type="button" className={`product-save ${isFavorite ? "is-favorite" : ""}`} aria-label={isFavorite ? `Retirer ${product.name} des favoris` : `Ajouter ${product.name} aux favoris`} aria-pressed={isFavorite} onClick={handleFavorite}><Heart size={16} fill={isFavorite ? "currentColor" : "none"} /></button></div>
+    <div className="public-product-image"><Link to={`/product/${product.id}`} className="public-product-image-link"><img src={product.image} alt={product.name} />{getSellingPrice(product) < product.price ? <span className="product-discount-badge">Promo</span> : null}{product.featured ? <span className="product-featured">Sélection</span> : null}</Link><button type="button" className={`product-save ${isFavorite ? "is-favorite" : ""}`} aria-label={isFavorite ? `Retirer ${product.name} des favoris` : `Ajouter ${product.name} aux favoris`} aria-pressed={isFavorite} onClick={handleFavorite}><Heart size={16} fill={isFavorite ? "currentColor" : "none"} /></button></div>
     <div className="public-product-info"><div><p className="public-product-category">{product.category}</p><Link to={`/product/${product.id}`}><h3>{product.name}</h3></Link>{marketplace && product.country ? <p className="public-product-store marketplace-product-country"><MapPin size={11} /> {product.country}</p> : <p className="public-product-store">{product.store}</p>}</div><ProductPrice product={product} className="public-product-price" /></div>
     <button type="button" className={`product-add-button ${marketplace ? "marketplace-add-button" : ""}`} onClick={handleAdd} aria-label={`Ajouter ${product.name} au panier`}><ShoppingCart size={15} />{marketplace ? null : " Ajouter au panier"}</button>
   </article>;
 }
 
-function OpportunityCard({ opportunity }: { opportunity: OpportunityRecord }) {
-  return <Link to={`/opportunities/${opportunity.id}`} className="public-opportunity-card">
-    <div className="public-opportunity-placeholder"><BriefcaseBusiness size={42} strokeWidth={1.25} /><span className={`public-opportunity-tag tag-${opportunity.accent}`}>{opportunity.type}</span><span className="public-opportunity-arrow"><ArrowUpRight size={17} /></span></div>
-    <div className="public-opportunity-body"><div className="opportunity-company"><span className="company-avatar">{opportunity.company.slice(0, 1)}</span><span>{opportunity.company}</span><BadgeCheck size={14} /></div><h3>{opportunity.title}</h3><div className="public-opportunity-meta"><span><MapPin size={14} /> {opportunity.location}</span><strong>{opportunity.amount}</strong></div></div>
-  </Link>;
+function OpportunityRow({ opportunity }: { opportunity: OpportunityRecord }) {
+  const [pay, frequency] = opportunity.amount.split(" · ");
+  return <li><Link to={`/opportunities/${opportunity.id}`} className="mission-row">
+    <span className="mission-type">{opportunity.type || "Mission"}</span>
+    <span className="mission-main"><strong>{opportunity.title}</strong><span className="mission-meta"><span><MapPin size={14} aria-hidden="true" /> {opportunity.location || "À distance"}</span><span><BadgeCheck size={14} aria-hidden="true" /> {opportunity.company}</span></span></span>
+    <span className="mission-pay"><strong className="market-tag">{pay}</strong>{frequency ? <small>{frequency}</small> : null}</span>
+    <span className="mission-go"><ArrowUpRight size={20} aria-hidden="true" /></span>
+  </Link></li>;
 }
 
 function mapMissionToOpportunity(mission: MissionRecord): OpportunityRecord {
@@ -249,91 +251,276 @@ export function PublicFooter() {
     <a href="https://www.instagram.com/reginaldkadanga?utm_source=qr&obrf=aDBmamV2MnpjZGww" target="_blank" rel="noopener noreferrer" aria-label="Instagram Orion"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="17.6" cy="6.7" r="1.2" fill="currentColor" /></svg></a>
     <a href="https://www.linkedin.com/in/reno-graphiste-kadanga-35b21143a?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Orion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.5H2.1V22h3.1V8.5ZM3.7 2A1.8 1.8 0 1 0 3.7 5.6 1.8 1.8 0 0 0 3.7 2ZM22 14.3c0-4.1-2.2-6-5.1-6-2.4 0-3.5 1.3-4.1 2.2V8.5H9.7V22h3.1v-6.7c0-1.8.3-3.5 2.6-3.5s2.4 2 2.4 3.6V22H22v-7.7Z" fill="currentColor" /></svg></a>
     <a href="https://x.com/RginaldKad8l" target="_blank" rel="noopener noreferrer" aria-label="X Orion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.7 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.4 6.7L18.9 2Zm-1.1 17.8h1.7L7.3 4.1H5.5l12.3 15.7Z" fill="currentColor" /></svg></a>
-  </div></div><div className="public-footer-column"><p>EXPLORER</p><Link to="/marketplace">Marketplace</Link><Link to="/opportunities">Opportunités</Link><Link to="/register">Rejoindre Orion</Link></div><div className="public-footer-column"><p>ORION</p><Link to="/login">Connexion</Link><Link to="/profile-selection">Choisir son profil</Link><Link to="/a-propos">À propos</Link></div><div className="public-footer-column"><p>SUPPORT</p><ContactEmail email="orionmarket9@gmail.com" className="public-footer-link-button">Nous contacter</ContactEmail><Link to="/aide">Centre d'aide</Link><Link to="/conditions">Conditions</Link></div></div><div className="public-footer-bottom"><span>© 2026 Orion Africa</span><span>Fait avec soin pour les personnes qui font avancer les choses.</span></div></footer>;
+  </div></div><div className="public-footer-column"><p>Explorer</p><Link to="/marketplace">Marketplace</Link><Link to="/opportunities">Opportunités</Link><Link to="/register">Rejoindre Orion</Link></div><div className="public-footer-column"><p>Orion</p><Link to="/login">Connexion</Link><Link to="/profile-selection">Choisir son profil</Link><Link to="/a-propos">À propos</Link></div><div className="public-footer-column"><p>Support</p><ContactEmail email="orionmarket9@gmail.com" className="public-footer-link-button">Nous contacter</ContactEmail><Link to="/aide">Centre d'aide</Link><Link to="/conditions">Conditions</Link></div></div><div className="public-footer-bottom"><span>© 2026 Orion Africa</span><span>Fait avec soin pour les personnes qui font avancer les choses.</span></div></footer>;
+}
+
+/* Bannière d'événements : les affiches réglées par l'admin défilent de gauche à droite. */
+function EventBanner({ images }: { images: string[] }) {
+  const count = images.length;
+  const [index, setIndex] = useState(0);
+  const [animated, setAnimated] = useState(true);
+  const [paused, setPaused] = useState(false);
+  // Une copie de la première affiche en fin de piste permet de boucler sans retour en arrière visible.
+  const slides = count > 1 ? [...images, images[0]] : images;
+  const current = index % count;
+
+  useEffect(() => {
+    if (count < 2 || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => { setAnimated(true); setIndex((value) => value + 1); }, 5000);
+    return () => window.clearInterval(timer);
+  }, [count, paused]);
+
+  const handleEnd = () => { if (index >= count) { setAnimated(false); setIndex(0); } };
+
+  return <section className="event-banner" aria-roledescription="carrousel" aria-label="Événements Orion" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <div className="event-frame">
+      <div className={`event-track ${animated ? "" : "is-resetting"}`} style={{ transform: `translateX(${index * 100}%)` }} onTransitionEnd={handleEnd}>
+        {slides.map((src, slide) => <div className="event-slide" key={`${src}-${slide}`} aria-hidden={slide % count !== current || slide === count ? true : undefined}><img src={src} alt={`Affiche d’événement ${(slide % count) + 1} sur ${count}`} loading={slide === 0 ? "eager" : "lazy"} /></div>)}
+      </div>
+    </div>
+  </section>;
+}
+
+function daysUntil(value?: string | Date) {
+  if (!value) return null;
+  const time = new Date(value).getTime();
+  if (Number.isNaN(time)) return null;
+  return Math.ceil((time - Date.now()) / 864e5);
 }
 
 export function HomePage() {
-  const { products } = useOrion();
+  const { products, session } = useOrion();
   const catalog = products;
-  const [siteSettings, setSiteSettings] = useState<{ heroImages: string[]; carouselProductIds: number[] }>({ heroImages: [], carouselProductIds: [] });
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [opportunities, setOpportunities] = useState<OpportunityRecord[]>([]);
-  const heroImages = Array.isArray(siteSettings.heroImages) ? siteSettings.heroImages : [];
-  const carouselProductIds = Array.isArray(siteSettings.carouselProductIds) ? siteSettings.carouselProductIds : [];
-  const selectedCarouselProducts = carouselProductIds
+  const [carouselProductIds, setCarouselProductIds] = useState<number[]>([]);
+  const [eventImages, setEventImages] = useState<string[]>([]);
+  const [missions, setMissions] = useState<MissionRecord[]>([]);
+  const [stores, setStores] = useState<StoreRecord[]>([]);
+  const pickedProducts = carouselProductIds
     .map((id) => catalog.find((product) => Number(product.id) === id))
     .filter((product): product is Product => Boolean(product));
-  const slides = selectedCarouselProducts.length ? selectedCarouselProducts : catalog.slice(0, 4);
+  // Vitrine vivante : neuf produits tournent dans les trois cases, une case à la fois.
+  const heroPool = [...pickedProducts, ...catalog.filter((product) => !pickedProducts.includes(product))].slice(0, 9);
+  const [heroSlots, setHeroSlots] = useState<number[]>([0, 1, 2]);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const heroProducts = heroSlots.map((index) => heroPool[index]).filter((product): product is Product => Boolean(product));
+  // Le serveur écrit le statut en minuscules (« ouverte ») : comparaison sans tenir compte de la casse
+  const openMissions = missions.filter((mission) => !mission.statut || mission.statut.toLowerCase() === "ouverte");
+  const selection = [...catalog.filter((product) => product.featured), ...catalog.filter((product) => !product.featured)].slice(0, 8);
+  const sellerPhotos = catalog.slice(3, 7);
+  const categories = useMemo(() => {
+    const byName = new Map<string, { name: string; count: number; image: string }>();
+    catalog.forEach((product) => {
+      const name = product.category?.trim();
+      if (!name) return;
+      const current = byName.get(name);
+      if (current) current.count += 1;
+      else byName.set(name, { name, count: 1, image: product.image });
+    });
+    return [...byName.values()].sort((a, b) => b.count - a.count).slice(0, 6);
+  }, [catalog]);
+  const sellLink = session ? "/dashboard" : "/register";
+  const storeCity = (store: StoreRecord) => store.location && !/^https?:\/\//i.test(store.location) ? store.location.split(",")[0].trim() : "";
+  const stalls = stores.filter((store) => store.active !== false).slice(0, 4).map((store) => ({
+    store,
+    city: storeCity(store),
+    items: catalog.filter((product) => product.storeId === store.id || (!product.storeId && store.proprietaireId != null && product.ownerId === store.proprietaireId)),
+  }));
+  const cities = [...new Set(stores.map(storeCity).filter(Boolean))];
+  const categoryNames = categories.map((category) => category.name);
+  // Villes et catégories en alternance : Lomé, Mode, Kara, Beauté…
+  const wordBand = [...new Set(Array.from({ length: Math.max(cities.length, categoryNames.length) }, (_, index) => [cities[index], categoryNames[index]]).flat().filter((word): word is string => Boolean(word)))];
 
   useEffect(() => {
-    getMissions().then((response) => setOpportunities(response.map(mapMissionToOpportunity))).catch(() => setOpportunities([]));
+    getStores().then(setStores).catch(() => setStores([]));
   }, []);
 
   useEffect(() => {
-    getSiteSettings().then((settings) => setSiteSettings({
-      heroImages: Array.isArray(settings?.heroImages) ? settings.heroImages : [],
-      carouselProductIds: Array.isArray(settings?.carouselProductIds) ? settings.carouselProductIds : [],
-    })).catch(() => undefined);
+    getMissions().then(setMissions).catch(() => setMissions([]));
   }, []);
 
   useEffect(() => {
-    const count = slides.length;
-    if (count < 2) return;
-    const timer = window.setInterval(() => setActiveSlide((current) => (current + 1) % count), 6000);
+    if (heroPool.length <= 3 || heroPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let turn = 0;
+    const timer = window.setInterval(() => {
+      const slot = [0, 2, 1][turn % 3];
+      turn += 1;
+      setHeroSlots((current) => {
+        let candidate = current[slot];
+        do candidate = (candidate + 1) % heroPool.length; while (current.includes(candidate));
+        return current.map((value, index) => index === slot ? candidate : value);
+      });
+    }, 3400);
     return () => window.clearInterval(timer);
-  }, [slides.length]);
+  }, [heroPool.length, heroPaused]);
 
-  useEffect(() => { setActiveSlide((current) => slides.length ? current % slides.length : 0); }, [slides.length]);
-
-  const featured = slides.length ? slides[activeSlide % slides.length] : undefined;
-  const moveSlide = (direction: number) => setActiveSlide((current) => (current + direction + slides.length) % slides.length);
+  useEffect(() => {
+    getSiteSettings().then((settings) => {
+      setCarouselProductIds(Array.isArray(settings?.carouselProductIds) ? settings.carouselProductIds : []);
+      setEventImages(Array.isArray(settings?.heroImages) ? settings.heroImages.filter(Boolean).map((file) => getUploadUrl(file)) : []);
+    }).catch(() => undefined);
+  }, []);
 
   return <>
     <main className="public-home">
-      <section className="public-home-hero">
-        <div className="public-hero-copy">
-          <span className="public-kicker">PRODUITS AFRICAINS. TALENTS LOCAUX. UN AVENIR MEILLEUR.</span>
-          <h1>Achetez, vendez et saisissez<br />de nouvelles opportunités.</h1>
-          <p>Découvrez des produits de toutes catégories et développez votre activité.<br className="desktop-break" /> Créez ou saisissez des opportunités pour faire avancer vos projets.</p>
-          <div className="public-hero-actions"><Link to="/marketplace" className="public-primary-button">Explorer le marketplace <ArrowRight size={19} /></Link><Link to="/opportunities" className="public-secondary-button">Voir les opportunités</Link></div>
-          <div className="public-trust-line">
-            <span><ShieldCheck size={25} /><span><strong>Paiement sécurisé</strong><small>Vos transactions sont protégées</small></span></span>
-            <span><Truck size={27} /><span><strong>Livraison rapide</strong><small>Partout en Afrique</small></span></span>
-            <span><Headphones size={25} /><span><strong>Service client</strong><small>À votre écoute 7j/7</small></span></span>
+      <section className="home-hero">
+        <div className="home-hero-inner">
+          <div className="home-hero-copy">
+            <h1 className="home-title">Le marché d’ici, en ligne.</h1>
+            <p className="home-lead">Les produits des boutiques africaines, livrés chez vous. Vous payez par Mobile Money ; le vendeur est payé à la remise du colis.</p>
+            <div className="public-hero-actions"><Link to="/marketplace" className="public-primary-button">Acheter maintenant <ArrowRight size={18} aria-hidden="true" /></Link><Link to={sellLink} className="public-secondary-button">Ouvrir ma boutique</Link></div>
+            <ul className="home-hero-trust" aria-label="Pourquoi acheter sur Orion">
+              <li><ShieldCheck size={18} aria-hidden="true" /> Argent protégé</li>
+              <li><Truck size={18} aria-hidden="true" /> Remise par code QR</li>
+              <li><Headphones size={18} aria-hidden="true" /> Service client 7j/7</li>
+            </ul>
           </div>
-        </div>
-        <div className="public-hero-art" aria-label="Une sélection de produits africains">
-          <div className="hero-collage-background" aria-hidden="true"><span className="hero-art-halo" /><span className="hero-art-plinth" /></div>
-          {(heroImages.length ? heroImages.slice(0, 3).map((image) => getUploadUrl(image)) : slides.slice(0, 3).map((product) => product.image)).map((image, index) => <Link to="/marketplace" aria-label={`Découvrir le visuel ${index + 1}`} className={`hero-collage-item hero-collage-item-${index + 1} ${heroImages.length ? "is-admin-image" : ""}`} key={`${image}-${index}`}><img src={image} alt={`Sélection Orion ${index + 1}`} /></Link>)}
+          {heroProducts.length ? <div className="hero-showcase" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)} onFocus={() => setHeroPaused(true)} onBlur={() => setHeroPaused(false)}>
+            <span className="hero-badge" aria-hidden="true"><svg className="hero-badge-ring" viewBox="0 0 120 120"><defs><path id="hero-badge-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs><text><textPath href="#hero-badge-circle" textLength="276">Fierté du local · Fait en Afrique · </textPath></text></svg><ShoppingBag size={30} strokeWidth={2} /></span>
+            {heroProducts.map((product, index) => <Link to={`/product/${product.id}`} className={`showcase-item showcase-item-${index + 1}`} key={index}>
+              <img src={product.image} alt={product.name} key={`img-${product.id}`} />
+              {getSellingPrice(product) < product.price ? <span className="showcase-promo" key={`promo-${product.id}`}>Promo</span> : null}
+              <span className="showcase-tag" key={`tag-${product.id}`}><span>{product.name}</span><strong className="market-tag">{formatCfa(getSellingPrice(product))}</strong></span>
+            </Link>)}
+          </div> : eventImages.length ? <div className="hero-showcase is-photos" aria-hidden="true">
+            <span className="hero-badge" aria-hidden="true"><svg className="hero-badge-ring" viewBox="0 0 120 120"><defs><path id="hero-badge-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs><text><textPath href="#hero-badge-circle" textLength="276">Fierté du local · Fait en Afrique · </textPath></text></svg><ShoppingBag size={30} strokeWidth={2} /></span>
+            {eventImages.slice(0, 3).map((image, index) => <span className={`showcase-item showcase-item-${index + 1}`} key={image}><img src={image} alt="" /></span>)}
+          </div> : null}
         </div>
       </section>
-      {featured ? <section className="home-featured-carousel" aria-label="Produits à la une">
-        <button type="button" className="home-carousel-arrow home-carousel-prev" aria-label="Produit précédent" onClick={() => moveSlide(-1)}><ArrowLeft size={22} /></button>
-        <div className="home-carousel-copy"><span className="home-carousel-badge">{getSellingPrice(featured) < featured.price ? "Promotion" : "À découvrir"}</span><span className="home-carousel-category">{featured.category}</span><h2>{featured.name}</h2><ProductPrice product={featured} className="home-carousel-price" /><Link to={`/product/${featured.id}`} className="home-carousel-cta">Voir le produit <ArrowRight size={18} /></Link></div>
-        <Link to={`/product/${featured.id}`} className="home-carousel-product"><img src={featured.image} alt={featured.name} /></Link>
-        <ul className="home-carousel-specs"><li><ShieldCheck size={20} /><span>Achat sécurisé<br />sur Orion</span></li><li><Package size={20} /><span>{featured.category || "Création locale"}<br />choisie pour vous</span></li><li><Truck size={21} /><span>Livraison rapide<br />partout en Afrique</span></li></ul>
-        <div className="home-carousel-dots">{slides.map((product, index) => <button type="button" key={product.id} aria-label={`Afficher ${product.name}`} aria-current={index === activeSlide} className={index === activeSlide ? "is-active" : ""} onClick={() => setActiveSlide(index)} />)}</div>
-        <button type="button" className="home-carousel-arrow home-carousel-next" aria-label="Produit suivant" onClick={() => moveSlide(1)}><ArrowRight size={22} /></button>
+      {catalog.length ? <section className="home-marquee" aria-label="Produits du moment">
+        <div className="marquee-track">
+          {[0, 1].map((copy) => <ul className="marquee-group" key={copy} aria-hidden={copy === 1 ? true : undefined}>
+            {catalog.slice(0, 12).map((product) => <li key={`${copy}-${product.id}`}><Link to={`/product/${product.id}`} tabIndex={copy === 1 ? -1 : undefined}><img src={product.image} alt="" loading="lazy" /><span><strong>{product.name}</strong><small>{formatCfa(getSellingPrice(product))}</small></span></Link></li>)}
+          </ul>)}
+        </div>
       </section> : null}
-      <section className="public-section public-products-section"><div className="public-section-heading"><div><span className="public-kicker">CHOISIS POUR VOUS</span><h2>Ce qui mérite<br /><em>votre attention.</em></h2></div><Link to="/marketplace" className="public-text-link">Tout découvrir <ArrowUpRight size={16} /></Link></div><div className="public-products-grid">{catalog.filter((product) => product.featured).slice(0, 3).map((product) => <ProductCard product={product} key={product.id} />)}</div></section>
-      <section className="public-section public-opportunities-section"><div className="public-section-heading"><div><span className="public-kicker">PLUS QU’UN ACHAT</span><h2>Les opportunités<br /><em>ouvrent des portes.</em></h2></div><Link to="/opportunities" className="public-text-link">Explorer les missions <ArrowUpRight size={16} /></Link></div><div className="public-opportunities-grid">{opportunities.slice(0, 3).map((opportunity) => <OpportunityCard opportunity={opportunity} key={opportunity.id} />)}</div></section>
-      <section className="public-join-banner" id="about"><div><span className="public-kicker">VOUS AVEZ QUELQUE CHOSE À PARTAGER ?</span><h2>Votre boutique a<br /><em>sa place ici.</em></h2><p>Rejoignez une communauté de commerçants et d’entrepreneurs qui construisent l’économie de demain.</p><Link to="/register" className="public-primary-button">Créer mon espace <ArrowRight size={17} /></Link></div><div className="join-banner-shape"><Store size={50} strokeWidth={1} /><span>ORION<br /><i>COMMERCE</i></span></div></section>
+      {eventImages.length && heroProducts.length ? <EventBanner images={eventImages} /> : null}
+      <nav className="sign-doors" aria-label="Que voulez-vous faire ?">
+        <Link to="/marketplace" className="sign-door"><span className="door-icon"><ShoppingBag size={26} strokeWidth={1.75} aria-hidden="true" /></span><span className="door-text"><strong>Acheter</strong><span>{catalog.length ? `${catalog.length} produit${catalog.length > 1 ? "s" : ""} de boutiques locales` : "Les produits des boutiques d’ici"}</span></span><ArrowUpRight className="door-arrow" size={22} aria-hidden="true" /></Link>
+        <Link to={sellLink} className="sign-door"><span className="door-icon"><Store size={26} strokeWidth={1.75} aria-hidden="true" /></span><span className="door-text"><strong>Vendre</strong><span>Votre boutique en ligne, payée par Mobile Money</span></span><ArrowUpRight className="door-arrow" size={22} aria-hidden="true" /></Link>
+        <Link to="/opportunities" className="sign-door"><span className="door-icon"><BriefcaseBusiness size={26} strokeWidth={1.75} aria-hidden="true" /></span><span className="door-text"><strong>Travailler</strong><span>{openMissions.length ? `${openMissions.length} mission${openMissions.length > 1 ? "s" : ""} proposée${openMissions.length > 1 ? "s" : ""} par des commerçants` : "Des missions proposées par des commerçants"}</span></span><ArrowUpRight className="door-arrow" size={22} aria-hidden="true" /></Link>
+      </nav>
+      {categories.length ? <section className="public-section home-categories">
+        <div className="public-section-heading"><div><h2>Parcourir par catégorie</h2></div><Link to="/marketplace" className="public-text-link">Tout le marketplace</Link></div>
+        <ul className="category-tiles">{categories.map((category) => <li key={category.name}><Link to={`/marketplace?search=${encodeURIComponent(category.name)}`}><span className="category-photo"><img src={category.image} alt="" loading="lazy" /></span><strong>{category.name}</strong><span>{category.count} produit{category.count > 1 ? "s" : ""}</span></Link></li>)}</ul>
+      </section> : null}
+      {stalls.length ? <section className="public-section home-stalls">
+        <div className="public-section-heading"><div><h2>Les étals du marché</h2><p>Les boutiques qui vendent sur Orion, et ce qu’elles proposent aujourd’hui.</p></div><Link to="/marketplace" className="public-text-link">Tout le marketplace</Link></div>
+        <ul className="stall-grid">{stalls.map(({ store, city, items }) => <li key={store.id}><Link to={`/store/${store.id}`} className="stall-card">
+          <span className="stall-head">{store.logo ? <img className="stall-logo" src={getUploadUrl(store.logo)} alt="" /> : <span className="stall-logo">{store.nom.slice(0, 1)}</span>}<span className="stall-name"><strong>{store.nom}</strong><small>{city ? <><MapPin size={13} aria-hidden="true" /> {city}</> : store.category || "Boutique locale"}</small></span><BadgeCheck className="stall-verified" size={18} aria-label="Boutique vérifiée" /></span>
+          {items.length ? <span className="stall-items">{[0, 1, 2].map((slot) => items[slot] ? <img src={items[slot].image} alt="" loading="lazy" key={slot} /> : <span className="stall-empty" key={slot} />)}</span> : <span className="stall-soon"><Store size={22} aria-hidden="true" /> Premiers produits bientôt en rayon</span>}
+          <span className="stall-foot"><span>{items.length ? `${items.length} produit${items.length > 1 ? "s" : ""} en vente` : store.category || "Boutique locale"}</span><span className="stall-visit">Visiter <ArrowRight size={16} aria-hidden="true" /></span></span>
+        </Link></li>)}</ul>
+      </section> : null}
+      <section className="home-africa" aria-labelledby="home-africa-title">
+        <div className="africa-frame">
+          <OrionTogoMap />
+          <div className="africa-copy">
+            <h2 id="home-africa-title">Orion, depuis le Togo</h2>
+            <p>Pour l’instant, Orion est présent au Togo. Notre siège et notre agence sont à Lomé : c’est de là que l’équipe accompagne les boutiques et les clients.</p>
+            <ul className="africa-city-list">
+              <li><span className="africa-city-mark" aria-hidden="true" /><strong>Lomé</strong><em>Siège et agence</em></li>
+            </ul>
+            <ContactEmail email="orionmarket9@gmail.com" className="public-primary-button">Nous écrire</ContactEmail>
+          </div>
+        </div>
+      </section>
+      {wordBand.length > 2 ? <section className="home-wordband" aria-hidden="true"><div className="wordband-track">{[0, 1].map((copy) => <span className="wordband-group" key={copy}>{wordBand.map((word) => <span key={`${copy}-${word}`}>{word}</span>)}</span>)}</div></section> : null}
+      {selection.length ? <section className="public-section public-products-section"><div className="public-section-heading"><div><h2>Choisis pour vous</h2><p>Des produits mis en avant par l’équipe Orion cette semaine.</p></div><Link to="/marketplace" className="public-text-link">Voir tous les produits</Link></div><div className="public-products-grid home-products-grid">{selection.map((product) => <ProductCard product={product} key={product.id} />)}</div></section> : null}
+      {openMissions.length ? <section className="home-missions" aria-labelledby="home-missions-title">
+        <div className="home-missions-inner">
+          <div className="missions-intro">
+            <h2 id="home-missions-title">Des commerçants cherchent du renfort</h2>
+            <p>Vente, livraison, photo, gestion : des missions payées, près de chez vous ou à distance. Vous postulez en ligne, le commerçant vous répond sur Orion.</p>
+            <div className="missions-actions"><Link to="/opportunities" className="public-primary-button">Voir les {openMissions.length} missions <ArrowRight size={18} aria-hidden="true" /></Link><Link to={sellLink} className="public-secondary-button">Publier une mission</Link></div>
+          </div>
+          <ul className="mission-board">{openMissions.slice(0, 4).map((mission) => {
+            const daysLeft = daysUntil(mission.dateLimiteCandidature);
+            const [pay, frequency] = formatMissionRemuneration(mission.montant, mission.frequencePaiement).split(" · ");
+            return <li key={mission.id}><Link to={`/opportunities/${mission.id}`} className="mission-row">
+              <span className="mission-type">{mission.type || "Mission"}</span>
+              <span className="mission-main"><strong>{mission.titre}</strong><span className="mission-meta"><span><MapPin size={14} aria-hidden="true" /> {mission.localisation || "À distance"}</span>{daysLeft != null && daysLeft >= 0 ? <span><Clock3 size={14} aria-hidden="true" /> {daysLeft === 0 ? "Clôture aujourd’hui" : `Clôture dans ${daysLeft} jour${daysLeft > 1 ? "s" : ""}`}</span> : null}</span></span>
+              <span className="mission-pay"><strong className="market-tag">{pay}</strong>{frequency ? <small>{frequency}</small> : null}</span>
+              <span className="mission-go"><ArrowUpRight size={20} aria-hidden="true" /></span>
+            </Link></li>;
+          })}</ul>
+        </div>
+      </section> : null}
+      <section className="home-sell" id="about">
+        <div className="home-sell-copy">
+          <h2>Ouvrez votre boutique sur Orion</h2>
+          <p>Vous vendez au marché, en magasin ou sur WhatsApp ? Mettez vos produits en ligne en quelques minutes.</p>
+          <ol className="home-sell-steps">
+            <li><strong>Créez votre boutique</strong><span>Nom, logo et catégorie.</span></li>
+            <li><strong>Publiez vos produits</strong><span>Photos, prix et stock.</span></li>
+            <li><strong>Encaissez par Mobile Money</strong><span>Retirez vos gains quand vous le souhaitez.</span></li>
+          </ol>
+          <Link to={sellLink} className="public-primary-button">Créer ma boutique <ArrowRight size={18} aria-hidden="true" /></Link>
+        </div>
+        {sellerPhotos.length === 4 ? <div className="home-sell-photos" aria-hidden="true">{sellerPhotos.map((product) => <img src={product.image} alt="" loading="lazy" key={product.id} />)}</div> : null}
+      </section>
     </main><PublicFooter />
   </>;
 }
+
 export function AboutPage() {
+  const { products, session } = useOrion();
   const [team, setTeam] = useState<AboutTeamMember[]>([]);
   useEffect(() => { getAboutTeam().then(setTeam).catch(() => setTeam([])); }, []);
+  const photos = products.filter((product) => product.image).slice(0, 8);
+  const values = ["Commerce", "Talents", "Opportunités", "Confiance", "Lomé", "Mobile Money"];
   return <><main className="about-page">
-    <section className="about-hero"><div className="about-hero-inner"><span className="about-eyebrow">À PROPOS D’ORION</span><h1>Faire grandir les idées,<br /><em>ensemble.</em></h1><p>ORION réunit le commerce, les talents et les opportunités au sein d’un même espace numérique, pensé pour accompagner celles et ceux qui entreprennent.</p><Link className="about-hero-button" to="/marketplace">Découvrir ORION <ArrowRight size={17} /></Link><span className="about-hero-index">01 — NOTRE HISTOIRE</span></div><div className="about-hero-orbit" aria-hidden="true"><span>O</span><i /></div></section>
-    <div className="about-breadcrumb"><Link to="/">ORION</Link><span>/</span><span>À propos</span></div>
-    <section className="about-intro"><div><span className="about-eyebrow">QUI SOMMES-NOUS ?</span><h2>Une plateforme au service de celles et ceux qui <em>font avancer les choses.</em></h2><p>ORION est une plateforme numérique conçue pour réunir le commerce, les savoir-faire et les initiatives locales. Elle donne aux commerçants un espace pour présenter leurs produits et permet à chacun de découvrir des offres et des opportunités.</p></div><aside className="about-facts"><span>NOTRE AMBITION</span><strong>Rendre les initiatives locales plus visibles et accessibles.</strong><i>Commerce · Talents · Opportunités</i></aside></section>
-    <section className="about-purpose"><div className="about-section-heading"><span className="about-eyebrow">POURQUOI ORION EXISTE</span><h2>Créer des liens qui<br /><em>font avancer.</em></h2></div><div className="about-purpose-copy"><p>Les bonnes idées ont besoin d’un espace pour rencontrer leur public. Les commerces ont besoin de visibilité. Les porteurs de projets ont besoin de partenaires et d’occasions concrètes.</p><p>ORION rassemble ces besoins pour faciliter les rencontres entre vendeurs, clients et personnes qui souhaitent faire avancer un projet.</p><Link to="/opportunities" className="about-text-link">Explorer les opportunités <ArrowRight size={16} /></Link></div></section>
-    <section className="about-pillars"><article><span>01</span><Store size={22} /><h3>Découvrir et acheter</h3><p>Parcourir des produits proposés par des boutiques et soutenir les commerces qui font vivre leurs communautés.</p></article><article><span>02</span><Globe2 size={22} /><h3>Développer son activité</h3><p>Créer une présence en ligne, présenter ses produits et gérer son activité depuis un espace dédié.</p></article><article><span>03</span><BriefcaseBusiness size={22} /><h3>Saisir des opportunités</h3><p>Publier ou rejoindre des missions, entrer en contact et transformer une intention en collaboration.</p></article></section>
-    <section className="about-mission-vision"><article className="about-mission"><span className="about-eyebrow">NOTRE MISSION</span><h2>Donner aux idées<br />les moyens d’exister.</h2><p>Nous construisons des outils simples pour aider les commerçants et les entrepreneurs à présenter leur travail, rencontrer leur public et développer leurs projets.</p></article><article className="about-vision"><span className="about-eyebrow">NOTRE VISION</span><h2>Un écosystème où<br />chacun trouve sa place.</h2><p>Nous voulons contribuer à un espace numérique ouvert, où les talents et les commerces locaux peuvent être découverts et où les collaborations peuvent naître.</p></article></section>
-    <section className="about-commitments"><div><span className="about-eyebrow">NOS ENGAGEMENTS</span><h2>Une plateforme qui avance<br /><em>avec sa communauté.</em></h2></div><ul><li><span>01</span><div><strong>Accessibilité</strong><p>Faciliter l’accès aux outils numériques pour les activités locales.</p></div></li><li><span>02</span><div><strong>Confiance</strong><p>Favoriser des échanges clairs entre les membres de la communauté.</p></div></li><li><span>03</span><div><strong>Évolution</strong><p>Faire évoluer ORION à partir des besoins et des retours de ses utilisateurs.</p></div></li></ul></section>
+    <section className="ab-hero">
+      <div className="ab-hero-inner">
+        <div className="ab-hero-copy">
+          <h1>Faire grandir les idées, ensemble.</h1>
+          <p>ORION réunit le commerce, les talents et les opportunités dans un même espace numérique, pensé pour celles et ceux qui entreprennent.</p>
+          <div className="public-hero-actions"><Link to="/marketplace" className="public-primary-button">Découvrir le marché <ArrowRight size={18} aria-hidden="true" /></Link><Link to={session ? "/dashboard" : "/register"} className="public-secondary-button">Rejoindre Orion</Link></div>
+        </div>
+        {photos.length >= 4 ? <div className="ab-hero-photos" aria-hidden="true">
+          {photos.slice(0, 4).map((product) => <img src={product.image} alt="" key={product.id} />)}
+          <span className="hero-badge ab-badge"><svg className="hero-badge-ring" viewBox="0 0 120 120"><defs><path id="ab-badge-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs><text><textPath href="#ab-badge-circle" textLength="276">Commerce · Talents · Opportunités · </textPath></text></svg><Store size={30} strokeWidth={2} /></span>
+        </div> : null}
+      </div>
+    </section>
+    <section className="home-wordband ab-wordband" aria-hidden="true"><div className="wordband-track">{[0, 1].map((copy) => <span className="wordband-group" key={copy}>{values.map((word) => <span key={`${copy}-${word}`}>{word}</span>)}</span>)}</div></section>
+    <section className="ab-intro">
+      <div className="ab-intro-copy">
+        <h2>Qui sommes-nous ?</h2>
+        <p>ORION est une plateforme numérique conçue pour réunir le commerce, les savoir-faire et les initiatives locales. Elle donne aux commerçants un espace pour présenter leurs produits et permet à chacun de découvrir des offres et des opportunités.</p>
+        <p>Les bonnes idées ont besoin d’un espace pour rencontrer leur public. Les commerces ont besoin de visibilité. Les porteurs de projets ont besoin de partenaires et d’occasions concrètes : ORION rassemble ces besoins.</p>
+      </div>
+      <aside className="ab-ambition"><span>Notre ambition</span><strong>Rendre les initiatives locales plus visibles et accessibles.</strong><i>Siège et agence à Lomé, Togo</i></aside>
+    </section>
+    <section className="ab-pillars" aria-labelledby="ab-pillars-title">
+      <h2 id="ab-pillars-title">Ce que l’on fait sur Orion</h2>
+      <div className="ab-pillar-grid">
+        <Link to="/marketplace" className="ab-pillar"><span className="door-icon"><ShoppingBag size={26} strokeWidth={1.75} aria-hidden="true" /></span><strong>Découvrir et acheter</strong><span>Parcourir les produits des boutiques et soutenir les commerces qui font vivre leurs quartiers.</span><ArrowUpRight className="door-arrow" size={22} aria-hidden="true" /></Link>
+        <Link to={session ? "/dashboard" : "/register"} className="ab-pillar"><span className="door-icon"><Store size={26} strokeWidth={1.75} aria-hidden="true" /></span><strong>Développer son activité</strong><span>Créer sa boutique en ligne, présenter ses produits et gérer ses ventes depuis un espace dédié.</span><ArrowUpRight className="door-arrow" size={22} aria-hidden="true" /></Link>
+        <Link to="/opportunities" className="ab-pillar"><span className="door-icon"><BriefcaseBusiness size={26} strokeWidth={1.75} aria-hidden="true" /></span><strong>Saisir des opportunités</strong><span>Publier ou rejoindre des missions, entrer en contact et transformer une intention en collaboration.</span><ArrowUpRight className="door-arrow" size={22} aria-hidden="true" /></Link>
+      </div>
+    </section>
+    <section className="ab-duo">
+      <article className="ab-mission"><span>Notre mission</span><h2>Donner aux idées les moyens d’exister.</h2><p>Nous construisons des outils simples pour aider les commerçants et les entrepreneurs à présenter leur travail, rencontrer leur public et développer leurs projets.</p></article>
+      <article className="ab-vision"><span>Notre vision</span><h2>Un marché où chacun trouve sa place.</h2><p>Un espace numérique ouvert, où les talents et les commerces locaux sont découverts et où les collaborations peuvent naître.</p></article>
+    </section>
+    <section className="ab-commitments">
+      <h2>Nos engagements</h2>
+      <ol className="home-sell-steps">
+        <li><strong>Accessibilité</strong><span>Des outils numériques simples pour les activités locales.</span></li>
+        <li><strong>Confiance</strong><span>Des échanges clairs entre acheteurs, commerçants et talents.</span></li>
+        <li><strong>Évolution</strong><span>Une plateforme qui avance avec les retours de sa communauté.</span></li>
+      </ol>
+    </section>
     <AboutTeam team={team} />
-    <section className="about-join"><span className="about-eyebrow">FAISONS GRANDIR LES IDÉES</span><h2>La suite s’écrit<br /><em>avec vous.</em></h2><p>Rejoignez ORION et prenez part à une communauté qui entreprend, partage et crée des opportunités.</p><Link to="/register" className="about-hero-button">Rejoindre ORION <ArrowRight size={17} /></Link></section>
+    <section className="home-sell ab-join">
+      <div className="home-sell-copy">
+        <h2>La suite s’écrit avec vous</h2>
+        <p>Rejoignez ORION et prenez part à une communauté qui entreprend, partage et crée des opportunités.</p>
+        <Link to={session ? "/dashboard" : "/register"} className="public-primary-button">Rejoindre Orion <ArrowRight size={18} aria-hidden="true" /></Link>
+      </div>
+      {photos.length >= 8 ? <div className="home-sell-photos" aria-hidden="true">{photos.slice(4, 8).map((product) => <img src={product.image} alt="" loading="lazy" key={product.id} />)}</div> : null}
+    </section>
   </main><PublicFooter /></>;
 }
 
@@ -415,6 +602,8 @@ export function MarketplacePage() {
     return result.sort((a, b) => Number(b.id) - Number(a.id));
   }, [products, query, fuzzyProductIds, selectedCategories, selectedCountries, selectedPriceRanges, sort]);
   const filteredProductsPage = usePagination(filteredProducts);
+  // Étals de la vitrine : les catégories les plus fournies, chacune avec une vraie photo
+  const heroStalls = useMemo(() => [...categories].sort((a, b) => b.count - a.count).slice(0, 6).map((category) => ({ ...category, image: products.find((product) => product.category === category.name)?.image })), [categories, products]);
 
   const clearFilters = () => {
     setQuery('');
@@ -430,7 +619,15 @@ export function MarketplacePage() {
   const toggleCountry = (name: string) => setSelectedCountries((current) => current.includes(name) ? current.filter((item) => item !== name) : [...current, name]);
 
   return <><main className="public-page marketplace-page">
-    <section className="marketplace-hero"><div className="marketplace-hero-pattern" aria-hidden="true"><span>✳</span><span>◈</span><span>◎</span></div><div><span className="marketplace-hero-kicker">ORION MARKETPLACE</span><h1>Place de marché</h1><p>Mode, artisanat, beauté, épicerie — découvrez les créations et produits de nos commerçants.</p></div><span className="marketplace-hero-mark" aria-hidden="true">O</span></section>
+    <section className="market-hero">
+      <div className="market-hero-copy">
+        <h1>Le grand marché</h1>
+        <p>Mode, artisanat, beauté, épicerie : les produits des boutiques d’ici, réunis au même endroit.</p>
+        <label className="market-hero-search"><Search size={20} aria-hidden="true" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Que cherchez-vous aujourd’hui ?" aria-label="Rechercher un produit" /></label>
+      </div>
+      {heroStalls.length ? <ul className="market-hero-stalls" aria-label="Choisir une catégorie">{heroStalls.map((stall) => <li key={stall.name}><button type="button" className={selectedCategories.includes(stall.name) ? "is-active" : ""} aria-pressed={selectedCategories.includes(stall.name)} onClick={() => toggleCategory(stall.name)}><span className="market-stall-photo">{stall.image ? <img src={stall.image} alt="" loading="lazy" /> : null}</span><strong>{stall.name}</strong><small>{stall.count} produit{stall.count > 1 ? "s" : ""}</small></button></li>)}</ul> : null}
+    </section>
+    <div className="market-ribbon">{products.length ? <><span><strong>{products.length}</strong> produit{products.length > 1 ? "s" : ""}</span><span><strong>{categories.length}</strong> catégorie{categories.length > 1 ? "s" : ""}</span></> : <span><Store size={17} aria-hidden="true" /> Les boutiques d’ici arrivent sur Orion</span>}<span><ShieldCheck size={17} aria-hidden="true" /> Argent protégé jusqu’à la remise</span><span><Truck size={17} aria-hidden="true" /> Remise par code QR</span></div>
 
     <div className="marketplace-layout">
       <aside className={`marketplace-sidebar ${mobileFiltersOpen ? 'is-open' : ''}`} aria-label="Filtres de la marketplace">
@@ -466,9 +663,9 @@ export function StorefrontPage() {
   if (!store) return <main className="public-page"><EmptyState title="Boutique introuvable" copy="Cette boutique n’est pas disponible actuellement." action="Retour au marketplace" onAction={() => window.location.assign("/marketplace")} /></main>;
   return <main className="public-page storefront-page">
     <nav className="storefront-breadcrumb" aria-label="Fil d’Ariane"><Link to="/marketplace">Marketplace</Link><span>/</span><span>{store.nom}</span></nav>
-    <section className="storefront-hero"><div className="storefront-hero-art" aria-hidden="true"><span>ORION</span><i>✳</i><b>O</b></div><div className="storefront-hero-content"><div className="storefront-brand">{store.logo ? <img src={getUploadUrl(store.logo)} alt={`Logo ${store.nom}`} /> : <span><Store size={27} /></span>}<div><span className="storefront-eyebrow">BOUTIQUE ORION <i /> {store.category || "CRÉATEUR INDÉPENDANT"}</span><h1>{store.nom}</h1><p>{store.address ? <><MapPin size={14} /> {store.address}</> : store.location && /^https?:\/\//i.test(store.location) ? <a className="storefront-map-link" href={store.location} target="_blank" rel="noreferrer"><MapPin size={14} /> Voir la localisation</a> : store.location ? <><MapPin size={14} /> {store.location}</> : "Une boutique locale sur Orion"}</p></div></div><div className="storefront-hero-count"><strong>{storeProducts.length}</strong><span>produit{storeProducts.length === 1 ? "" : "s"}<br />disponible{storeProducts.length === 1 ? "" : "s"}</span></div></div>{store.description ? <p className="storefront-description">{store.description}</p> : null}</section>
+    <section className="storefront-hero"><div className="storefront-hero-content"><div className="storefront-brand">{store.logo ? <img src={getUploadUrl(store.logo)} alt={`Logo ${store.nom}`} /> : <span className="storefront-initial">{store.nom.slice(0, 1)}</span>}<div><span className="storefront-eyebrow">Boutique Orion <i /> {store.category || "Créateur indépendant"}</span><h1>{store.nom}</h1><p>{store.address ? <><MapPin size={14} /> {store.address}</> : store.location && /^https?:\/\//i.test(store.location) ? <a className="storefront-map-link" href={store.location} target="_blank" rel="noreferrer"><MapPin size={14} /> Voir la localisation</a> : store.location ? <><MapPin size={14} /> {store.location}</> : "Une boutique locale sur Orion"}</p></div></div><div className="storefront-hero-count"><strong className="market-tag">{storeProducts.length} produit{storeProducts.length === 1 ? "" : "s"}</strong><span><BadgeCheck size={16} aria-hidden="true" /> Boutique vérifiée</span></div></div>{store.description ? <p className="storefront-description">{store.description}</p> : null}{storeProducts.length >= 3 ? <div className="storefront-hero-photos" aria-hidden="true">{storeProducts.slice(0, 3).map((product) => <img src={product.image} alt="" key={product.id} />)}</div> : null}</section>
     <div className="storefront-report-action"><span>Un problème avec cette boutique ?</span><ReportDialog targetType="boutique" targetId={store.id} targetName={store.nom} token={session?.token} /></div>
-    <div className="storefront-products-heading"><div><span className="public-kicker">LA SÉLECTION DE LA BOUTIQUE</span><h2>Nos produits</h2></div><span>{storeProducts.length} produit{storeProducts.length === 1 ? "" : "s"}</span></div>
+    <div className="storefront-products-heading"><div><span className="public-kicker">La sélection de la boutique</span><h2>Nos produits</h2></div><span>{storeProducts.length} produit{storeProducts.length === 1 ? "" : "s"}</span></div>
     {storeProducts.length ? <div className="public-products-grid">{storeProductsPage.pageItems.map((product) => <ProductCard key={product.id} product={{ ...product, store: store.nom }} marketplace />)}<ListPagination {...storeProductsPage} /></div> : <EmptyState title="Aucun produit publié" copy="Cette boutique n’a pas encore de produit disponible." action="Explorer le marketplace" onAction={() => window.location.assign("/marketplace")} />}
   </main>;
 }
@@ -544,15 +741,18 @@ export function ProductPage() {
   if (!product && productLoading) return <main className="public-page"><OrionLoader label="Chargement du produit…" /></main>;
   if (!product) return <main className="public-page"><EmptyState title="Produit introuvable" copy="Ce produit n'est pas disponible actuellement." action="Retour à la marketplace" onAction={() => navigate("/marketplace")} /></main>;
   const productImages = Array.from(new Set([product.image, ...(product.secondaryImages ?? [])].filter(Boolean)));
+  const others = products.filter((item) => item.id !== product.id);
+  const fromStall = others.filter((item) => (product.ownerId != null && item.ownerId === product.ownerId) || (product.storeId != null && item.storeId === product.storeId));
+  const related = fromStall.length >= 2 ? { sameStall: true, items: fromStall.slice(0, 4) } : { sameStall: false, items: [...others.filter((item) => item.category === product.category), ...others.filter((item) => item.category !== product.category)].slice(0, 4) };
   const addProduct = (): void => { addToCart(product, quantity); setAdded(true); toast.success(`${quantity} × ${product.name} ajouté${quantity > 1 ? 's' : ''} au panier.`); };
-  return <><main className="public-page product-detail-page"><button type="button" className="back-link" onClick={() => navigate(-1)}><ChevronLeft size={16} /> Retour à la marketplace</button><div className="product-detail-grid"><div className="product-detail-gallery"><div className="product-detail-main-image"><img src={selectedImage || product.image} alt={product.name} /><button type="button" className={`product-save product-detail-save ${isFavorite ? "is-favorite" : ""}`} aria-label={isFavorite ? `Retirer ${product.name} des favoris` : `Ajouter ${product.name} aux favoris`} aria-pressed={isFavorite} onClick={toggleFavorite}><Heart size={17} fill={isFavorite ? "currentColor" : "none"} /></button><span className="product-gallery-label">{product.category}</span></div><div className="product-detail-thumb-row">{productImages.map((image, index) => <button type="button" key={`${image}-${index}`} className={`product-thumb ${(selectedImage || product.image) === image ? "is-active" : ""}`} onClick={() => setSelectedImage(image)} aria-label={`Afficher l’image ${index + 1} de ${product.name}`}><img src={image} alt="" /></button>)}</div></div><div className="product-detail-copy"><div className="product-detail-brand"><span className="company-avatar">{(sellerStoreName || product.store).slice(0, 1)}</span>{sellerStoreId ? <Link to={`/store/${sellerStoreId}`} className="storefront-product-link">{sellerStoreName || product.store}</Link> : <span>{sellerStoreName || product.store}</span>}<BadgeCheck size={15} />{sellerStoreId ? <Link to={`/store/${sellerStoreId}`} className="product-store-visit"><Store size={13} /> Voir la boutique</Link> : null}</div><span className="public-kicker">{product.category.toUpperCase()}</span><h1>{product.name}</h1><div className="product-rating"><span>?????</span><strong>4,9</strong><a href="#reviews">24 avis</a></div><p className="product-detail-description">{product.description}</p><ProductPrice product={product} className="product-detail-price" /><div className="product-stock"><span className="stock-dot" /> En stock · expédié sous 48h</div><div className="product-purchase-row"><div className="quantity-control"><button type="button" onClick={() => setQuantity((current) => Math.max(1, current - 1))} aria-label="Diminuer la quantité"><Minus size={15} /></button><span>{quantity}</span><button type="button" onClick={() => setQuantity((current) => Math.min(product.stock, current + 1))} aria-label="Augmenter la quantité"><Plus size={15} /></button></div><button type="button" className="public-primary-button product-buy-button" onClick={addProduct}><ShoppingCart size={17} /> {added ? "Ajouté au panier" : "Ajouter au panier"}</button></div><div className="product-reassurance"><div><Package size={18} /><span>Livraison<br /><b>Partout en Afrique</b></span></div><div><LockKeyhole size={18} /><span>Paiement<br /><b>100% sécurisé</b></span></div><div><CircleHelp size={18} /><span>Besoin d'aide ?<br /><b>Écrivez-nous</b></span></div></div></div></div><section className="product-detail-bottom"><span className="public-kicker">L'HISTOIRE DERRIÈRE L'OBJET</span><h2>Un objet fait pour<br /><em>vivre avec vous.</em></h2><p>Chez Orion, nous croyons que les meilleurs objets ne sont pas seulement beaux. Ils racontent un lieu, un geste, une personne — et trouvent une nouvelle histoire entre vos mains.</p></section></main><PublicFooter /></>;
+  return <><main className="public-page product-detail-page"><button type="button" className="back-link" onClick={() => navigate(-1)}><ChevronLeft size={16} /> Retour à la marketplace</button><div className="product-detail-grid"><div className="product-detail-gallery"><div className="product-detail-main-image"><img src={selectedImage || product.image} alt={product.name} /><button type="button" className={`product-save product-detail-save ${isFavorite ? "is-favorite" : ""}`} aria-label={isFavorite ? `Retirer ${product.name} des favoris` : `Ajouter ${product.name} aux favoris`} aria-pressed={isFavorite} onClick={toggleFavorite}><Heart size={17} fill={isFavorite ? "currentColor" : "none"} /></button><span className="product-gallery-label">{product.category}</span></div><div className="product-detail-thumb-row">{productImages.map((image, index) => <button type="button" key={`${image}-${index}`} className={`product-thumb ${(selectedImage || product.image) === image ? "is-active" : ""}`} onClick={() => setSelectedImage(image)} aria-label={`Afficher l’image ${index + 1} de ${product.name}`}><img src={image} alt="" /></button>)}</div></div><div className="product-detail-copy"><div className="product-detail-brand"><span className="company-avatar">{(sellerStoreName || product.store).slice(0, 1)}</span>{sellerStoreId ? <Link to={`/store/${sellerStoreId}`} className="storefront-product-link">{sellerStoreName || product.store}</Link> : <span>{sellerStoreName || product.store}</span>}<BadgeCheck size={15} />{sellerStoreId ? <Link to={`/store/${sellerStoreId}`} className="product-store-visit"><Store size={13} /> Voir la boutique</Link> : null}</div><span className="public-kicker">{product.category}</span><h1>{product.name}</h1><p className="product-detail-description">{product.description}</p><ProductPrice product={product} className="product-detail-price" /><div className={`product-stock ${product.stock > 0 ? "" : "is-out"}`}><span className="stock-dot" /> {product.stock > 0 ? `En stock · ${product.stock} disponible${product.stock > 1 ? "s" : ""}` : "Rupture de stock"}</div><div className="product-purchase-row"><div className="quantity-control"><button type="button" onClick={() => setQuantity((current) => Math.max(1, current - 1))} aria-label="Diminuer la quantité"><Minus size={15} /></button><span>{quantity}</span><button type="button" onClick={() => setQuantity((current) => Math.min(product.stock, current + 1))} aria-label="Augmenter la quantité"><Plus size={15} /></button></div><button type="button" className="public-primary-button product-buy-button" onClick={addProduct}><ShoppingCart size={17} /> {added ? "Ajouté au panier" : "Ajouter au panier"}</button></div><ul className="product-trust"><li><ShieldCheck size={18} aria-hidden="true" /><span><b>Argent protégé</b> jusqu’à la remise</span></li><li><Truck size={18} aria-hidden="true" /><span><b>Remise par code QR</b> au vendeur</span></li><li><Headphones size={18} aria-hidden="true" /><span><b>Service client</b> 7j/7</span></li></ul></div></div>{related.items.length ? <section className="product-related"><div className="public-section-heading"><div><h2>{related.sameStall ? "Sur le même étal" : "Vous aimerez aussi"}</h2><p>{related.sameStall ? `D’autres produits de ${sellerStoreName || product.store}.` : `D’autres produits de la catégorie ${product.category}.`}</p></div>{sellerStoreId && related.sameStall ? <Link to={`/store/${sellerStoreId}`} className="public-text-link">Visiter la boutique</Link> : <Link to="/marketplace" className="public-text-link">Tout le marché</Link>}</div><div className="public-products-grid home-products-grid">{related.items.map((item) => <ProductCard product={item} key={item.id} />)}</div></section> : null}</main><PublicFooter /></>;
 }
 
 export function OpportunitiesPage() {
   const [query, setQuery] = useState<string>("");
   const [type, setType] = useState<string>("Toutes");
   const [opportunities, setOpportunities] = useState<OpportunityRecord[]>([]);
-  const types: string[] = ["Toutes", "Collaboration", "Mission rémunérée", "Service", "Projet court"];
+  const { session } = useOrion();
 
   useEffect(() => {
     let isMounted = true;
@@ -576,8 +776,11 @@ export function OpportunitiesPage() {
     return matchesType && matchesQuery;
   });
   const filteredPage = usePagination(filtered);
+  // Types réellement publiés, avec leur nombre de missions
+  const typeCounts = [...opportunities.reduce((map, item) => map.set(item.type, (map.get(item.type) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]);
+  const types: string[] = ["Toutes", ...typeCounts.map(([name]) => name)];
 
-  return <><main className="public-page opportunities-page"><div className="public-page-heading opportunities-heading"><div><span className="public-kicker">ORION OPEN CALL</span><h1>Les idées ont besoin<br /><em>des bonnes personnes.</em></h1><p>Des missions, des collaborations et des occasions de faire un pas de plus.</p></div><div className="opportunities-heading-art"><BriefcaseBusiness size={46} strokeWidth={1} /><span>Votre prochain<br /><i>projet commence ici.</i></span></div></div><div className="opportunities-tools"><div className="public-search"><Search size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rechercher une mission..." aria-label="Rechercher une opportunité" /></div><div className="opportunity-type-pills">{types.map((item) => <button type="button" key={item} className={type === item ? "is-active" : ""} onClick={() => setType(item)}>{item}</button>)}</div></div><div className="opportunities-count"><span>{filtered.length} opportunités ouvertes</span><span>Mis à jour aujourd'hui</span></div>{filtered.length > 0 ? <div className="public-opportunities-grid public-opportunities-result-grid">{filteredPage.pageItems.map((item) => <OpportunityCard opportunity={item} key={item.id} />)}<ListPagination {...filteredPage} /></div> : <EmptyState title="Aucune opportunité trouvée" copy={opportunities.length ? "Essayez un autre mot-clé ou un autre type de mission." : "Aucune mission n'est publiée pour le moment."} action="Réinitialiser les filtres" onAction={() => { setQuery(""); setType("Toutes"); }} />}</main><PublicFooter /></>;
+  return <><main className="public-page opportunities-page"><section className="jobs-hero"><div className="jobs-hero-copy"><h1>Le tableau des missions</h1><p>Des commerçants cherchent du renfort : vente, livraison, photo, gestion. Postulez en ligne, le commerçant vous répond sur Orion.</p><Link to={session ? "/dashboard/opportunities" : "/register"} className="public-primary-button">Publier une mission <ArrowRight size={18} aria-hidden="true" /></Link></div><aside className="jobs-hero-board" aria-label="Missions par type"><strong className="market-tag">{opportunities.length ? `${opportunities.length} mission${opportunities.length > 1 ? "s" : ""} ouverte${opportunities.length > 1 ? "s" : ""}` : "Le tableau est libre"}</strong>{typeCounts.length ? null : <p className="jobs-board-empty">Aucune mission pour l’instant. Commerçant ? Publiez la première.</p>}<ul>{typeCounts.slice(0, 5).map(([name, count]) => <li key={name}><button type="button" className={type === name ? "is-active" : ""} aria-pressed={type === name} onClick={() => setType(type === name ? "Toutes" : name)}><span>{name}</span><b>{count}</b></button></li>)}</ul></aside></section><div className="opportunities-tools"><div className="public-search"><Search size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rechercher une mission..." aria-label="Rechercher une opportunité" /></div><div className="opportunity-type-pills">{types.map((item) => <button type="button" key={item} className={type === item ? "is-active" : ""} onClick={() => setType(item)}>{item}</button>)}</div></div><div className="opportunities-count"><span>{filtered.length} opportunités ouvertes</span><span>Mis à jour aujourd'hui</span></div>{filtered.length > 0 ? <><ul className="mission-board mission-board-page">{filteredPage.pageItems.map((item) => <OpportunityRow opportunity={item} key={item.id} />)}</ul><ListPagination {...filteredPage} /></> : <EmptyState title="Aucune opportunité trouvée" copy={opportunities.length ? "Essayez un autre mot-clé ou un autre type de mission." : "Aucune mission n'est publiée pour le moment."} action="Réinitialiser les filtres" onAction={() => { setQuery(""); setType("Toutes"); }} />}</main><PublicFooter /></>;
 }
 
 export function OpportunityDetailPage() {
@@ -648,13 +851,14 @@ export function OpportunityDetailPage() {
   };
   return <><main className="public-page opportunity-detail-page"><button type="button" className="back-link" onClick={() => navigate(-1)}><ChevronLeft size={16} /> Retour aux opportunités</button><div className="opportunity-detail-hero">
     <div className="opportunity-detail-placeholder">
-     <BriefcaseBusiness size={46} strokeWidth={1.25} /><span className={`public-opportunity-tag tag-${opportunity.accent}`}>{opportunity.type}</span></div><div className="opportunity-detail-main"><div className="opportunity-company large"><span className="company-avatar">{opportunity.company.slice(0, 1)}</span><span>{opportunity.company}</span><BadgeCheck size={15} /></div><h1>{opportunity.title}</h1><div className="opportunity-detail-facts"><span><MapPin size={16} /> {opportunity.location}</span><span><Banknote size={16} /> {opportunity.amount}</span><span><Package size={16} /> {opportunity.duration}</span></div><p>{opportunity.description}</p><div className="opportunity-detail-actions"><button type="button" className="public-primary-button" onClick={handleApply} disabled={isApplying || applied}>{applied ? <><Check size={17} /> Candidature envoyée</> : isApplying ? "Envoi..." : <>Candidater à cette opportunité <ArrowRight size={17} /></>}</button><button type="button" className="public-secondary-button" onClick={() => session ? navigate("/dashboard/messages") : navigate("/login", { state: { from: `/opportunities/${opportunity.id}` } })}><Send size={16} /> Poser une question</button></div>{applicationError ? <p className="auth-error">{applicationError}</p> : null}</div></div><div className="opportunity-detail-columns"><article><span className="public-kicker">À PROPOS DE LA MISSION</span><h2>Ce que vous allez<br /><em>construire ensemble.</em></h2><p>{opportunity.description}</p>{opportunity.requirements?.length ? <><span className="public-kicker">PRÉREQUIS</span><ul className="detail-check-list">{opportunity.requirements.map((requirement) => <li key={requirement}><Check size={15} /> {requirement}</li>)}</ul></> : null}</article><aside className="opportunity-side-card"><span className="public-kicker">À RETENIR</span><div><strong>{opportunity.amount}</strong><span>Rémunération</span></div><div><strong>{opportunity.duration}</strong><span>Durée estimée</span></div><div><strong>Vérifiée</strong><span>Entreprise validée</span></div></aside></div></main><PublicFooter /></>;
+     <span className="mission-type">{opportunity.type}</span><BriefcaseBusiness size={46} strokeWidth={1.5} aria-hidden="true" /><strong className="market-tag">{opportunity.amount.split(" · ")[0]}</strong>{opportunity.amount.split(" · ")[1] ? <small>{opportunity.amount.split(" · ")[1]}</small> : null}</div><div className="opportunity-detail-main"><div className="opportunity-company large"><span className="company-avatar">{opportunity.company.slice(0, 1)}</span><span>{opportunity.company}</span><BadgeCheck size={15} /></div><h1>{opportunity.title}</h1><div className="opportunity-detail-facts"><span><MapPin size={16} /> {opportunity.location}</span><span><Banknote size={16} /> {opportunity.amount}</span><span><Package size={16} /> {opportunity.duration}</span></div><p>{opportunity.description}</p><div className="opportunity-detail-actions"><button type="button" className="public-primary-button" onClick={handleApply} disabled={isApplying || applied}>{applied ? <><Check size={17} /> Candidature envoyée</> : isApplying ? "Envoi..." : <>Candidater à cette opportunité <ArrowRight size={17} /></>}</button><button type="button" className="public-secondary-button" onClick={() => session ? navigate("/dashboard/messages") : navigate("/login", { state: { from: `/opportunities/${opportunity.id}` } })}><Send size={16} /> Poser une question</button></div>{applicationError ? <p className="auth-error">{applicationError}</p> : null}</div></div><div className="opportunity-detail-columns"><article><span className="public-kicker">À propos de la mission</span><h2>La mission en détail</h2><p>{opportunity.description}</p>{opportunity.requirements?.length ? <><span className="public-kicker">Prérequis</span><ul className="detail-check-list">{opportunity.requirements.map((requirement) => <li key={requirement}><Check size={15} /> {requirement}</li>)}</ul></> : null}</article><aside className="opportunity-side-card"><span className="public-kicker">À retenir</span><div><strong>{opportunity.amount}</strong><span>Rémunération</span></div><div><strong>{opportunity.duration}</strong><span>Durée estimée</span></div><div><strong>Vérifiée</strong><span>Entreprise validée</span></div></aside></div><section className="mission-steps"><h2>Comment ça se passe</h2><ol className="home-sell-steps"><li><strong>Vous postulez</strong><span>Un clic sur « Candidater » envoie votre profil au commerçant.</span></li><li><strong>Vous échangez</strong><span>Le commerçant vous répond dans votre messagerie Orion.</span></li><li><strong>Vous commencez</strong><span>Vous fixez ensemble le début de la mission.</span></li></ol></section></main><PublicFooter /></>;
 }
 
 export function CartPage() {
   const navigate = useNavigate();
-  const { cart, cartCount, cartTotal, updateCartQuantity, removeFromCart } = useOrion();
-  return <><main className="public-page cart-page"><div className="public-page-heading compact"><div><span className="public-kicker">VOTRE SÉLECTION</span><h1>Votre panier<span className="cart-count-title"> · {cartCount}</span></h1><p>Les objets que vous avez choisi de faire entrer dans votre histoire.</p></div></div>{cart.length === 0 ? <EmptyState title="Votre panier est encore vide" copy="Explorez la marketplace pour trouver les objets et produits qui vous ressemblent." action="Découvrir la marketplace" onAction={() => navigate("/marketplace")} icon={<ShoppingBag size={30} />} /> : <div className="cart-layout"><div className="cart-lines">{cart.map((line) => <div className="cart-line" key={line.product.id}><img src={line.product.image} alt="" /><div className="cart-line-copy"><span>{line.product.store}</span><h3>{line.product.name}</h3><p><ProductPrice product={line.product} /></p></div><div className="quantity-control"><button type="button" onClick={() => updateCartQuantity(line.product.id, line.quantity - 1)} aria-label="Diminuer"><Minus size={14} /></button><span>{line.quantity}</span><button type="button" onClick={() => updateCartQuantity(line.product.id, line.quantity + 1)} aria-label="Augmenter"><Plus size={14} /></button></div><strong>{formatCfa(getSellingPrice(line.product) * line.quantity)}</strong><button type="button" className="remove-line" onClick={() => removeFromCart(line.product.id)} aria-label={`Supprimer ${line.product.name}`}><Trash2 size={16} /></button></div>)}</div><aside className="cart-summary"><span className="public-kicker">RÉCAPITULATIF</span><div className="cart-summary-row"><span>Sous-total</span><strong>{formatCfa(cartTotal)}</strong></div><div className="cart-summary-row"><span>Livraison</span><span>Calculée au paiement</span></div><div className="cart-summary-total"><span>Total estimé</span><strong>{formatCfa(cartTotal)}</strong></div><button type="button" className="public-primary-button checkout-button" onClick={() => navigate("/checkout")}>Passer au paiement <ArrowRight size={17} /></button><p className="secure-note"><LockKeyhole size={14} /> Paiement sécurisé par Orion</p></aside></div>}</main><PublicFooter /></>;
+  const { cart, cartCount, cartTotal, updateCartQuantity, removeFromCart, products } = useOrion();
+  const suggestions = products.filter((product) => !cart.some((line) => line.product.id === product.id)).slice(0, 4);
+  return <><main className="public-page cart-page"><div className="public-page-heading compact"><div><h1>Votre panier</h1><p>Vérifiez vos articles, puis payez par Mobile Money. Le vendeur n’est payé qu’à la remise du colis.</p></div><strong className="market-tag heading-tag">{cartCount} article{cartCount > 1 ? "s" : ""}</strong></div>{cart.length === 0 ? <EmptyState title="Votre panier est encore vide" copy="Explorez la marketplace pour trouver les objets et produits qui vous ressemblent." action="Découvrir la marketplace" onAction={() => navigate("/marketplace")} icon={<ShoppingBag size={30} />} /> : <div className="cart-layout"><div className="cart-lines">{cart.map((line) => <div className="cart-line" key={line.product.id}><img src={line.product.image} alt="" /><div className="cart-line-copy"><span>{line.product.store}</span><h3>{line.product.name}</h3><p><ProductPrice product={line.product} /></p></div><div className="quantity-control"><button type="button" onClick={() => updateCartQuantity(line.product.id, line.quantity - 1)} aria-label="Diminuer"><Minus size={14} /></button><span>{line.quantity}</span><button type="button" onClick={() => updateCartQuantity(line.product.id, line.quantity + 1)} aria-label="Augmenter"><Plus size={14} /></button></div><strong>{formatCfa(getSellingPrice(line.product) * line.quantity)}</strong><button type="button" className="remove-line" onClick={() => removeFromCart(line.product.id)} aria-label={`Supprimer ${line.product.name}`}><Trash2 size={16} /></button></div>)}</div><aside className="cart-summary order-ticket"><h2>Votre ticket</h2><div className="cart-summary-row"><span>Sous-total</span><strong>{formatCfa(cartTotal)}</strong></div><div className="cart-summary-row"><span>Livraison</span><span>Calculée au paiement</span></div><div className="cart-summary-total"><span>Total estimé</span><strong>{formatCfa(cartTotal)}</strong></div><button type="button" className="public-primary-button checkout-button" onClick={() => navigate("/checkout")}>Passer au paiement <ArrowRight size={17} /></button><ul className="ticket-trust"><li><ShieldCheck size={16} aria-hidden="true" /> Argent protégé jusqu’à la remise</li><li><Truck size={16} aria-hidden="true" /> Remise par code QR</li></ul></aside></div>}{suggestions.length ? <section className="public-section cart-suggestions"><div className="public-section-heading"><div><h2>{cart.length ? "À ajouter à votre panier" : "Les produits du moment"}</h2></div><Link to="/marketplace" className="public-text-link">Tout le marché</Link></div><div className="public-products-grid home-products-grid">{suggestions.map((product) => <ProductCard product={product} key={product.id} />)}</div></section> : null}</main><PublicFooter /></>;
 }
 
 export function CheckoutPage() {
@@ -801,7 +1005,7 @@ export function CheckoutPage() {
       setIsSubmitting(false);
     }
   };
-  return <><main className="public-page checkout-page"><button type="button" className="back-link" onClick={() => navigate("/cart")}><ChevronLeft size={16} /> Retour au panier</button><div className="checkout-heading"><div><span className="public-kicker">PAIEMENT SÉCURISÉ PAR FEDAPAY</span><h1>Finaliser votre<br /><em>commande.</em></h1></div><div className="checkout-stepper"><span className="is-done">1 Panier</span><i /><span className="is-active">2 Paiement</span><i /><span>3 Confirmation</span></div></div><div className="checkout-layout"><form className="checkout-form" noValidate onSubmit={handleSubmit}><section className="checkout-section"><div className="checkout-section-title"><span>01</span><div><h2>Compte et livraison</h2><p>Tes coordonnées viennent de ton profil Orion. Indique où livrer ta commande.</p></div></div>{profileLoading ? <OrionLoader label="Chargement de ton profil…" /> : customer ? <div className="form-grid"><label>Prénom<input readOnly value={customer.prenom ?? ""} /></label><label>Nom<input readOnly value={customer.nom ?? ""} /></label><label className="form-full">E-mail<input readOnly value={customer.email} /></label><label className="form-full">Téléphone<input readOnly value={customer.contact ?? "Non renseigné"} /></label><label className="form-full">Adresse de livraison<LocationField required value={deliveryLocation} onChange={setDeliveryLocation} token={session?.token} /><small>Collez un lien Google Maps ou utilisez votre position actuelle.</small></label></div> : <p className="auth-error">{checkoutError || "Connecte-toi pour utiliser les informations de ton compte."}</p>}</section><section className="checkout-section"><div className="checkout-section-title"><span>02</span><div><h2>Paiement</h2><p>Tu seras redirigé vers la page sécurisée FedaPay pour valider la transaction.</p></div></div><div className="secure-note"><LockKeyhole size={14} /> Orion ne collecte aucune donnée bancaire.</div></section>{checkoutError && customer ? <p className="auth-error" role="alert">{checkoutError}</p> : null}<button type="submit" disabled={isSubmitting || profileLoading || !customer || cart.length === 0} className="public-primary-button checkout-submit">{isSubmitting ? "Redirection vers FedaPay…" : <>Payer {formatCfa(cartTotal)} <LockKeyhole size={16} /></>}</button></form><aside className="checkout-order-summary"><span className="public-kicker">VOTRE COMMANDE</span>{cart.length === 0 ? <p className="empty-checkout">Votre panier est vide. <Link to="/marketplace">Retourner à la marketplace.</Link></p> : cart.map((line) => <div className="checkout-order-line" key={line.product.id}><img src={line.product.image} alt="" /><div><strong>{line.product.name}</strong><span>{line.quantity} × {formatCfa(getSellingPrice(line.product))}</span></div></div>)}<div className="checkout-summary-total"><span>Total</span><strong>{formatCfa(cartTotal)}</strong></div><div className="secure-note"><LockKeyhole size={14} /> Paiement sécurisé par FedaPay</div></aside></div></main><PublicFooter /></>;
+  return <><main className="public-page checkout-page"><button type="button" className="back-link" onClick={() => navigate("/cart")}><ChevronLeft size={16} /> Retour au panier</button><div className="checkout-heading"><div><h1>Finaliser votre commande</h1><p>Paiement sécurisé par FedaPay, en Mobile Money.</p></div><div className="checkout-stepper"><span className="is-done">1 Panier</span><i /><span className="is-active">2 Paiement</span><i /><span>3 Confirmation</span></div></div><div className="checkout-layout"><form className="checkout-form" noValidate onSubmit={handleSubmit}><section className="checkout-section"><div className="checkout-section-title"><span>01</span><div><h2>Compte et livraison</h2><p>Tes coordonnées viennent de ton profil Orion. Indique où livrer ta commande.</p></div></div>{profileLoading ? <OrionLoader label="Chargement de ton profil…" /> : customer ? <div className="form-grid"><label>Prénom<input readOnly value={customer.prenom ?? ""} /></label><label>Nom<input readOnly value={customer.nom ?? ""} /></label><label className="form-full">E-mail<input readOnly value={customer.email} /></label><label className="form-full">Téléphone<input readOnly value={customer.contact ?? "Non renseigné"} /></label><label className="form-full">Adresse de livraison<LocationField required value={deliveryLocation} onChange={setDeliveryLocation} token={session?.token} /><small>Collez un lien Google Maps ou utilisez votre position actuelle.</small></label></div> : <p className="auth-error">{checkoutError || "Connecte-toi pour utiliser les informations de ton compte."}</p>}</section><section className="checkout-section"><div className="checkout-section-title"><span>02</span><div><h2>Paiement</h2><p>Tu seras redirigé vers la page sécurisée FedaPay pour valider la transaction.</p></div></div><div className="secure-note"><LockKeyhole size={14} /> Orion ne collecte aucune donnée bancaire.</div></section>{checkoutError && customer ? <p className="auth-error" role="alert">{checkoutError}</p> : null}<button type="submit" disabled={isSubmitting || profileLoading || !customer || cart.length === 0} className="public-primary-button checkout-submit">{isSubmitting ? "Redirection vers FedaPay…" : <>Payer {formatCfa(cartTotal)} <LockKeyhole size={16} /></>}</button></form><aside className="checkout-order-summary order-ticket"><h2>Votre ticket</h2>{cart.length === 0 ? <p className="empty-checkout">Votre panier est vide. <Link to="/marketplace">Retourner à la marketplace.</Link></p> : cart.map((line) => <div className="checkout-order-line" key={line.product.id}><img src={line.product.image} alt="" /><div><strong>{line.product.name}</strong><span>{line.quantity} × {formatCfa(getSellingPrice(line.product))}</span></div></div>)}<div className="checkout-summary-total"><span>Total</span><strong>{formatCfa(cartTotal)}</strong></div><div className="secure-note"><LockKeyhole size={14} /> Paiement sécurisé par FedaPay</div></aside></div></main><PublicFooter /></>;
 }
 
 export function PurchasesPage() {
@@ -835,7 +1039,7 @@ export function PurchasesPage() {
     return () => { isMounted = false; };
   }, [session?.token, navigate]);
 
-  return <><main className="public-page"><div className="public-page-heading compact"><div><span className="public-kicker">TON ESPACE CLIENT</span><h1>Mes achats</h1><p>Retrouve ici les commandes associées à ton compte Orion.</p></div></div>{loading ? <OrionLoader label="Chargement de tes achats…" /> : error ? <p className="auth-error" role="alert">{error}</p> : purchases.length === 0 ? <EmptyState title="Aucun achat pour le moment" copy="Tes commandes payées apparaîtront ici." action="Découvrir la marketplace" onAction={() => navigate("/marketplace")} icon={<ShoppingBag size={30} />} /> : <div className="purchase-list">{purchasesPage.pageItems.map((purchase) => <article className="purchase-card" key={purchase.id}><div><span className="public-kicker">{purchase.reference || `COMMANDE #${purchase.id}`}</span><h2>{purchase.produits?.map((product) => product.nom).join(", ") || "Commande Orion"}</h2><p>{new Date(purchase.date_achat).toLocaleDateString("fr-FR")}</p></div><div><strong>{formatCfa(purchase.prix_total)}</strong><span className="purchase-status">{purchase.statut}</span></div></article>)}<ListPagination {...purchasesPage} /></div>}</main><PublicFooter /></>;
+  return <><main className="public-page"><div className="public-page-heading compact"><div><h1>Mes achats</h1><p>Retrouve ici les commandes associées à ton compte Orion, avec leur statut.</p></div>{purchases.length ? <strong className="market-tag heading-tag">{purchases.length} commande{purchases.length > 1 ? "s" : ""}</strong> : null}</div>{loading ? <OrionLoader label="Chargement de tes achats…" /> : error ? <p className="auth-error" role="alert">{error}</p> : purchases.length === 0 ? <EmptyState title="Aucun achat pour le moment" copy="Tes commandes payées apparaîtront ici." action="Découvrir la marketplace" onAction={() => navigate("/marketplace")} icon={<ShoppingBag size={30} />} /> : <div className="purchase-list">{purchasesPage.pageItems.map((purchase) => <article className="purchase-card" key={purchase.id}><div><span className="purchase-ref">{purchase.reference || `Commande n° ${purchase.id}`}</span><h2>{purchase.produits?.map((product) => product.nom).join(", ") || "Commande Orion"}</h2><p>{new Date(purchase.date_achat).toLocaleDateString("fr-FR")}</p></div><div><strong>{formatCfa(purchase.prix_total)}</strong><span className="purchase-status">{purchase.statut}</span></div></article>)}<ListPagination {...purchasesPage} /></div>}</main><PublicFooter /></>;
 }
 
 
@@ -844,7 +1048,7 @@ export function ProfileSelectionPage() {
   const { session } = useOrion();
   if (session) return <Navigate to="/dashboard" replace />;
   const choose = (role: UserRole): void => navigate("/register", { state: { role } });
-  return <main className="onboarding-shell"><OrionBrand className="onboarding-brand" /><div className="onboarding-center"><span className="public-kicker">AVANT DE CRÉER VOTRE COMPTE</span><h1>Quel est votre<br /><em>prochain chapitre ?</em></h1><p>Choisissez votre profil. Ce rôle sera associé à votre compte dès sa création et ne pourra plus être modifié.</p><div className="profile-choice-grid"><button type="button" onClick={() => choose("COMMERCANT")}><span className="profile-choice-icon icon-store"><Store size={28} /></span><span><strong>Je développe mon commerce</strong><small>Je vends des produits, je gère une boutique et je crée des opportunités.</small></span><ArrowUpRight size={18} /></button><button type="button" onClick={() => choose("UTILISATEUR")}><span className="profile-choice-icon icon-entrepreneur"><BriefcaseBusiness size={28} /></span><span><strong>Je fais grandir mon activité</strong><small>Je trouve des missions, je rencontre des entreprises et je construis mon réseau.</small></span><ArrowUpRight size={18} /></button></div></div><p className="onboarding-footnote">Vous êtes un administrateur ? <ContactEmail email="orionmarket9@gmail.com" className="onboarding-footnote-link">Contactez notre équipe</ContactEmail></p></main>;
+  return <main className="onboarding-shell"><OrionBrand className="onboarding-brand" /><div className="onboarding-center"><span className="public-kicker">Avant de créer votre compte</span><h1>Quel est votre<br /><em>prochain chapitre ?</em></h1><p>Choisissez votre profil. Ce rôle sera associé à votre compte dès sa création et ne pourra plus être modifié.</p><div className="profile-choice-grid"><button type="button" onClick={() => choose("COMMERCANT")}><span className="profile-choice-icon icon-store"><Store size={28} /></span><span><strong>Je développe mon commerce</strong><small>Je vends des produits, je gère une boutique et je crée des opportunités.</small></span><ArrowUpRight size={18} /></button><button type="button" onClick={() => choose("UTILISATEUR")}><span className="profile-choice-icon icon-entrepreneur"><BriefcaseBusiness size={28} /></span><span><strong>Je fais grandir mon activité</strong><small>Je trouve des missions, je rencontre des entreprises et je construis mon réseau.</small></span><ArrowUpRight size={18} /></button></div></div><p className="onboarding-footnote">Vous êtes un administrateur ? <ContactEmail email="orionmarket9@gmail.com" className="onboarding-footnote-link">Contactez notre équipe</ContactEmail></p></main>;
 }
 
 export function StoreSelectionPage() {
@@ -881,7 +1085,7 @@ export function StoreSelectionPage() {
   }, [session?.token, reloadKey]);
 
   const storeLimitReached = stores.length >= 1;
-  return <main className="onboarding-shell store-selection-shell"><OrionBrand className="onboarding-brand" /><div className="onboarding-center"><span className="public-kicker">ESPACE COMMERÇANT</span><h1>Choisissez votre<br /><em>boutique active.</em></h1><p>Vous pourrez changer de boutique à tout moment depuis la barre latérale.</p>{loading ? <OrionLoader label="Chargement de vos boutiques…" /> : loadError ? <div className="store-selection-error" role="alert"><p>Impossible de vérifier vos boutiques : {loadError}</p><button type="button" className="button button-dark" onClick={() => setReloadKey((current) => current + 1)}>Réessayer</button></div> : <><div className="store-selection-grid">{stores.map((store) => <button type="button" key={store.id} className={`store-selection-card ${activeStoreId === store.id ? "is-active" : ""}`} onClick={() => { setActiveStoreId(store.id); navigate("/dashboard"); }}><span className={`store-card-art ${store.color}`}><Store size={28} /></span><span><strong>{store.name}</strong><small>{store.category}</small><small><MapPin size={12} /> {store.location}</small></span>{activeStoreId === store.id ? <span className="store-selected-check"><Check size={15} /></span> : <ArrowUpRight size={17} />}</button>)}{stores.length > 0 ? <button type="button" disabled={storeLimitReached} className={`store-selection-card add-store-card ${storeLimitReached ? "is-disabled" : ""}`} onClick={() => navigate("/dashboard/stores/add")} title={storeLimitReached ? "Vous ne pouvez gérer qu’une boutique par compte." : "Créer une boutique"}><span className="store-card-art store-card-empty"><Plus size={26} /></span><span><strong>Créer une boutique</strong><small>{storeLimitReached ? "Vous ne pouvez gérer qu’une boutique par compte." : "Ajouter un nouvel espace de vente"}</small></span>{storeLimitReached ? <span aria-hidden="true">—</span> : <ArrowUpRight size={17} />}</button> : null}</div>{stores.length === 0 ? <div className="store-selection-empty"><p>Aucune boutique n’est associée à ce compte commerçant.</p><button type="button" className="button button-dark" onClick={() => navigate("/dashboard/stores/add")}>Créer une boutique</button></div> : null}</>}</div></main>;
+  return <main className="onboarding-shell store-selection-shell"><OrionBrand className="onboarding-brand" /><div className="onboarding-center"><span className="public-kicker">Espace commerçant</span><h1>Choisissez votre<br /><em>boutique active.</em></h1><p>Vous pourrez changer de boutique à tout moment depuis la barre latérale.</p>{loading ? <OrionLoader label="Chargement de vos boutiques…" /> : loadError ? <div className="store-selection-error" role="alert"><p>Impossible de vérifier vos boutiques : {loadError}</p><button type="button" className="button button-dark" onClick={() => setReloadKey((current) => current + 1)}>Réessayer</button></div> : <><div className="store-selection-grid">{stores.map((store) => <button type="button" key={store.id} className={`store-selection-card ${activeStoreId === store.id ? "is-active" : ""}`} onClick={() => { setActiveStoreId(store.id); navigate("/dashboard"); }}><span className={`store-card-art ${store.color}`}><Store size={28} /></span><span><strong>{store.name}</strong><small>{store.category}</small><small><MapPin size={12} /> {store.location}</small></span>{activeStoreId === store.id ? <span className="store-selected-check"><Check size={15} /></span> : <ArrowUpRight size={17} />}</button>)}{stores.length > 0 ? <button type="button" disabled={storeLimitReached} className={`store-selection-card add-store-card ${storeLimitReached ? "is-disabled" : ""}`} onClick={() => navigate("/dashboard/stores/add")} title={storeLimitReached ? "Vous ne pouvez gérer qu’une boutique par compte." : "Créer une boutique"}><span className="store-card-art store-card-empty"><Plus size={26} /></span><span><strong>Créer une boutique</strong><small>{storeLimitReached ? "Vous ne pouvez gérer qu’une boutique par compte." : "Ajouter un nouvel espace de vente"}</small></span>{storeLimitReached ? <span aria-hidden="true">—</span> : <ArrowUpRight size={17} />}</button> : null}</div>{stores.length === 0 ? <div className="store-selection-empty"><p>Aucune boutique n’est associée à ce compte commerçant.</p><button type="button" className="button button-dark" onClick={() => navigate("/dashboard/stores/add")}>Créer une boutique</button></div> : null}</>}</div></main>;
 }
 function EmptyState({ title, copy, action, onAction, icon = <Search size={30} /> }: { title: string; copy: string; action: string; onAction: () => void; icon?: ReactNode }) {
   return <div className="public-empty-state"><span>{icon}</span><h2>{title}</h2><p>{copy}</p><button type="button" className="public-secondary-button" onClick={onAction}>{action} <ArrowRight size={16} /></button></div>;

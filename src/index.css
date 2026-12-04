@@ -1,24 +1,83 @@
+@import "@fontsource-variable/urbanist/wght.css";
+
+/*
+ * Orion — couleurs de la marque : le bordeaux du logo domine, avec le blanc et le noir.
+ * Fond de l'application : blanc légèrement teinté du bordeaux (rosé). Les textes restent noirs ou blancs.
+ * Couleur d'appoint : l'or, pour personnaliser (bande défilante, appels à l'action, icônes, promotions).
+ * Police unique : Urbanist, géométrique comme le lettrage du logo.
+ */
 :root {
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  --bordeaux: #8a1538;
+  --bordeaux-deep: #5e0d26;
+  --bordeaux-night: #3a0817;
+  --bordeaux-soft: #f6e9ed;
+  --ocre: #e8a93a;
+  --ocre-deep: #c98a1c;
+  --ocre-soft: #fcefd6;
+  --rose: #faf0f3;
+  --rose-2: #f3e1e7;
+  --ink: #141414;
+  --ink-2: #3d3d3d;
+  --muted: #646464;
+  --line: #ecdde2;
+  --paper: #faf0f3;
+  --surface: #ffffff;
+
+  --font-sign: "Urbanist Variable", "Segoe UI", sans-serif;
+  --font-display: "Urbanist Variable", "Segoe UI", sans-serif;
+  --font-body: "Urbanist Variable", "Segoe UI", Arial, sans-serif;
+
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 6px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  font-family: var(--font-body);
   line-height: 1.5;
   font-weight: 400;
-  color: #161517;
-  background: #f7f4ef;
+  color: var(--ink);
+  background: var(--rose);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+html[data-theme="dark"] {
+  --bordeaux: #e3809c;
+  --bordeaux-soft: #34161f;
+  --ocre-soft: #3a2c14;
+  --ink: #f0f0f0;
+  --ink-2: #cfcfcf;
+  --muted: #a3a3a3;
+  --line: #2f2f2f;
+  --paper: #121212;
+  --rose: #161012;
+  --rose-2: #24171b;
+  --surface: #1b1b1b;
+}
+
+::selection {
+  background: #8a1538;
+  color: #fff;
 }
 
 html {
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #f7f4ef;
+  background: var(--paper);
 }
 
 #root {
@@ -50,3 +109,7 @@ button {
   cursor: pointer;
 }
 
+:focus-visible {
+  outline: 2px solid var(--bordeaux);
+  outline-offset: 2px;
+}

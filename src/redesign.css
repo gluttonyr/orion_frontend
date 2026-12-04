@@ -1,0 +1,4531 @@
+/*
+ * Orion — refonte : le bordeaux du logo domine, l'or l'accompagne.
+ * Fond de l'application rosé (blanc teinté de bordeaux) ; cartes blanches ; textes noirs ou blancs.
+ * L'or sert aux appels à l'action sur bordeaux, à la bande défilante, aux icônes et au panneau « boutique ».
+ * Police unique Urbanist. Chargée après App.css.
+ */
+
+/* =========================================================
+ * Base commune
+ * ========================================================= */
+.public-site-shell,
+.app-frame,
+.auth-shell {
+  font-family: var(--font-body);
+}
+
+.public-site-shell,
+.app-frame {
+  background: var(--rose);
+}
+
+.public-site-shell,
+.app-frame {
+  color: var(--ink);
+}
+
+:is(.public-site-shell, .app-frame, .auth-shell) :is(h1, h2, h3) {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+:is(.public-site-shell, .app-frame) :is(h1, h2) em {
+  color: inherit;
+  font-style: normal;
+}
+
+/* Pas d'étiquette au-dessus des titres ; seule l'étape d'inscription reste visible */
+:is(.public-site-shell, .app-frame, .auth-shell) :is(.public-kicker, .eyebrow, .hero-stamp, .about-eyebrow, .auth-visual-kicker) {
+  display: none;
+}
+
+.auth-form-wrap > .public-kicker {
+  display: inline-block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+:is(.public-site-shell, .app-frame) :is(table, .product-price-display, .seller-overview-card > strong, .management-kpi strong) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Saisie à 16 px : iOS ne zoome pas la page */
+:is(.public-site-shell, .app-frame, .auth-shell) :is(input, select, textarea) {
+  font-size: 16px;
+}
+
+/* Retour au toucher */
+:is(.public-site-shell, .app-frame, .auth-shell) :is(button, .public-primary-button, .public-secondary-button, .sign-door, .button) {
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  touch-action: manipulation;
+}
+
+:is(.public-site-shell, .app-frame, .auth-shell) :is(button, .public-primary-button, .public-secondary-button, .sign-door, .button):active {
+  transform: scale(0.97);
+}
+
+:is(.public-site-shell, .app-frame) :is(.public-product-card, .public-opportunity-card, .quick-action-card, .public-primary-button, .public-secondary-button):hover {
+  transform: none;
+}
+
+@media (hover: none) {
+  .public-site-shell .public-product-card:hover .public-product-image img {
+    transform: none;
+  }
+}
+
+/* Section pleine largeur bordeaux, même si le conteneur est centré */
+.bleed-bordeaux {
+  background: var(--bordeaux);
+  box-shadow: 0 0 0 100vmax var(--bordeaux);
+  clip-path: inset(0 -100vmax);
+  color: #fff;
+}
+
+/* =========================================================
+ * Boutons
+ * ========================================================= */
+:is(.public-site-shell, .auth-shell) :is(.public-primary-button, .public-secondary-button) {
+  min-height: 50px;
+  border-radius: 999px;
+  padding: 0 26px;
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+:is(.public-site-shell, .auth-shell) .public-primary-button {
+  background: var(--bordeaux);
+  color: #fff;
+}
+
+.public-site-shell .public-secondary-button {
+  border: 2px solid var(--bordeaux);
+  background: transparent;
+  color: var(--bordeaux);
+}
+
+@media (hover: hover) {
+  :is(.public-site-shell, .auth-shell) .public-primary-button:hover {
+    background: var(--bordeaux-deep);
+    color: #fff;
+  }
+}
+
+/* Sur fond bordeaux : bouton or, bouton contour blanc */
+:is(.home-hero, .home-missions, .jobs-hero, .ab-hero, .bleed-bordeaux) .public-primary-button {
+  background: var(--ocre);
+  color: #3a0817;
+}
+
+:is(.home-hero, .home-missions, .jobs-hero, .ab-hero, .bleed-bordeaux) .public-secondary-button {
+  border-color: #fff;
+  color: #fff;
+}
+
+@media (hover: hover) {
+  :is(.home-hero, .home-missions, .jobs-hero, .ab-hero, .bleed-bordeaux) .public-primary-button:hover {
+    background: #fff;
+    color: #8a1538;
+  }
+
+  :is(.home-hero, .home-missions, .jobs-hero, .ab-hero, .bleed-bordeaux) .public-secondary-button:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+}
+
+.public-site-shell .public-text-link {
+  color: var(--bordeaux);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* =========================================================
+ * En-tête : bordeaux
+ * ========================================================= */
+.public-site-shell .public-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: #8a1538;
+  backdrop-filter: none;
+}
+
+.public-site-shell .public-header-inner {
+  height: 68px;
+}
+
+.public-site-shell .public-header .orion-brand-text strong {
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+.public-site-shell .public-header .orion-brand-text small {
+  color: #f0c9d5;
+  letter-spacing: 0.04em;
+}
+
+.public-site-shell .public-nav {
+  gap: 26px;
+}
+
+.public-site-shell .public-nav a {
+  color: #f6dfe6;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.public-site-shell .public-nav a:hover,
+.public-site-shell .public-nav a[aria-current="page"] {
+  color: #fff;
+}
+
+.public-site-shell .public-nav a[aria-current="page"]::after,
+.public-site-shell .public-nav a:hover::after {
+  height: 2px;
+  background: #fff;
+}
+
+.public-site-shell .public-header-search {
+  height: 44px;
+  min-width: 160px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #646464;
+}
+
+.public-site-shell .public-header-search input {
+  color: #141414;
+}
+
+.public-site-shell .public-header-actions {
+  gap: 16px;
+  color: #fff;
+}
+
+.public-site-shell .public-header :is(.public-cart-button, .public-account-button, .public-menu-button, .theme-mode-button) {
+  border-color: rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.public-site-shell .public-cart-button b {
+  background: var(--ocre);
+  color: #141414;
+}
+
+@media (max-width: 1360px) {
+  .public-site-shell .public-account-button > span:not(.public-account-avatar),
+  .public-site-shell .public-cart-button > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Menu mobile ouvert */
+@media (max-width: 900px) {
+  .public-site-shell .public-nav.is-open {
+    background: #8a1538;
+  }
+}
+
+/* =========================================================
+ * Accueil — 1. Héros : texte à gauche, trois produits à droite
+ * ========================================================= */
+.home-hero {
+  position: relative;
+  overflow: hidden;
+  background: #8a1538;
+  color: #fff;
+}
+
+.home-hero-inner {
+  display: grid;
+  width: min(1320px, calc(100% - 48px));
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 56px;
+  margin: 0 auto;
+  padding: 56px 0 64px;
+}
+
+.public-site-shell .home-title {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(48px, 5.6vw, 84px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+/* Trait or sous le titre : la seule signature graphique du héros */
+.home-title::after {
+  content: "";
+  display: block;
+  width: 88px;
+  height: 6px;
+  margin-top: 26px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+.home-lead {
+  max-width: 42ch;
+  margin: 24px 0 32px;
+  color: #f6dfe6;
+  font-size: 19px;
+  line-height: 1.55;
+}
+
+.home-hero .public-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.home-hero :is(.public-primary-button, .public-secondary-button) {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  justify-content: center;
+}
+
+.home-hero .public-primary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-hero-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin: 36px 0 0;
+  padding: 0;
+  color: #f6dfe6;
+  font-size: 15px;
+  font-weight: 600;
+  list-style: none;
+}
+
+.home-hero-trust li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.home-hero-trust svg {
+  color: var(--ocre);
+}
+
+/* Vitrine : un grand produit, deux petits empilés */
+.hero-showcase {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 16px;
+  height: clamp(440px, 40vw, 560px);
+}
+
+.showcase-item {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #faf0f3;
+}
+
+.showcase-item-1 {
+  grid-row: 1 / 3;
+}
+
+.showcase-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 500ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .showcase-item:hover img {
+    transform: scale(1.04);
+  }
+}
+
+.showcase-tag {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 16px;
+  background: #fff;
+  color: #141414;
+  padding: 10px 10px 10px 16px;
+  box-shadow: 0 10px 30px rgba(58, 8, 23, 0.25);
+}
+
+.showcase-tag span {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.showcase-tag strong {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: var(--ocre);
+  color: #3a0817;
+  padding: 6px 12px;
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.showcase-item-1 .showcase-tag span {
+  font-size: 17px;
+}
+
+.showcase-promo {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  border-radius: 999px;
+  background: #8a1538;
+  color: #fff;
+  padding: 5px 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .showcase-item {
+    animation: showcase-in 700ms var(--ease-out) both;
+  }
+
+  .showcase-item-2 {
+    animation-delay: 90ms;
+  }
+
+  .showcase-item-3 {
+    animation-delay: 180ms;
+  }
+
+  @keyframes showcase-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+}
+
+/* =========================================================
+ * Accueil — 2. Bande défilante or, de droite à gauche
+ * ========================================================= */
+.home-marquee {
+  overflow: hidden;
+  background: var(--ocre);
+  padding: 14px 0;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+}
+
+.marquee-group {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 12px;
+  margin: 0;
+  padding: 0 12px 0 0;
+  list-style: none;
+}
+
+.marquee-group a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #3a0817;
+  padding: 5px 20px 5px 5px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.marquee-group img {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.marquee-group span {
+  display: flex;
+  flex-direction: column;
+}
+
+.marquee-group strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.marquee-group small {
+  color: #8a1538;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+@media (hover: hover) {
+  .marquee-group a:hover {
+    background: #3a0817;
+    color: #fff;
+  }
+
+  .marquee-group a:hover small {
+    color: var(--ocre);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: marquee 50s linear infinite;
+  }
+
+  .home-marquee:hover .marquee-track,
+  .home-marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-marquee {
+    overflow-x: auto;
+  }
+}
+
+/* =========================================================
+ * Accueil — 3. Acheter, vendre, travailler
+ * ========================================================= */
+.sign-doors {
+  display: grid;
+  width: min(1320px, calc(100% - 48px));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 48px auto 0;
+}
+
+.sign-door {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 22px 22px 22px 18px;
+  text-decoration: none;
+  transition: border-color 160ms ease, box-shadow 200ms ease, transform 160ms var(--ease-out);
+}
+
+.door-icon {
+  display: grid;
+  width: 60px;
+  height: 60px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 18px;
+  background: #8a1538;
+  color: var(--ocre);
+}
+
+.door-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.door-text strong {
+  color: #8a1538;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.door-text span {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.door-arrow {
+  flex: 0 0 auto;
+  color: #8a1538;
+  transition: transform 200ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .sign-door:hover {
+    border-color: #8a1538;
+    box-shadow: 0 14px 34px rgba(138, 21, 56, 0.12);
+  }
+
+  .sign-door:hover .door-arrow {
+    transform: translate(3px, -3px);
+  }
+}
+
+.sign-door:focus-visible {
+  outline: 3px solid var(--ocre);
+  outline-offset: 3px;
+}
+
+/* =========================================================
+ * Accueil — 4. Catégories en photos
+ * ========================================================= */
+.category-tiles {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-tiles a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 10px 10px 16px;
+  text-decoration: none;
+  transition: box-shadow 200ms ease;
+}
+
+.category-photo {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: var(--rose-2);
+}
+
+.category-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 500ms var(--ease-out);
+}
+
+.category-tiles strong {
+  padding: 0 6px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.category-tiles a > span:last-child {
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (hover: hover) {
+  .category-tiles a:hover {
+    box-shadow: 0 14px 34px rgba(138, 21, 56, 0.12);
+  }
+
+  .category-tiles a:hover img {
+    transform: scale(1.05);
+  }
+}
+
+/* =========================================================
+ * Sections
+ * ========================================================= */
+.public-site-shell .public-section {
+  padding-top: 80px;
+}
+
+.public-site-shell .public-section-heading {
+  align-items: flex-end;
+  margin-bottom: 28px;
+}
+
+.public-site-shell .public-section-heading h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(30px, 3.2vw, 44px);
+  line-height: 1.02;
+}
+
+.public-site-shell .public-section-heading p {
+  max-width: 60ch;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.public-site-shell .home-products-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Missions : section bordeaux pleine largeur */
+.public-site-shell .public-opportunities-section {
+  margin-top: 88px;
+  padding-bottom: 80px;
+  background: #8a1538;
+  box-shadow: 0 0 0 100vmax #8a1538;
+  clip-path: inset(0 -100vmax);
+}
+
+.public-site-shell .public-opportunities-section .public-section-heading h2 {
+  color: #fff;
+}
+
+.public-site-shell .public-opportunities-section .public-section-heading p {
+  color: #f6dfe6;
+}
+
+.public-site-shell .public-opportunities-section .public-text-link {
+  color: var(--ocre);
+}
+
+/* À l'accueil, les cartes mission perdent leur grande zone vide */
+.public-home .public-opportunity-card {
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+}
+
+.public-home .public-opportunity-placeholder {
+  display: flex;
+  min-height: 0;
+  height: auto;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  background: transparent;
+  padding: 0;
+}
+
+.public-home .public-opportunity-placeholder > svg {
+  display: none;
+}
+
+.public-home :is(.public-opportunity-tag, .public-opportunity-arrow) {
+  position: static;
+}
+
+.public-home .public-opportunity-tag {
+  background: var(--ocre-soft);
+  color: #3a0817;
+}
+
+.public-home .public-opportunity-arrow {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 50%;
+  background: #8a1538;
+  color: #fff;
+}
+
+.public-home .public-opportunity-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0;
+}
+
+.public-home .public-opportunity-body h3 {
+  margin-bottom: 18px;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.public-home .public-opportunity-meta {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+/* =========================================================
+ * Accueil — 5. Ouvrir sa boutique : panneau or
+ * ========================================================= */
+.home-sell {
+  display: grid;
+  width: min(1320px, calc(100% - 48px));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+  margin: 88px auto;
+  border-radius: 32px;
+  background: var(--ocre);
+  color: #3a0817;
+  padding: 56px;
+}
+
+.public-site-shell .home-sell h2 {
+  margin: 0;
+  color: #3a0817;
+  font-size: clamp(34px, 3.6vw, 52px);
+  line-height: 1;
+}
+
+.home-sell-copy > p {
+  max-width: 44ch;
+  margin: 16px 0 28px;
+  color: #4a1a26;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.home-sell-steps {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 32px;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+
+.home-sell-steps li {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  column-gap: 14px;
+  align-items: center;
+  counter-increment: step;
+}
+
+.home-sell-steps li::before {
+  content: counter(step);
+  display: grid;
+  width: 44px;
+  height: 44px;
+  grid-row: 1 / 3;
+  place-items: center;
+  border-radius: 50%;
+  background: #8a1538;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.home-sell-steps strong {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.home-sell-steps span {
+  color: #5b2a36;
+  font-size: 15px;
+}
+
+.public-site-shell .home-sell .public-primary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #8a1538;
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .public-site-shell .home-sell .public-primary-button:hover {
+    background: #3a0817;
+  }
+}
+
+.home-sell-photos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  transform: rotate(-3deg);
+}
+
+.home-sell-photos img {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 6px solid #fff;
+  border-radius: 22px;
+  object-fit: cover;
+  box-shadow: 0 16px 36px rgba(58, 8, 23, 0.22);
+}
+
+.home-sell-photos img:nth-child(2),
+.home-sell-photos img:nth-child(4) {
+  transform: translateY(28px);
+}
+
+/* Titres de page */
+.public-site-shell :is(.public-page-heading h1, .opportunity-detail-main h1, .checkout-heading h1) {
+  font-size: clamp(34px, 4.6vw, 60px);
+  line-height: 1;
+}
+
+.public-site-shell .product-detail-copy h1 {
+  font-size: clamp(30px, 3.4vw, 44px);
+  line-height: 1.05;
+}
+
+.public-site-shell :is(.marketplace-hero, .storefront-hero) {
+  border-radius: 20px;
+  background: #8a1538;
+}
+
+.public-site-shell .storefront-hero-art {
+  display: none;
+}
+
+/* =========================================================
+ * Cartes produit
+ * ========================================================= */
+.public-site-shell .public-product-image {
+  border-radius: 18px;
+  background: var(--paper);
+}
+
+.public-site-shell .public-product-card:hover .public-product-image img {
+  transform: scale(1.03);
+}
+
+.public-site-shell .public-product-info {
+  flex-direction: column;
+  gap: 6px;
+}
+
+.public-site-shell .public-product-info h3 {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.public-site-shell :is(.public-product-category, .public-product-store) {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.public-site-shell .public-product-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.public-site-shell .product-price-display strong {
+  color: var(--bordeaux);
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.public-site-shell .product-price-display del {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.public-site-shell .product-price-display small {
+  border-radius: 999px;
+  background: var(--ocre);
+  color: #141414;
+  padding: 1px 8px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.public-site-shell :is(.product-discount-badge, .product-featured) {
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.public-site-shell .product-discount-badge {
+  background: var(--ocre);
+  color: #141414;
+}
+
+.public-site-shell .public-product-image .product-featured {
+  top: 12px;
+  left: 12px;
+  background: #8a1538;
+  color: #fff;
+}
+
+.public-site-shell .public-product-image .product-discount-badge + .product-featured {
+  top: 46px;
+}
+
+.public-site-shell .product-add-button {
+  min-height: 42px;
+  border: 2px solid #8a1538;
+  border-radius: 999px;
+  color: #8a1538;
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .public-site-shell .product-add-button:hover {
+    background: #8a1538;
+    color: #fff;
+  }
+}
+
+.public-site-shell .product-detail-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.public-site-shell .product-detail-price strong {
+  font-size: 36px;
+}
+
+.public-site-shell .product-detail-price del {
+  font-size: 18px;
+}
+
+.public-site-shell .product-stock.is-out .stock-dot {
+  background: var(--bordeaux);
+}
+
+/* =========================================================
+ * Cartes mission (sur fond bordeaux à l'accueil)
+ * ========================================================= */
+.public-site-shell .public-opportunity-card {
+  overflow: hidden;
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.public-site-shell .public-opportunity-placeholder {
+  background: #5e0d26;
+  color: #f0c9d5;
+}
+
+.public-site-shell .public-opportunity-tag {
+  border-radius: 999px;
+  background: #fff;
+  color: #8a1538;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.public-site-shell .public-opportunity-body h3 {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.public-site-shell .public-opportunity-meta strong {
+  color: var(--bordeaux);
+}
+
+/* =========================================================
+ * Pied de page
+ * ========================================================= */
+.public-footer {
+  background: #3a0817;
+}
+
+.public-footer-brand p,
+.public-footer-column a,
+.public-footer-link-button {
+  color: #f0c9d5;
+  font-size: 15px;
+}
+
+.public-footer-column a:hover {
+  color: #fff;
+}
+
+.public-footer-column p {
+  color: var(--ocre);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.public-footer-bottom {
+  border-top-color: rgba(255, 255, 255, 0.14);
+  color: #d9a8b7;
+  font-size: 14px;
+}
+
+/* =========================================================
+ * Connexion et inscription
+ * ========================================================= */
+.auth-visual {
+  background: #8a1538;
+}
+
+.auth-visual h1 {
+  max-width: 13ch;
+  color: #fff;
+  font-size: clamp(34px, 3.6vw, 54px);
+  line-height: 1;
+}
+
+.auth-visual p {
+  max-width: 40ch;
+  color: #f6dfe6;
+  font-size: 17px;
+}
+
+.auth-form-wrap h1 {
+  color: var(--ink);
+  font-size: clamp(30px, 3vw, 42px);
+  line-height: 1.05;
+}
+
+.auth-form-wrap > p {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.auth-form-wrap :is(input, select, textarea) {
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+}
+
+.auth-form-wrap :is(input, select, textarea):focus {
+  border-color: var(--bordeaux);
+  outline: none;
+}
+
+.auth-form-wrap label {
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.auth-form-wrap .auth-submit {
+  min-height: 52px;
+  border-radius: 999px;
+  background: var(--bordeaux);
+  box-shadow: none;
+}
+
+/* =========================================================
+ * Tableau de bord : barre latérale bordeaux, contenu clair
+ * ========================================================= */
+.app-frame .sidebar-shell {
+  border-right: 0;
+  background: #5e0d26;
+  color: #fff;
+}
+
+.app-frame .sidebar-label {
+  margin-top: 6px;
+  padding-left: 11px;
+  color: #d9a8b7;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.app-frame .sidebar-nav-item {
+  min-height: 42px;
+  color: #f6dfe6;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.app-frame .sidebar-nav-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  transform: none;
+}
+
+.app-frame .sidebar-nav-item.is-active {
+  background: #fff;
+  color: #8a1538;
+  font-weight: 700;
+}
+
+.app-frame .sidebar-badge {
+  border-radius: 999px;
+  background: var(--ocre);
+  color: #141414;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.app-frame :is(.sidebar-profile, .sidebar-store-switcher) {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.app-frame :is(.sidebar-profile-name, .sidebar-store-switcher strong) {
+  color: #fff;
+}
+
+.app-frame :is(.sidebar-profile-role, .sidebar-store-switcher small, .sidebar-store-switcher > svg, .sidebar-chevron) {
+  color: #d9a8b7;
+  letter-spacing: 0;
+}
+
+.app-frame .workspace-pill {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #fff;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.app-frame :is(.sidebar-bottom-item, .sidebar-version) {
+  color: #f0c9d5;
+}
+
+.app-frame .topbar {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.app-frame .search-field {
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+}
+
+.app-frame .page-header h1 {
+  color: var(--ink);
+  font-size: clamp(30px, 3vw, 42px);
+  line-height: 1.05;
+}
+
+.app-frame .management-heading h2 {
+  color: var(--ink);
+  font-size: clamp(26px, 2.6vw, 34px);
+  line-height: 1.08;
+}
+
+.app-frame :is(.page-description, .management-heading p) {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.app-frame :is(.section-heading h2, .panel-heading h2) {
+  color: var(--ink);
+  font-size: 21px;
+}
+
+.app-frame :is(.panel, .form-card, .subscription-checkout-card, .management-kpi, .seller-overview-card, .quick-action-card, .admin-dashboard-panel) {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.app-frame .quick-action-card strong {
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.app-frame .quick-action-card small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (hover: hover) {
+  .app-frame .quick-action-card:hover {
+    border-color: var(--bordeaux);
+    box-shadow: none;
+  }
+}
+
+.app-frame .seller-overview-card > span {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.app-frame .seller-overview-card > p {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.app-frame :is(.seller-overview-card > strong, .management-kpi strong, .stat-card-content strong) {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.app-frame .seller-overview-card.seller-overview-primary {
+  border-color: #8a1538;
+  background: #8a1538;
+  color: #fff;
+}
+
+.app-frame .seller-overview-card.seller-overview-primary > :is(span, p) {
+  color: #f6dfe6;
+}
+
+.app-frame .seller-overview-card.seller-overview-primary > strong {
+  color: #fff;
+}
+
+.app-frame .seller-overview-card.seller-overview-primary > button {
+  color: #fff;
+}
+
+.app-frame .button {
+  border-radius: 999px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.app-frame .button-dark {
+  background: #8a1538;
+  color: #fff;
+}
+
+.app-frame .button-quiet {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.app-frame :is(.text-link, .seller-overview-card > button) {
+  color: var(--bordeaux);
+  font-weight: 700;
+}
+
+/* =========================================================
+ * Mode sombre : le bordeaux reste la couleur de marque
+ * ========================================================= */
+html[data-theme="dark"] :is(.public-site-shell, .auth-shell) .public-primary-button:not(:is(.home-hero, .home-sell) *),
+html[data-theme="dark"] .auth-form-wrap .auth-submit,
+html[data-theme="dark"] .app-frame .button-dark {
+  background: #a51d47;
+  color: #fff;
+}
+
+html[data-theme="dark"] .public-site-shell .public-opportunity-card {
+  background: var(--surface);
+}
+
+/* =========================================================
+ * Petits écrans
+ * ========================================================= */
+@media (max-width: 1100px) {
+  .home-hero-inner {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .category-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .public-site-shell .home-products-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .home-sell {
+    grid-template-columns: 1fr;
+  }
+
+  .home-sell-photos {
+    max-width: 520px;
+  }
+}
+
+@media (max-width: 900px) {
+  .home-hero-inner {
+    width: calc(100% - 32px);
+    padding: 32px 0 40px;
+  }
+
+  .home-lead {
+    font-size: 17px;
+  }
+
+  .hero-showcase {
+    height: 420px;
+    gap: 10px;
+  }
+
+  .showcase-tag {
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 8px 10px;
+  }
+
+  .showcase-tag span,
+  .showcase-item-1 .showcase-tag span {
+    max-width: 100%;
+    font-size: 14px;
+  }
+
+  .showcase-tag strong {
+    padding: 3px 9px;
+    font-size: 14px;
+  }
+
+  .sign-doors {
+    width: calc(100% - 32px);
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .sign-door {
+    padding: 14px 16px;
+  }
+
+  .door-icon {
+    width: 50px;
+    height: 50px;
+  }
+
+  .door-text strong {
+    font-size: 20px;
+  }
+
+  .category-tiles,
+  .public-site-shell .home-products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .home-sell {
+    width: calc(100% - 32px);
+    gap: 32px;
+    margin: 56px auto;
+    border-radius: 24px;
+    padding: 28px 20px 44px;
+  }
+
+  .marquee-group img {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* Choix du profil et de la boutique */
+.onboarding-center h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.onboarding-center h1 em {
+  color: inherit;
+  font-style: normal;
+}
+
+/* Le décor circulaire des cartes mission n'a plus de place à l'accueil */
+.public-home .public-opportunity-placeholder::after {
+  display: none;
+}
+
+/* Marketplace : en-tête bordeaux sobre, sans motifs ni étiquette */
+.public-site-shell :is(.marketplace-hero-pattern, .marketplace-hero-mark, .marketplace-hero-kicker) {
+  display: none;
+}
+
+.public-site-shell .marketplace-hero h1 {
+  color: #fff;
+  font-size: clamp(36px, 4vw, 56px);
+  line-height: 1;
+}
+
+.public-site-shell .marketplace-hero h1::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 5px;
+  margin-top: 18px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+.public-site-shell .marketplace-hero p {
+  color: #f6dfe6;
+  font-size: 17px;
+}
+
+.public-site-shell .marketplace-hero::before,
+.public-site-shell .marketplace-hero::after {
+  display: none;
+}
+
+/* =========================================================
+ * Touche « marché vivant »
+ * ========================================================= */
+:root {
+  /* Lisière de pagne : bandes tissées aux couleurs de la marque */
+  --pagne: repeating-linear-gradient(90deg,
+    #3a0817 0 22px, #8a1538 22px 44px, #fff 44px 48px,
+    #e8a93a 48px 70px, #3a0817 70px 74px, #e8a93a 74px 80px,
+    #8a1538 80px 102px, #fff 102px 106px);
+}
+
+.home-marquee,
+.public-footer {
+  position: relative;
+}
+
+.home-marquee::before,
+.home-marquee::after,
+.public-footer::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 8px;
+  background: var(--pagne);
+}
+
+.home-marquee::before,
+.public-footer::before {
+  top: 0;
+}
+
+.home-marquee::after {
+  bottom: 0;
+}
+
+.home-marquee {
+  padding: 22px 0;
+}
+
+/* Badge tournant « Fierté du local » */
+.hero-showcase {
+  position: relative;
+}
+
+.hero-badge {
+  position: absolute;
+  z-index: 2;
+  bottom: 112px;
+  left: -70px;
+  display: grid;
+  width: 140px;
+  height: 140px;
+  place-items: center;
+  border: 4px solid #8a1538;
+  border-radius: 50%;
+  background: var(--ocre);
+  color: #3a0817;
+  box-shadow: 0 12px 30px rgba(58, 8, 23, 0.35);
+}
+
+.hero-badge-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #3a0817;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-badge-ring {
+    animation: badge-turn 18s linear infinite;
+  }
+
+  @keyframes badge-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+/* Prix en étiquette de marché : carton or, œillet, légère inclinaison */
+.public-site-shell .showcase-tag .market-tag {
+  border-radius: 4px;
+  background: radial-gradient(circle at 11px 50%, transparent 3.5px, var(--ocre) 4px);
+  padding: 6px 12px 6px 22px;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  transform: rotate(-4deg);
+  transition: transform 300ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .showcase-item:hover .market-tag {
+    transform: rotate(3deg);
+  }
+}
+
+/* Les étals : boutiques réelles avec trois de leurs produits */
+.stall-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stall-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 14px;
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 16px;
+  text-decoration: none;
+  transition: box-shadow 200ms ease;
+}
+
+.stall-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stall-logo {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #8a1538;
+  color: var(--ocre);
+  object-fit: cover;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.stall-name {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.stall-name strong {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stall-name small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.stall-verified {
+  flex: 0 0 auto;
+  color: var(--ocre-deep);
+}
+
+.stall-items {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.stall-items > * {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: var(--rose-2);
+  object-fit: cover;
+}
+
+.stall-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  border-top: 1px dashed var(--line);
+  padding-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.stall-visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #8a1538;
+  font-weight: 800;
+}
+
+@media (hover: hover) {
+  .stall-card:hover {
+    box-shadow: 0 14px 34px rgba(138, 21, 56, 0.14);
+  }
+
+  .stall-card:hover .stall-visit svg {
+    transform: translateX(3px);
+  }
+}
+
+.stall-visit svg {
+  transition: transform 200ms var(--ease-out);
+}
+
+/* Bande des villes et catégories : grande typographie, sens inverse */
+.home-wordband {
+  overflow: hidden;
+  margin-top: 80px;
+  padding: 6px 0;
+  user-select: none;
+}
+
+.wordband-track {
+  display: flex;
+  width: max-content;
+}
+
+.wordband-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.wordband-group > span {
+  display: inline-flex;
+  align-items: center;
+  color: #8a1538;
+  font-family: var(--font-display);
+  font-size: clamp(54px, 7vw, 112px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.wordband-group > span:nth-child(even) {
+  color: transparent;
+  -webkit-text-stroke: 2px #8a1538;
+}
+
+.wordband-group > span::after {
+  content: "";
+  width: 0.22em;
+  height: 0.22em;
+  margin: 0 0.45em;
+  border-radius: 50%;
+  background: var(--ocre);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wordband-track {
+    animation: wordband 70s linear infinite;
+  }
+
+  @keyframes wordband {
+    from {
+      transform: translateX(-50%);
+    }
+
+    to {
+      transform: translateX(0);
+    }
+  }
+}
+
+@media (max-width: 1100px) {
+  .stall-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero-badge {
+    left: auto;
+    right: -10px;
+    bottom: auto;
+    top: -40px;
+    width: 104px;
+    height: 104px;
+  }
+}
+
+@media (max-width: 600px) {
+  .stall-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* « Choisis pour vous » dit déjà que ce sont des sélections */
+.home-products-grid .product-featured {
+  display: none;
+}
+
+/* =========================================================
+ * Bogolan : le tissu de boue malien, ton sur ton sur le bordeaux
+ * ========================================================= */
+.home-hero,
+.home-missions {
+  isolation: isolate;
+  background-color: #8a1538;
+  background-image:
+    linear-gradient(90deg, #8a1538 0%, rgba(138, 21, 56, 0.85) 28%, rgba(138, 21, 56, 0) 58%),
+    url("/motifs/bogolan-clair.svg");
+  background-size: 100% 100%, 220px 220px;
+}
+
+.home-missions {
+  background-image:
+    linear-gradient(90deg, #8a1538 0%, rgba(138, 21, 56, 0.9) 34%, rgba(138, 21, 56, 0.55) 100%),
+    url("/motifs/bogolan-clair.svg");
+}
+
+.home-hero-inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* =========================================================
+ * Vitrine vivante : entrée en volet, flottement, relève des produits
+ * ========================================================= */
+.showcase-item {
+  background: #5e0d26;
+  box-shadow: 0 24px 50px rgba(30, 3, 12, 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .showcase-item {
+    animation:
+      showcase-in 1000ms var(--ease-out) both,
+      showcase-float 6s ease-in-out infinite alternate;
+    animation-delay: 0ms, 1.2s;
+  }
+
+  .showcase-item-2 {
+    animation-delay: 140ms, 2.2s;
+  }
+
+  .showcase-item-3 {
+    animation-delay: 280ms, 3.1s;
+  }
+
+  /* Chaque nouveau produit arrive en volet, de haut en bas */
+  .showcase-item img {
+    animation: showcase-swap 950ms cubic-bezier(0.7, 0, 0.2, 1) backwards;
+  }
+
+  .showcase-tag,
+  .showcase-promo {
+    animation: showcase-tag-in 600ms var(--ease-out) 450ms backwards;
+  }
+
+  @keyframes showcase-in {
+    from {
+      opacity: 0;
+      clip-path: inset(14% 14% 14% 14% round 24px);
+      transform: translateY(32px);
+    }
+
+    to {
+      clip-path: inset(0 round 24px);
+    }
+  }
+
+  @keyframes showcase-float {
+    from {
+      transform: translateY(0);
+    }
+
+    to {
+      transform: translateY(-12px);
+    }
+  }
+
+  @keyframes showcase-swap {
+    from {
+      clip-path: inset(0 0 100% 0);
+      transform: scale(1.2);
+    }
+
+    to {
+      clip-path: inset(0);
+      transform: scale(1);
+    }
+  }
+
+  @keyframes showcase-tag-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+}
+
+/* =========================================================
+ * Missions : tableau d'annonces sur ciel bordeaux
+ * ========================================================= */
+.home-missions {
+  position: relative;
+  overflow: hidden;
+  margin-top: 88px;
+  color: #fff;
+}
+
+.home-missions-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: min(1320px, calc(100% - 48px));
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 64px;
+  margin: 0 auto;
+  padding: 88px 0;
+}
+
+.public-site-shell .missions-intro h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(36px, 3.6vw, 54px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+.missions-intro h2::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 6px;
+  margin-top: 22px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+.missions-intro p {
+  max-width: 40ch;
+  margin: 22px 0 30px;
+  color: #f6dfe6;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.missions-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.missions-actions :is(.public-primary-button, .public-secondary-button) {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.mission-board {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.public-site-shell .mission-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: 20px;
+  border-radius: 20px;
+  background: #fff;
+  color: #141414;
+  padding: 18px 18px 18px 22px;
+  text-decoration: none;
+  transition: transform 260ms var(--ease-out), box-shadow 260ms var(--ease-out);
+}
+
+.mission-type {
+  justify-self: start;
+  border-radius: 999px;
+  background: var(--rose-2);
+  color: #8a1538;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mission-main {
+  min-width: 0;
+}
+
+.mission-main strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.mission-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 6px;
+  color: #6b5a60;
+  font-size: 14px;
+}
+
+.mission-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mission-pay {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+
+.mission-pay small {
+  color: #6b5a60;
+  font-size: 13px;
+}
+
+.public-site-shell .mission-pay .market-tag {
+  border-radius: 4px;
+  background: radial-gradient(circle at 11px 50%, transparent 3.5px, var(--ocre) 4px);
+  color: #3a0817;
+  padding: 6px 12px 6px 22px;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+  transition: transform 300ms var(--ease-out);
+}
+
+.mission-go {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: #8a1538;
+  color: #fff;
+  transition: background-color 200ms, color 200ms;
+}
+
+@media (hover: hover) {
+  .public-site-shell .mission-row:hover {
+    box-shadow: 0 16px 36px rgba(30, 3, 12, 0.3);
+    transform: translateX(6px);
+  }
+
+  .mission-row:hover .mission-go {
+    background: var(--ocre);
+    color: #3a0817;
+  }
+
+  .mission-row:hover .market-tag {
+    transform: rotate(2deg);
+  }
+}
+
+.mission-row:focus-visible {
+  outline: 3px solid var(--ocre);
+  outline-offset: 3px;
+}
+
+html[data-theme="dark"] .public-site-shell .mission-row {
+  background: #24171b;
+  color: #fff;
+}
+
+html[data-theme="dark"] :is(.mission-meta, .mission-pay small) {
+  color: #d9c3ca;
+}
+
+/* Panneau boutique : deux orbites bordeaux en filigrane */
+.home-sell {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.home-sell::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 55%;
+  background: url("/motifs/bogolan-bordeaux.svg") 0 0 / 200px 200px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+
+@media (max-width: 1100px) {
+  .home-missions-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+
+@media (max-width: 700px) {
+  .public-site-shell .mission-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+
+  .mission-main {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .mission-pay {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .mission-go {
+    display: none;
+  }
+}
+
+/* =========================================================
+ * Carte encadrée : l'Afrique en points, un seul repère sur le Togo
+ * ========================================================= */
+.home-africa {
+  width: min(1320px, calc(100% - 48px));
+  margin: 96px auto 0;
+}
+
+.africa-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 56px;
+}
+
+.africa-map {
+  display: block;
+  width: 100%;
+  max-height: 560px;
+  overflow: visible;
+}
+
+.africa-dots circle {
+  fill: #8a1538;
+}
+
+.africa-togo-dot {
+  fill: var(--ocre);
+  stroke: #8a1538;
+  stroke-width: 5;
+}
+
+.africa-togo-pulse {
+  fill: none;
+  stroke: var(--ocre);
+  stroke-width: 3;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.africa-togo-leader {
+  stroke: #8a1538;
+  stroke-width: 3;
+}
+
+.africa-togo-label {
+  fill: #8a1538;
+}
+
+.africa-togo text {
+  fill: #fff;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.public-site-shell .africa-copy h2 {
+  margin: 0;
+  color: #8a1538;
+  font-size: clamp(36px, 3.6vw, 54px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+.africa-copy h2::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 6px;
+  margin-top: 22px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+.africa-copy > p {
+  max-width: 40ch;
+  margin: 22px 0 28px;
+  color: #4a3a40;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.africa-city-list {
+  display: grid;
+  max-width: 320px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.africa-city-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--rose);
+  padding: 14px 16px;
+}
+
+.africa-city-mark {
+  grid-row: span 2;
+  width: 14px;
+  height: 14px;
+  border: 3px solid #8a1538;
+  border-radius: 50%;
+  background: var(--ocre);
+}
+
+.africa-city-list strong {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.africa-city-list em {
+  color: #8a1538;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.public-site-shell .africa-copy .public-primary-button {
+  display: inline-flex;
+  width: auto;
+  min-width: 0;
+  align-items: center;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+html[data-theme="dark"] .africa-dots circle {
+  fill: #e8a0b6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .africa-dots {
+    clip-path: circle(0% at 28% 40%);
+    transition: clip-path 1500ms cubic-bezier(0.6, 0, 0.2, 1);
+  }
+
+  .africa-map.is-visible .africa-dots {
+    clip-path: circle(90% at 28% 40%);
+  }
+
+  .africa-togo {
+    opacity: 0;
+    transform: translateY(-24px);
+    transition: opacity 300ms ease-out 1200ms, transform 600ms cubic-bezier(0.3, 1.6, 0.5, 1) 1200ms;
+  }
+
+  .africa-map.is-visible .africa-togo {
+    opacity: 1;
+    transform: none;
+  }
+
+  .africa-map.is-visible .africa-togo-pulse {
+    animation: togo-pulse 2.4s ease-out 1.8s infinite;
+  }
+
+  @keyframes togo-pulse {
+    from {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+
+    to {
+      opacity: 0;
+      transform: scale(3.2);
+    }
+  }
+}
+
+/* =========================================================
+ * Bannière d'événements : affiches qui défilent de gauche à droite
+ * ========================================================= */
+.event-banner {
+  width: 100%;
+  margin: 0;
+}
+
+.event-frame {
+  position: relative;
+  overflow: hidden;
+  background: #3a0817;
+  aspect-ratio: 32 / 9;
+  max-height: 520px;
+}
+
+.event-frame::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 8px;
+  background: var(--pagne);
+  pointer-events: none;
+}
+
+.event-track {
+  display: flex;
+  height: 100%;
+  flex-direction: row-reverse;
+  transition: transform 900ms cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.event-track.is-resetting {
+  transition: none;
+}
+
+.event-slide {
+  flex: 0 0 100%;
+  height: 100%;
+}
+
+.event-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* =========================================================
+ * Apparition des cartes au défilement
+ * ========================================================= */
+.public-home {
+  overflow-x: clip;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .public-site-shell :is(.public-product-card, .public-opportunity-card, .mission-row, .stall-card, .category-tiles li) {
+      animation: card-rise linear both;
+      animation-range: entry 0% entry 70%;
+      animation-timeline: view();
+    }
+
+    @keyframes card-rise {
+      from {
+        opacity: 0;
+        scale: 0.96;
+        translate: 0 32px;
+      }
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .africa-frame {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .event-frame {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* =========================================================
+ * Bogolan coloré : quelques bandes sur le fond rosé, en bord d'écran
+ * ========================================================= */
+.public-home :is(.home-categories, .home-stalls, .public-products-section) {
+  position: relative;
+  isolation: isolate;
+}
+
+.public-home :is(.home-categories, .home-stalls, .public-products-section)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 150px;
+  width: 72vw;
+  height: 230px;
+  background: url("/motifs/bogolan-couleur.svg") 0 0 / 200px 200px;
+  pointer-events: none;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* À droite, puis à gauche, puis à droite : le motif s'efface vers le contenu */
+.public-home :is(.home-categories, .public-products-section)::before {
+  right: calc(50% - 50vw);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(transparent, #000 20%, #000 80%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(transparent, #000 20%, #000 80%, transparent);
+}
+
+.public-home .home-stalls::before {
+  top: 185px;
+  left: calc(50% - 50vw);
+  -webkit-mask-image: linear-gradient(270deg, transparent, #000 45%), linear-gradient(transparent, #000 20%, #000 80%, transparent);
+  mask-image: linear-gradient(270deg, transparent, #000 45%), linear-gradient(transparent, #000 20%, #000 80%, transparent);
+}
+
+.public-home .public-products-section::before {
+  top: auto;
+  bottom: -80px;
+}
+
+/* =========================================================
+ * Signature Orion sur toutes les pages :
+ * bogolan ton sur ton sur le bordeaux, lisière de pagne en bas
+ * ========================================================= */
+.public-site-shell :is(.marketplace-hero, .storefront-hero, .public-page-heading),
+.auth-visual,
+.about-hero,
+.app-frame :is(.storefront-hero, .seller-overview-card.seller-overview-primary) {
+  position: relative;
+  overflow: hidden;
+  background-color: #8a1538;
+  background-image:
+    linear-gradient(90deg, #8a1538 0%, rgba(138, 21, 56, 0.88) 32%, rgba(138, 21, 56, 0) 72%),
+    var(--pagne),
+    url("/motifs/bogolan-clair.svg");
+  background-position: 0 0, left bottom, 0 0;
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 10px, 220px 220px;
+}
+
+/* Anciens décors circulaires : remplacés par le tissu */
+.auth-visual::after,
+.about-hero-orbit,
+.auth-visual-orbit,
+.opportunities-heading-art {
+  display: none;
+}
+
+/* Connexion, inscription, mot de passe : le titre reçoit le trait or */
+.auth-visual h1::after,
+.about-hero h1::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 6px;
+  margin-top: 22px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+/* En-têtes des pages claires (missions, panier, achats) : bandeau bordeaux */
+.public-site-shell .public-page-heading {
+  align-items: center;
+  margin-bottom: 40px;
+  border-radius: 20px;
+  color: #fff;
+  padding: 44px 56px 56px;
+}
+
+.public-site-shell .public-page-heading h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(36px, 4vw, 56px);
+  line-height: 1;
+}
+
+.public-site-shell .public-page-heading h1::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 5px;
+  margin-top: 18px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+.public-site-shell .public-page-heading h1 em {
+  color: inherit;
+  font-style: normal;
+}
+
+.public-site-shell .public-page-heading p {
+  max-width: 54ch;
+  margin-top: 18px;
+  color: #f6dfe6;
+  font-size: 17px;
+}
+
+.public-site-shell .public-page-heading .public-kicker {
+  color: var(--ocre);
+}
+
+/* Missions : la page reprend le tableau d'annonces de l'accueil */
+.mission-board-page {
+  margin-bottom: 32px;
+}
+
+/* Détail d'une mission : panneau tissé avec le type et la paie */
+.public-site-shell .opportunity-detail-placeholder {
+  display: flex;
+  min-height: 360px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  border-radius: 24px;
+  background-color: #8a1538;
+  background-image: var(--pagne), url("/motifs/bogolan-clair.svg");
+  background-position: left bottom, 0 0;
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 10px, 200px 200px;
+  color: #fff;
+}
+
+.public-site-shell .opportunity-detail-placeholder::after {
+  display: none;
+}
+
+.public-site-shell .opportunity-detail-placeholder > .mission-type {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+}
+
+.public-site-shell .opportunity-detail-placeholder > svg {
+  color: var(--ocre);
+}
+
+.public-site-shell .opportunity-detail-placeholder .market-tag {
+  border-radius: 4px;
+  background: radial-gradient(circle at 13px 50%, transparent 4.5px, var(--ocre) 5px);
+  color: #3a0817;
+  padding: 10px 20px 10px 30px;
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%);
+  font-size: 26px;
+  font-weight: 800;
+  transform: rotate(-3deg);
+}
+
+.public-site-shell .opportunity-detail-placeholder small {
+  color: #f6dfe6;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Bogolan coloré sur les pages claires à grille : une bande, côté droit */
+.public-site-shell main:is(.public-page, .support-page, .about-page) {
+  position: relative;
+  isolation: isolate;
+  overflow-y: clip;
+}
+
+.public-site-shell main:is(.public-page, .support-page, .about-page)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 380px;
+  right: calc(50% - 50vw);
+  width: 62vw;
+  height: 360px;
+  background: url("/motifs/bogolan-couleur.svg") 0 0 / 200px 200px;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(transparent, #000 15%, #000 80%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(transparent, #000 15%, #000 80%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* =========================================================
+ * Tableau de bord : tissu discret en bas de la barre latérale,
+ * carte principale tissée, icônes aux couleurs de la marque
+ * ========================================================= */
+.app-frame .sidebar-shell {
+  background-color: #5e0d26;
+  background-image:
+    linear-gradient(#5e0d26 45%, rgba(94, 13, 38, 0.55) 100%),
+    url("/motifs/bogolan-clair.svg");
+  background-size: 100% 100%, 200px 200px;
+}
+
+.app-frame .page-header h1::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 5px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+.app-frame .seller-overview-primary {
+  padding-bottom: 32px;
+}
+
+.app-frame .quick-action-icon:is(.action-pink, .action-blue) {
+  background: var(--rose-2);
+  color: #8a1538;
+}
+
+.app-frame .quick-action-icon:is(.action-gold, .action-green) {
+  background: var(--ocre-soft);
+  color: #8a5a0c;
+}
+
+html[data-theme="dark"] .app-frame .sidebar-shell {
+  background-color: #1d0a10;
+  background-image:
+    linear-gradient(#1d0a10 45%, rgba(29, 10, 16, 0.6) 100%),
+    url("/motifs/bogolan-clair.svg");
+}
+
+.public-site-shell main.storefront-page::after {
+  top: 560px;
+}
+
+/* Tableau de bord : visuels de remplacement tissés, bandeaux bordeaux */
+.app-frame :is(.store-management-art, .management-opportunity-placeholder, .management-opportunity-detail-placeholder) {
+  background-color: #8a1538;
+  background-image: url("/motifs/bogolan-clair.svg");
+  background-size: 180px 180px;
+  color: var(--ocre);
+}
+
+.app-frame .store-management-card:nth-child(even) .store-management-art {
+  background-color: var(--ocre);
+  background-image: url("/motifs/bogolan-bordeaux.svg");
+  color: #8a1538;
+}
+
+.app-frame .seller-analytics-summary {
+  border: 0;
+  background-color: #8a1538;
+  background-image:
+    linear-gradient(90deg, #8a1538 0%, rgba(138, 21, 56, 0.88) 32%, rgba(138, 21, 56, 0) 72%),
+    var(--pagne),
+    url("/motifs/bogolan-clair.svg");
+  background-position: 0 0, left bottom, 0 0;
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 10px, 220px 220px;
+  color: #fff;
+}
+
+.app-frame .seller-analytics-summary :is(h2, h3, p, span, small, em) {
+  color: #f6dfe6;
+}
+
+.app-frame .seller-analytics-summary strong {
+  color: var(--ocre);
+}
+
+.app-frame .management-heading h2::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 5px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+/* Mots en italique des anciens titres : couleurs de la marque, sans italique */
+.auth-visual h1 em {
+  color: var(--ocre);
+  font-style: normal;
+}
+
+.auth-form-wrap h1 em {
+  color: #8a1538;
+  font-style: normal;
+}
+
+/* Page introuvable : fond rosé, bandes de bogolan coloré en haut et en bas */
+.not-found-shell {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--rose);
+}
+
+.not-found-shell::before,
+.not-found-shell::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  left: 0;
+  height: 200px;
+  background: url("/motifs/bogolan-couleur.svg") 0 0 / 200px 200px;
+  pointer-events: none;
+}
+
+.not-found-shell::before {
+  top: 0;
+  -webkit-mask-image: linear-gradient(#000, transparent);
+  mask-image: linear-gradient(#000, transparent);
+}
+
+.not-found-shell::after {
+  bottom: 0;
+  -webkit-mask-image: linear-gradient(transparent, #000);
+  mask-image: linear-gradient(transparent, #000);
+}
+
+.not-found-code {
+  color: #8a1538;
+}
+
+/* =========================================================
+ * Fonds clairs de toutes les pages : rosés, jamais blancs,
+ * avec quelques bandes de bogolan coloré comme à l'accueil
+ * ========================================================= */
+.auth-shell,
+.onboarding-shell,
+.public-site-shell :is(.about-page, .support-page) {
+  background-color: var(--rose);
+}
+
+/* Seconde bande, à gauche et plus bas, sur les pages longues */
+.public-site-shell main:is(.public-page, .support-page, .about-page)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 1250px;
+  left: calc(50% - 50vw);
+  width: 62vw;
+  height: 360px;
+  background: url("/motifs/bogolan-couleur.svg") 0 0 / 200px 200px;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(270deg, transparent, #000 45%), linear-gradient(transparent, #000 15%, #000 80%, transparent);
+  mask-image: linear-gradient(270deg, transparent, #000 45%), linear-gradient(transparent, #000 15%, #000 80%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* La fiche produit garde sa colonne de texte nette : bande sous la photo */
+.public-site-shell main.product-detail-page::after {
+  top: 700px;
+  width: 48vw;
+  height: 230px;
+}
+
+.public-site-shell main.product-detail-page::before {
+  display: none;
+}
+
+.public-site-shell main.about-page::after {
+  top: 1560px;
+}
+
+.public-site-shell main.about-page::before {
+  top: 2380px;
+}
+
+/* À propos : la bande grise devient rosé foncé */
+.public-site-shell .about-purpose {
+  background-color: var(--rose-2);
+}
+
+/* Connexion, inscription, choix du profil : bande en bas du côté clair */
+.auth-form-side,
+.onboarding-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.auth-form-side::after,
+.onboarding-shell::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 160px;
+  background: url("/motifs/bogolan-couleur.svg") 0 100% / 160px 160px repeat-x;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%);
+  mask-image: linear-gradient(transparent, #000 30%);
+}
+
+/* Le formulaire garde de l'air au-dessus du motif */
+.auth-form-side {
+  padding-bottom: 170px;
+}
+
+.onboarding-shell::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 180px;
+  background: url("/motifs/bogolan-couleur.svg") 0 0 / 200px 200px;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000, transparent);
+  mask-image: linear-gradient(#000, transparent);
+}
+
+/* Tableau de bord : une bande en haut à droite, derrière le titre de la page */
+.app-frame .main-content {
+  position: relative;
+  isolation: isolate;
+}
+
+.app-frame .main-content::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: 55%;
+  height: 240px;
+  background: url("/motifs/bogolan-couleur.svg") 0 0 / 200px 200px;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%), linear-gradient(#000 40%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 60%), linear-gradient(#000 40%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* =========================================================
+ * Pages publiques : chacune sa composition, le langage de l'accueil
+ * ========================================================= */
+
+/* Surfaces bordeaux tissées propres aux nouvelles pages */
+.public-site-shell :is(.market-hero, .jobs-hero),
+.about-page .ab-hero,
+.about-page .ab-mission {
+  position: relative;
+  overflow: hidden;
+  background-color: #8a1538;
+  background-image:
+    linear-gradient(90deg, #8a1538 0%, rgba(138, 21, 56, 0.9) 34%, rgba(138, 21, 56, 0) 74%),
+    var(--pagne),
+    url("/motifs/bogolan-clair.svg");
+  background-position: 0 0, left bottom, 0 0;
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 10px, 220px 220px;
+  color: #fff;
+}
+
+.public-site-shell :is(.market-hero, .jobs-hero) h1,
+.about-page .ab-hero h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(44px, 5vw, 76px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+}
+
+.public-site-shell :is(.market-hero, .jobs-hero) h1::after,
+.about-page .ab-hero h1::after {
+  content: "";
+  display: block;
+  width: 88px;
+  height: 6px;
+  margin-top: 24px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+.public-site-shell :is(.market-hero, .jobs-hero) p,
+.about-page .ab-hero p {
+  max-width: 44ch;
+  margin: 22px 0 30px;
+  color: #f6dfe6;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+/* ---------- Connexion et inscription ---------- */
+.auth-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 44px 8% 0;
+}
+
+.auth-visual h1 {
+  margin: 12px 0 0;
+}
+
+.auth-visual > p {
+  margin: 0;
+}
+
+.auth-fan {
+  position: relative;
+  height: 330px;
+  margin-top: 8px;
+}
+
+.auth-fan-card {
+  position: absolute;
+  top: 0;
+  width: 46%;
+  margin: 0;
+  overflow: hidden;
+  border: 5px solid #fff;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 22px 44px rgba(30, 3, 12, 0.4);
+}
+
+.auth-fan-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.auth-fan-card figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 8px 6px 10px;
+  color: #141414;
+}
+
+.auth-fan-card figcaption span {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-fan-card .market-tag {
+  flex: 0 0 auto;
+  border-radius: 4px;
+  background: radial-gradient(circle at 10px 50%, transparent 3px, var(--ocre) 3.5px);
+  color: #3a0817;
+  padding: 4px 9px 4px 18px;
+  clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.auth-fan-1 {
+  left: 0;
+  transform: rotate(-8deg) translateY(30px);
+}
+
+.auth-fan-2 {
+  z-index: 2;
+  left: 27%;
+  transform: rotate(2deg);
+}
+
+.auth-fan-3 {
+  left: 54%;
+  transform: rotate(9deg) translateY(36px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-fan-card {
+    animation: auth-card-in 800ms var(--ease-out) backwards;
+  }
+
+  .auth-fan-2 {
+    animation-delay: 120ms;
+  }
+
+  .auth-fan-3 {
+    animation-delay: 240ms;
+  }
+
+  @keyframes auth-card-in {
+    from {
+      opacity: 0;
+      translate: 0 40px;
+    }
+  }
+}
+
+.auth-steps {
+  display: grid;
+  gap: 18px;
+  margin: 4px 0 0;
+  padding: 0;
+  counter-reset: auth-step;
+  list-style: none;
+}
+
+.auth-steps li {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  column-gap: 16px;
+  align-items: center;
+  counter-increment: auth-step;
+}
+
+.auth-steps li::before {
+  content: counter(auth-step);
+  display: grid;
+  width: 48px;
+  height: 48px;
+  grid-row: 1 / 3;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ocre);
+  color: #3a0817;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.auth-steps strong {
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.auth-steps span {
+  color: #f6dfe6;
+  font-size: 15px;
+}
+
+.auth-thumbs {
+  display: flex;
+  align-items: center;
+}
+
+.auth-thumbs img {
+  width: 72px;
+  height: 72px;
+  margin-right: -16px;
+  border: 4px solid #8a1538;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.auth-thumbs span {
+  margin-left: 30px;
+  color: #f6dfe6;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Bande or de confiance en bas du panneau */
+.auth-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  margin: auto -9.5% 0;
+  border-top: 10px solid transparent;
+  background:
+    linear-gradient(var(--ocre), var(--ocre)) padding-box,
+    var(--pagne) border-box;
+  color: #3a0817;
+  padding: 20px 9.5% 24px;
+  font-size: 15px;
+  font-weight: 700;
+  list-style: none;
+}
+
+.auth-trust li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Marketplace : « Le grand marché » ---------- */
+.public-site-shell .market-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 48px;
+  border-radius: 28px 28px 0 0;
+  padding: 52px 56px 60px;
+}
+
+.market-hero-search {
+  display: flex;
+  max-width: 480px;
+  height: 58px;
+  align-items: center;
+  gap: 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #8a1538;
+  padding: 0 22px;
+  box-shadow: 0 14px 30px rgba(30, 3, 12, 0.3);
+}
+
+.market-hero-search input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #141414;
+  font: inherit;
+  font-size: 17px;
+}
+
+.market-hero-stalls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.market-hero-stalls button {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+
+.market-stall-photo {
+  display: block;
+  width: 112px;
+  height: 112px;
+  overflow: hidden;
+  margin-bottom: 8px;
+  border: 4px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: #5e0d26;
+  box-shadow: 0 12px 24px rgba(30, 3, 12, 0.35);
+  transition: border-color 200ms, transform 300ms var(--ease-out);
+}
+
+.market-stall-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.market-hero-stalls strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.market-hero-stalls small {
+  color: #f6dfe6;
+  font-size: 13px;
+}
+
+.market-hero-stalls button.is-active .market-stall-photo {
+  border-color: var(--ocre);
+  box-shadow: 0 0 0 4px var(--ocre), 0 12px 24px rgba(30, 3, 12, 0.35);
+}
+
+.market-hero-stalls button:focus-visible {
+  outline: 3px solid var(--ocre);
+  outline-offset: 4px;
+  border-radius: 16px;
+}
+
+@media (hover: hover) {
+  .market-hero-stalls button:hover .market-stall-photo {
+    transform: translateY(-4px) rotate(-3deg);
+  }
+}
+
+.market-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 34px;
+  margin-bottom: 36px;
+  border-radius: 0 0 28px 28px;
+  background: var(--ocre);
+  color: #3a0817;
+  padding: 18px 56px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.market-ribbon span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.market-ribbon strong {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* ---------- Boutique : une enseigne ---------- */
+.public-site-shell .storefront-hero {
+  min-height: 300px;
+  border-radius: 28px;
+  padding: 48px 460px 52px 52px;
+}
+
+.public-site-shell .storefront-brand {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.public-site-shell .storefront-brand > img,
+.storefront-initial {
+  display: grid;
+  width: 104px;
+  height: 104px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: var(--ocre);
+  color: #8a1538;
+  font-size: 48px;
+  font-weight: 800;
+  object-fit: cover;
+}
+
+.public-site-shell .storefront-brand h1 {
+  margin: 4px 0;
+  color: #fff;
+  font-size: clamp(40px, 4.4vw, 64px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.public-site-shell .storefront-eyebrow,
+.public-site-shell .storefront-brand p,
+.public-site-shell .storefront-description {
+  color: #f6dfe6;
+}
+
+.public-site-shell .storefront-description {
+  max-width: 52ch;
+  margin-top: 20px;
+  font-size: 17px;
+}
+
+.public-site-shell .storefront-hero-count {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 24px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.public-site-shell .storefront-hero-count span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.public-site-shell .storefront-hero-count .market-tag {
+  border-radius: 4px;
+  background: radial-gradient(circle at 11px 50%, transparent 3.5px, var(--ocre) 4px);
+  color: #3a0817;
+  padding: 7px 14px 7px 24px;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  font-size: 16px;
+  font-weight: 800;
+  transform: rotate(-3deg);
+}
+
+.storefront-hero-photos {
+  position: absolute;
+  top: 50%;
+  right: 48px;
+  width: 380px;
+  height: 240px;
+  transform: translateY(-50%);
+}
+
+.storefront-hero-photos img {
+  position: absolute;
+  top: 0;
+  width: 170px;
+  height: 210px;
+  border: 5px solid #fff;
+  border-radius: 20px;
+  object-fit: cover;
+  box-shadow: 0 18px 36px rgba(30, 3, 12, 0.4);
+}
+
+.storefront-hero-photos img:nth-child(1) {
+  left: 0;
+  transform: rotate(-8deg) translateY(20px);
+}
+
+.storefront-hero-photos img:nth-child(2) {
+  z-index: 2;
+  left: 105px;
+  transform: rotate(3deg);
+}
+
+.storefront-hero-photos img:nth-child(3) {
+  left: 210px;
+  transform: rotate(10deg) translateY(26px);
+}
+
+/* ---------- Fiche produit ---------- */
+.public-site-shell .product-detail-price {
+  color: #8a1538;
+  font-size: clamp(30px, 3vw, 40px);
+}
+
+.product-trust {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 26px 0 0;
+  border-radius: 18px;
+  background: var(--ocre-soft);
+  padding: 16px;
+  list-style: none;
+}
+
+.product-trust li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #3a0817;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.product-trust svg {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #8a1538;
+  color: var(--ocre);
+  padding: 9px;
+}
+
+.product-related {
+  margin-top: 88px;
+}
+
+/* ---------- Missions : tableau d'affichage ---------- */
+.public-site-shell .jobs-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: 48px;
+  margin-bottom: 36px;
+  border-radius: 28px;
+  padding: 52px 56px 62px;
+}
+
+.jobs-hero-copy .public-primary-button {
+  display: inline-flex;
+  width: auto;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.jobs-hero-board {
+  position: relative;
+  border-radius: 20px;
+  background: #fff;
+  color: #141414;
+  padding: 34px 26px 24px;
+  box-shadow: 0 24px 48px rgba(30, 3, 12, 0.35);
+  transform: rotate(1.5deg);
+}
+
+/* La punaise de l'affiche */
+.jobs-hero-board::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: var(--ocre);
+  box-shadow: 0 4px 10px rgba(30, 3, 12, 0.35);
+  transform: translateX(-50%);
+}
+
+.jobs-hero-board .market-tag {
+  display: inline-block;
+  margin-bottom: 18px;
+  border-radius: 4px;
+  background: radial-gradient(circle at 11px 50%, transparent 3.5px, var(--ocre) 4px);
+  color: #3a0817;
+  padding: 8px 16px 8px 26px;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  font-size: 18px;
+  font-weight: 800;
+  transform: rotate(-3deg);
+}
+
+.jobs-hero-board ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jobs-hero-board button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  border-bottom: 1px dashed var(--line);
+  background: transparent;
+  color: #141414;
+  cursor: pointer;
+  padding: 10px 4px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.jobs-hero-board button b {
+  display: grid;
+  min-width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--rose-2);
+  color: #8a1538;
+  font-size: 14px;
+}
+
+.jobs-hero-board button.is-active,
+.jobs-hero-board button:hover {
+  color: #8a1538;
+}
+
+.jobs-hero-board button.is-active b {
+  background: #8a1538;
+  color: #fff;
+}
+
+.public-site-shell .opportunity-type-pills button.is-active {
+  border-color: #8a1538;
+  background: #8a1538;
+  color: #fff;
+}
+
+/* Détail d'une mission : les étapes */
+.mission-steps {
+  margin-top: 72px;
+}
+
+.public-site-shell .mission-steps h2 {
+  margin: 0 0 28px;
+  color: #8a1538;
+  font-size: clamp(30px, 3vw, 44px);
+}
+
+.mission-steps .home-sell-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.mission-steps .home-sell-steps li {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  padding: 20px;
+}
+
+/* ---------- À propos ---------- */
+.public-site-shell .about-page {
+  overflow-y: visible;
+}
+
+.about-page .ab-hero {
+  padding: 72px 0 84px;
+}
+
+.ab-hero-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: min(1320px, calc(100% - 48px));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 64px;
+  margin: 0 auto;
+}
+
+.ab-hero-photos {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ab-hero-photos img {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 5px solid #fff;
+  border-radius: 22px;
+  object-fit: cover;
+  box-shadow: 0 18px 36px rgba(30, 3, 12, 0.4);
+  transform: rotate(-3deg);
+}
+
+.ab-hero-photos img:nth-child(2),
+.ab-hero-photos img:nth-child(3) {
+  transform: rotate(3deg) translateY(16px);
+}
+
+.ab-hero-photos .ab-badge {
+  top: 50%;
+  bottom: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.about-page .ab-wordband {
+  margin-top: 56px;
+}
+
+.ab-intro,
+.ab-pillars,
+.ab-duo,
+.ab-commitments {
+  width: min(1320px, calc(100% - 48px));
+  margin: 88px auto 0;
+}
+
+.ab-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  align-items: center;
+  gap: 56px;
+}
+
+.about-page :is(.ab-intro, .ab-pillars, .ab-commitments) h2 {
+  margin: 0 0 22px;
+  color: #8a1538;
+  font-size: clamp(34px, 3.6vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+.ab-intro-copy p {
+  max-width: 62ch;
+  color: #4a3a40;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.ab-ambition {
+  display: grid;
+  gap: 12px;
+  border-radius: 28px;
+  background-color: var(--ocre);
+  background-image: url("/motifs/bogolan-bordeaux.svg");
+  background-size: 200px 200px;
+  color: #3a0817;
+  padding: 36px;
+  transform: rotate(1.5deg);
+}
+
+.ab-ambition span {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ab-ambition strong {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.ab-ambition i {
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.ab-pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.public-site-shell .ab-pillar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fff;
+  color: #141414;
+  padding: 28px;
+  text-decoration: none;
+  transition: border-color 200ms, box-shadow 200ms;
+}
+
+.ab-pillar .door-icon {
+  margin-bottom: 8px;
+}
+
+.ab-pillar strong {
+  color: #8a1538;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.ab-pillar > span:not(.door-icon) {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.ab-pillar .door-arrow {
+  position: absolute;
+  top: 28px;
+  right: 28px;
+}
+
+@media (hover: hover) {
+  .public-site-shell .ab-pillar:hover {
+    border-color: #8a1538;
+    box-shadow: 0 14px 34px rgba(138, 21, 56, 0.12);
+  }
+}
+
+.ab-duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.about-page :is(.ab-mission, .ab-vision) {
+  border-radius: 28px;
+  padding: 44px 44px 52px;
+}
+
+.about-page .ab-vision {
+  background-color: var(--ocre);
+  background-image: url("/motifs/bogolan-bordeaux.svg");
+  background-size: 200px 200px;
+  color: #3a0817;
+}
+
+.about-page :is(.ab-mission, .ab-vision) span {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.about-page :is(.ab-mission, .ab-vision) h2 {
+  margin: 10px 0 16px;
+  color: inherit;
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.about-page .ab-mission p {
+  color: #f6dfe6;
+}
+
+.about-page :is(.ab-mission, .ab-vision) p {
+  max-width: 44ch;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.ab-commitments .home-sell-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ab-commitments .home-sell-steps li {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  padding: 22px;
+}
+
+.about-page .ab-join {
+  margin-top: 96px;
+}
+
+@media (max-width: 1100px) {
+  .public-site-shell .storefront-hero {
+    padding-right: 52px;
+  }
+
+  .storefront-hero-photos {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .public-site-shell :is(.market-hero, .jobs-hero),
+  .ab-hero-inner,
+  .ab-intro,
+  .ab-duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .public-site-shell :is(.market-hero, .jobs-hero) {
+    padding: 36px 24px 44px;
+  }
+
+  .market-ribbon {
+    padding: 16px 24px;
+  }
+
+  .ab-pillar-grid,
+  .mission-steps .home-sell-steps,
+  .ab-commitments .home-sell-steps,
+  .product-trust {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-fan {
+    display: none;
+  }
+}
+
+.public-site-shell main.about-page {
+  overflow-x: clip;
+}
+
+/* À propos : l'équipe sur le fond rosé, titre bordeaux, sans décor circulaire */
+.about-page .team-section {
+  background: transparent;
+}
+
+.about-page .team-section::before,
+.about-page .team-section::after,
+.about-page .team-section-inner::before,
+.about-page .team-section-inner::after {
+  display: none;
+}
+
+.about-page .team-heading h2 {
+  color: #8a1538;
+  font-weight: 800;
+}
+
+.about-page .team-eyebrow {
+  color: var(--ocre-deep);
+}
+
+.about-page .team-empty {
+  border-left-color: var(--ocre);
+  background: #fff;
+}
+
+/* Détail d'une mission : la bande passe derrière les étapes, pas derrière le texte */
+.public-site-shell main.opportunity-detail-page::after {
+  top: auto;
+  bottom: 40px;
+  height: 260px;
+}
+
+.public-site-shell main.opportunity-detail-page::before {
+  display: none;
+}
+
+/* =========================================================
+ * Aide et Conditions : bandeau tissé avec un encadré propre à chaque page
+ * ========================================================= */
+.public-site-shell .support-hero,
+.public-site-shell .checkout-heading {
+  position: relative;
+  overflow: hidden;
+  background-color: #8a1538;
+  background-image:
+    linear-gradient(90deg, #8a1538 0%, rgba(138, 21, 56, 0.9) 34%, rgba(138, 21, 56, 0) 74%),
+    var(--pagne),
+    url("/motifs/bogolan-clair.svg");
+  background-position: 0 0, left bottom, 0 0;
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 10px, 220px 220px;
+  color: #fff;
+}
+
+.public-site-shell .support-hero {
+  display: grid;
+  width: min(1320px, calc(100% - 48px));
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: 48px;
+  margin: 40px auto 0;
+  border-radius: 28px;
+  padding: 52px 56px 62px;
+}
+
+.public-site-shell .support-hero h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(40px, 4.6vw, 68px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+}
+
+.public-site-shell .support-hero h1::after {
+  content: "";
+  display: block;
+  width: 88px;
+  height: 6px;
+  margin-top: 22px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+.public-site-shell .support-hero p {
+  max-width: 44ch;
+  margin: 20px 0 26px;
+  color: #f6dfe6;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.public-site-shell .support-search {
+  display: flex;
+  max-width: 480px;
+  height: 58px;
+  align-items: center;
+  gap: 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #8a1538;
+  padding: 0 22px;
+  box-shadow: 0 14px 30px rgba(30, 3, 12, 0.3);
+}
+
+.public-site-shell .support-search input {
+  font-size: 17px;
+}
+
+/* Les deux encadrés : une affiche blanche épinglée */
+.support-shortcuts,
+.support-facts {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  border-radius: 20px;
+  background: #fff;
+  color: #141414;
+  padding: 34px 24px 22px;
+  box-shadow: 0 24px 48px rgba(30, 3, 12, 0.35);
+  transform: rotate(1.5deg);
+}
+
+.support-shortcuts::before,
+.support-facts::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: var(--ocre);
+  box-shadow: 0 4px 10px rgba(30, 3, 12, 0.35);
+  transform: translateX(-50%);
+}
+
+:is(.support-shortcuts, .support-facts) .market-tag {
+  justify-self: start;
+  margin-bottom: 6px;
+  border-radius: 4px;
+  background: radial-gradient(circle at 11px 50%, transparent 3.5px, var(--ocre) 4px);
+  color: #3a0817;
+  padding: 7px 16px 7px 26px;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  font-size: 16px;
+  font-weight: 800;
+  transform: rotate(-3deg);
+}
+
+.public-site-shell .support-shortcuts a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 14px;
+  color: #141414;
+  padding: 8px;
+  text-decoration: none;
+  transition: background-color 200ms;
+}
+
+.support-shortcuts .door-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+}
+
+.support-shortcuts a > span:nth-child(2) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.support-shortcuts b {
+  color: #8a1538;
+  font-size: 17px;
+}
+
+.support-shortcuts small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.support-shortcuts a > svg {
+  color: #8a1538;
+}
+
+@media (hover: hover) {
+  .public-site-shell .support-shortcuts a:hover {
+    background: var(--rose);
+  }
+}
+
+.support-facts dl {
+  display: grid;
+  margin: 0;
+}
+
+.support-facts dl div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed var(--line);
+  padding: 12px 4px;
+}
+
+.support-facts dt {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.support-facts dd {
+  margin: 0;
+  color: #8a1538;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+/* Corps des pages d'aide */
+.public-site-shell .support-body {
+  width: min(1320px, calc(100% - 48px));
+  margin: 40px auto 0;
+}
+
+.public-site-shell .support-tabs button.is-active {
+  border-color: #8a1538;
+  background: #8a1538;
+  color: #fff;
+}
+
+.public-site-shell .support-faq-item {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.public-site-shell .support-faq-item summary svg {
+  color: #8a1538;
+}
+
+.public-site-shell .support-empty {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+}
+
+/* Contact du support : panneau or tissé */
+.public-site-shell .support-contact {
+  border: 0;
+  border-radius: 28px;
+  background-color: var(--ocre);
+  background-image: url("/motifs/bogolan-bordeaux.svg");
+  background-size: 200px 200px;
+  color: #3a0817;
+  padding: 32px 36px;
+}
+
+.public-site-shell .support-contact h2 {
+  color: #3a0817;
+  font-weight: 800;
+}
+
+.public-site-shell .support-contact p {
+  color: #5b2a36;
+}
+
+.public-site-shell .support-contact-icon {
+  background: #8a1538;
+  color: var(--ocre);
+}
+
+.public-site-shell .support-contact .public-secondary-button {
+  border-color: #8a1538;
+  background: #fff;
+  color: #8a1538;
+}
+
+/* Conditions : sommaire épinglé, numéros dans des ronds bordeaux */
+.public-site-shell .conditions-toc {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.public-site-shell .conditions-toc a span {
+  color: var(--ocre-deep);
+  font-weight: 800;
+}
+
+.public-site-shell .conditions-toc a:hover {
+  color: #8a1538;
+}
+
+.public-site-shell .conditions-article {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.public-site-shell .conditions-article-index {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 50%;
+  background: #8a1538;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.public-site-shell .conditions-article h2 {
+  color: #8a1538;
+  font-weight: 800;
+}
+
+/* =========================================================
+ * Panier, paiement, achats
+ * ========================================================= */
+.public-site-shell .public-page-heading .heading-tag,
+.public-site-shell .checkout-heading .heading-tag {
+  flex: 0 0 auto;
+  border-radius: 4px;
+  background: radial-gradient(circle at 11px 50%, transparent 3.5px, var(--ocre) 4px);
+  color: #3a0817;
+  padding: 9px 18px 9px 28px;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  font-size: 18px;
+  font-weight: 800;
+  transform: rotate(-3deg);
+}
+
+/* Le ticket de caisse : bords dentelés, pointillés, total sur étiquette */
+.public-site-shell .order-ticket {
+  position: relative;
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  background: #fff;
+  padding: 30px 28px 40px;
+  box-shadow: 0 18px 40px rgba(58, 8, 23, 0.1);
+  -webkit-mask:
+    radial-gradient(circle 9px at 50% 100%, transparent 98%, #000) 0 100% / 22px 100% repeat-x;
+  mask:
+    radial-gradient(circle 9px at 50% 100%, transparent 98%, #000) 0 100% / 22px 100% repeat-x;
+}
+
+.public-site-shell .order-ticket h2 {
+  margin: 0 0 18px;
+  border-bottom: 2px dashed var(--line);
+  color: #8a1538;
+  padding-bottom: 16px;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.public-site-shell .order-ticket :is(.cart-summary-row, .checkout-order-line) {
+  border-bottom: 1px dashed var(--line);
+}
+
+.public-site-shell .order-ticket :is(.cart-summary-total, .checkout-summary-total) {
+  align-items: center;
+  border-top: 2px dashed var(--line);
+}
+
+.public-site-shell .order-ticket :is(.cart-summary-total, .checkout-summary-total) strong {
+  border-radius: 4px;
+  background: radial-gradient(circle at 11px 50%, transparent 3.5px, var(--ocre) 4px);
+  color: #3a0817;
+  padding: 7px 14px 7px 24px;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.ticket-trust {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  color: #5b2a36;
+  font-size: 14px;
+  font-weight: 600;
+  list-style: none;
+}
+
+.ticket-trust li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ticket-trust svg {
+  color: #8a1538;
+}
+
+.public-site-shell .cart-line {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.public-site-shell .cart-line img {
+  border-radius: 14px;
+}
+
+.cart-suggestions {
+  margin-top: 24px;
+}
+
+/* Paiement : bandeau tissé, étapes en or, sections numérotées */
+.public-site-shell .checkout-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 36px;
+  border-radius: 28px;
+  padding: 44px 52px 54px;
+}
+
+.public-site-shell .checkout-heading h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(36px, 4vw, 56px);
+  line-height: 1;
+}
+
+.public-site-shell .checkout-heading h1::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 5px;
+  margin-top: 18px;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+.public-site-shell .checkout-heading p {
+  margin: 16px 0 0;
+  color: #f6dfe6;
+  font-size: 17px;
+}
+
+.public-site-shell .checkout-stepper {
+  color: #f6dfe6;
+}
+
+.public-site-shell .checkout-stepper span {
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-weight: 700;
+}
+
+.public-site-shell .checkout-stepper .is-active {
+  background: var(--ocre);
+  color: #3a0817;
+}
+
+.public-site-shell .checkout-stepper .is-done {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.public-site-shell .checkout-section {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.public-site-shell .checkout-section-title > span {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #8a1538;
+  color: #fff;
+  font-weight: 800;
+}
+
+/* Achats : référence sur étiquette, carte claire */
+.public-site-shell .purchase-card {
+  border: 1px solid var(--line);
+  border-left: 6px solid #8a1538;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.purchase-ref {
+  display: inline-block;
+  margin-bottom: 8px;
+  border-radius: 999px;
+  background: var(--rose-2);
+  color: #8a1538;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.public-site-shell .purchase-status {
+  border-radius: 999px;
+  background: var(--ocre-soft);
+  color: #8a5a0c;
+  padding: 4px 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .public-site-shell .support-hero,
+  .public-site-shell .checkout-heading {
+    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 36px 24px 44px;
+  }
+}
+
+/* =========================================================
+ * Catalogue encore vide : la page reste pleine
+ * ========================================================= */
+.hero-showcase.is-photos .showcase-item {
+  display: block;
+}
+
+.stall-soon {
+  display: flex;
+  min-height: 96px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  background: var(--rose);
+  color: #8a1538;
+  padding: 16px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.public-site-shell .jobs-hero .jobs-board-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Images de l'admin souvent détourées (PNG transparents) : fond clair, image entière */
+.hero-showcase.is-photos .showcase-item {
+  background: var(--rose);
+}
+
+.hero-showcase.is-photos .showcase-item img {
+  object-fit: contain;
+  padding: 18px;
+}
+
+/* =========================================================
+ * À propos : l'équipe en portraits ronds, membres en alternance
+ * ========================================================= */
+.about-page .team-section-inner {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.about-page .team-heading {
+  display: block;
+  margin-bottom: 56px;
+  text-align: center;
+}
+
+.about-page .team-heading h2 {
+  margin: 0;
+  font-size: clamp(34px, 3.6vw, 52px);
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+.about-page .team-heading h2::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 6px;
+  margin: 20px auto 0;
+  border-radius: 999px;
+  background: var(--ocre);
+}
+
+.about-page .team-heading p {
+  max-width: 48ch;
+  margin: 18px auto 0;
+  color: #4a3a40;
+  font-size: 18px;
+}
+
+.team-members {
+  display: grid;
+  gap: 72px;
+}
+
+.team-member {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: center;
+  gap: 56px;
+}
+
+/* Un membre sur deux : portrait à droite */
+.team-member:nth-child(even) {
+  grid-template-columns: minmax(0, 1fr) 280px;
+}
+
+.team-member:nth-child(even) .team-portrait {
+  order: 2;
+}
+
+.team-portrait {
+  position: relative;
+  display: grid;
+  width: 280px;
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border: 6px solid var(--ocre);
+  border-radius: 50%;
+  background-color: #8a1538;
+  background-image: url("/motifs/bogolan-clair.svg");
+  background-size: 160px 160px;
+  box-shadow: 0 0 0 10px var(--rose), 0 0 0 14px #8a1538, 0 24px 48px rgba(58, 8, 23, 0.25);
+}
+
+.team-portrait-initials {
+  color: var(--ocre);
+  font-size: 72px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.team-portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 500ms var(--ease-out), transform 700ms var(--ease-out);
+}
+
+.team-portrait.is-loaded img {
+  opacity: 1;
+  transform: none;
+}
+
+/* Tant que la photo charge, les initiales respirent doucement */
+@media (prefers-reduced-motion: no-preference) {
+  .team-portrait:not(.is-loaded) .team-portrait-initials {
+    animation: team-wait 1.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes team-wait {
+    to {
+      opacity: 0.45;
+    }
+  }
+}
+
+.public-site-shell .team-member-role {
+  display: inline-block;
+  border-radius: 4px;
+  background: radial-gradient(circle at 11px 50%, transparent 3.5px, var(--ocre) 4px);
+  color: #3a0817;
+  padding: 7px 16px 7px 26px;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  font-size: 15px;
+  font-weight: 800;
+  transform: rotate(-3deg);
+}
+
+.about-page .team-member h3 {
+  margin: 16px 0 18px;
+  color: #8a1538;
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+.team-member-copy p {
+  max-width: 60ch;
+  margin: 0 0 14px;
+  color: #4a3a40;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+/* Première phrase en citation, guillemet or */
+.team-member-copy .team-member-lead {
+  position: relative;
+  padding-left: 28px;
+  border-left: 4px solid var(--ocre);
+  color: #2a1a20;
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+.team-member-more {
+  border: 0;
+  background: transparent;
+  color: #8a1538;
+  cursor: pointer;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+html[data-theme="dark"] .team-member-copy p {
+  color: #e7d6dc;
+}
+
+@media (max-width: 800px) {
+  .team-member,
+  .team-member:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 28px;
+    text-align: center;
+  }
+
+  .team-member:nth-child(even) .team-portrait {
+    order: 0;
+  }
+
+  .team-portrait {
+    width: 220px;
+  }
+
+  .team-member-copy .team-member-lead {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+.about-page .team-heading h2,
+.about-page .team-heading p {
+  max-width: none;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+/* Pas de bande de motif derrière les textes de l'équipe */
+.public-site-shell main.about-page::before {
+  display: none;
+}

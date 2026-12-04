@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown, FileText, LifeBuoy, Mail, MessageCircle, Search } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, ChevronDown, FileText, LifeBuoy, Mail, MessageCircle, Package, Search, Store } from "lucide-react";
 import { PublicFooter } from "./PublicPages";
 import { ContactEmail } from "../components/ContactEmail";
 import { getHelpCategories, type HelpCategory } from "../lib/help-service";
@@ -68,8 +68,8 @@ const CONDITIONS: Article[] = [
   ] },
 ];
 
-function SupportHero({ kicker, title, copy, children }: { kicker: string; title: string; copy: string; children?: ReactNode }) {
-  return <section className="marketplace-hero support-hero"><div className="marketplace-hero-pattern" aria-hidden="true"><span>✳</span><span>◈</span><span>◎</span></div><div className="support-hero-copy"><span className="marketplace-hero-kicker">{kicker}</span><h1>{title}</h1><p>{copy}</p>{children}</div><span className="marketplace-hero-mark" aria-hidden="true">O</span></section>;
+function SupportHero({ title, copy, children, aside }: { title: string; copy: string; children?: ReactNode; aside?: ReactNode }) {
+  return <section className="support-hero"><div className="support-hero-copy"><h1>{title}</h1><p>{copy}</p>{children}</div>{aside}</section>;
 }
 
 function SupportContact({ title, copy, secondary }: { title: string; copy: string; secondary: { to: string; label: string } }) {
@@ -99,7 +99,7 @@ export function HelpPage() {
   }, [categories, query, active]);
 
   return <><main className="support-page">
-    <SupportHero kicker="CENTRE D’AIDE ORION" title="Comment pouvons-nous t’aider ?" copy="Trouve une réponse rapide, ou écris-nous directement.">
+    <SupportHero title="Comment pouvons-nous t’aider ?" copy="Trouve une réponse rapide, ou écris-nous directement." aside={<nav className="support-shortcuts" aria-label="Accès rapides"><strong className="market-tag">Accès rapides</strong><Link to="/purchases"><span className="door-icon"><Package size={22} aria-hidden="true" /></span><span><b>Suivre ma commande</b><small>Mes achats et leur statut</small></span><ArrowRight size={18} aria-hidden="true" /></Link><Link to="/register"><span className="door-icon"><Store size={22} aria-hidden="true" /></span><span><b>Ouvrir ma boutique</b><small>Vendre sur Orion</small></span><ArrowRight size={18} aria-hidden="true" /></Link><Link to="/opportunities"><span className="door-icon"><BriefcaseBusiness size={22} aria-hidden="true" /></span><span><b>Trouver une mission</b><small>Le tableau des missions</small></span><ArrowRight size={18} aria-hidden="true" /></Link></nav>}>
       <label className="support-search"><Search size={17} /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Paiement, commande, boutique, compte…" aria-label="Rechercher dans l’aide" /></label>
     </SupportHero>
     <div className="support-body">
@@ -121,7 +121,7 @@ export function HelpPage() {
 
 export function ConditionsPage() {
   return <><main className="support-page">
-    <SupportHero kicker="CONDITIONS D’UTILISATION" title="Les règles d’Orion" copy={`Dernière mise à jour : ${CONDITIONS_LAST_UPDATE}. Elles protègent les acheteurs, les commerçants et la plateforme.`} />
+    <SupportHero title="Les règles d’Orion" copy="Elles protègent les acheteurs, les commerçants et la plateforme. Lis-les une fois : elles tiennent en quelques minutes." aside={<aside className="support-facts" aria-label="En bref"><strong className="market-tag">Mise à jour : {CONDITIONS_LAST_UPDATE}</strong><dl><div><dt>Articles</dt><dd>{CONDITIONS.length}</dd></div><div><dt>Droit applicable</dt><dd>Togolais</dd></div><div><dt>Tribunaux</dt><dd>Lomé</dd></div></dl></aside>} />
     <div className="support-body">
     <div className="conditions-layout">
       <nav className="conditions-toc" aria-label="Sommaire"><div className="conditions-toc-heading"><FileText size={15} /><strong>Sommaire</strong></div><ol>{CONDITIONS.map((article, index) => <li key={article.id}><a href={`#${article.id}`}><span>{String(index + 1).padStart(2, "0")}</span>{article.title}</a></li>)}</ol></nav>
