@@ -303,7 +303,8 @@ export function HomePage() {
   const [heroSlots, setHeroSlots] = useState<number[]>([0, 1, 2]);
   const [heroPaused, setHeroPaused] = useState(false);
   const heroProducts = heroSlots.map((index) => heroPool[index]).filter((product): product is Product => Boolean(product));
-  const openMissions = missions.filter((mission) => !mission.statut || mission.statut === "OUVERTE");
+  // Le serveur écrit le statut en minuscules (« ouverte ») : comparaison sans tenir compte de la casse
+  const openMissions = missions.filter((mission) => !mission.statut || mission.statut.toLowerCase() === "ouverte");
   const selection = [...catalog.filter((product) => product.featured), ...catalog.filter((product) => !product.featured)].slice(0, 8);
   const sellerPhotos = catalog.slice(3, 7);
   const categories = useMemo(() => {
