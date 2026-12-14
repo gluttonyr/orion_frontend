@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -1404,7 +1404,7 @@ function AdminSettingsView() {
       setSettings(siteSettings);
       setMerchants(merchantList);
       setSelectedProducts(carouselProducts);
-    }).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Impossible de charger les r?glages du site."));
+    }).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Impossible de charger les réglages du site."));
   }, [session?.token]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -1415,16 +1415,19 @@ function AdminSettingsView() {
       const nextSettings = await saveSiteSettings(session.token, heroFiles, settings.heroImages, selectedProducts.map((product) => product.id));
       setSettings(nextSettings);
       setHeroFiles([]); setImagesChanged(false);
-      setMessage("La s?lection de la page d?accueil a ?t? enregistr?e.");
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "Impossible d?enregistrer les r?glages."); }
+      setMessage("Les réglages de la page d’accueil ont été enregistrés.");
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Impossible d’enregistrer les réglages."); }
     finally { setSaving(false); }
   };
 
-  const heroPreview = useMemo(() => [
-    ...(settings?.heroImages ?? []).map((file) => getUploadUrl(file)),
-    ...heroFiles.map((file) => URL.createObjectURL(file)),
-  ], [heroFiles, settings?.heroImages]);
-  useEffect(() => () => heroPreview.filter((src) => src.startsWith("blob:")).forEach((src) => URL.revokeObjectURL(src)), [heroPreview]);
+  // Aperçus des fichiers choisis : créés et libérés dans le même effet (sûr aussi en StrictMode).
+  const [heroFileUrls, setHeroFileUrls] = useState<string[]>([]);
+  useEffect(() => {
+    const urls = heroFiles.map((file) => URL.createObjectURL(file));
+    setHeroFileUrls(urls);
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, [heroFiles]);
+  const heroPreview = [...(settings?.heroImages ?? []).map((file) => getUploadUrl(file)), ...heroFileUrls];
 
   const heroCount = settings?.heroImages.length ?? 0;
   const heroRemaining = Math.max(0, 3 - heroCount - heroFiles.length);
@@ -1464,7 +1467,13 @@ function AdminSettingsView() {
     <form className="admin-settings-form" onSubmit={submit}>
       <section className="panel admin-image-panel">
         <div className="panel-heading"><div><span className="public-kicker">Bannière d’événements</span><h2>Affiches de l’accueil</h2></div><span>{heroCount + heroFiles.length}/3 images</span></div>
-        <label className="admin-image-picker"><ImagePlus size={18} /><span>{heroRemaining ? `Ajouter des images (maximum ${heroRemaining} de plus)` : "Limite de 3 images atteinte"}</span><input type="file" accept="image/*" multiple disabled={!heroRemaining} onChange={(event) => { setHeroFiles((current) => [...current, ...Array.from(event.target.files ?? []).slice(0, heroRemaining)]); event.currentTarget.value = ""; }} /></label>
+        <label className="admin-image-picker"><ImagePlus size={18} /><span>{heroRemaining ? `Ajouter des images (maximum ${heroRemaining} de plus)` : "Limite de 3 images atteinte"}</span><input type="file" accept="image/*" multiple disabled={!heroRemaining} onChange={(event) => {
+          // Copier les fichiers AVANT de vider le champ : la FileList est vivante et se vide avec lui.
+          const picked = Array.from(event.currentTarget.files ?? []).slice(0, heroRemaining);
+          event.currentTarget.value = "";
+          if (picked.length) { setHeroFiles((current) => [...current, ...picked].slice(0, 3 - heroCount)); setMessage(""); }
+        }} /></label>
+        {heroFiles.length ? <p className="admin-image-pending" role="status">{heroFiles.length} nouvelle{heroFiles.length > 1 ? "s" : ""} image{heroFiles.length > 1 ? "s" : ""} sélectionnée{heroFiles.length > 1 ? "s" : ""} : {heroFiles.map((file) => file.name).join(", ")}. Cliquez sur « Enregistrer les réglages » pour les publier.</p> : null}
         <div className="admin-image-grid">{heroPreview.map((src, index) => <div className="admin-image-preview-item" key={`${src}-${index}`}><img src={src} alt={`Visuel d’en-tête ${index + 1}`} /><button type="button" aria-label={`Retirer l’image d’en-tête ${index + 1}`} onClick={() => removeHeroImage(index)}><Trash2 size={15} /></button></div>)}</div>
         <p>Les affiches défilent sous la bande de produits de l’accueil. Format large conseillé : 1600 × 450 px. Retirez une affiche avec la corbeille, puis enregistrez pour appliquer le changement.</p>
       </section>

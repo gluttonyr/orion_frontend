@@ -2135,6 +2135,7 @@ html[data-theme="dark"] .app-frame textarea { background-color: #20232b; border-
 .admin-image-panel > p { margin: 12px 0 0; color: #757b92; font-size: 13px; }
 .admin-image-picker { display: inline-flex; width: fit-content; align-items: center; gap: 9px; border: 1px solid #dbdce1; border-radius: 9px; background: var(--surface); padding: 10px 13px; color: #6d233d; font-size: 13px; font-weight: 700; cursor: pointer; }
 .admin-image-picker input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+.admin-image-pending { margin: 10px 0 0; border-radius: 10px; background: #fbf1e0; color: #6b4a12; padding: 9px 12px; font-size: 13px; font-weight: 600; }
 .admin-image-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 .admin-carousel-preview { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .admin-image-grid img { width: 100%; height: 145px; border-radius: 9px; background: #e9ebf0; object-fit: cover; }
