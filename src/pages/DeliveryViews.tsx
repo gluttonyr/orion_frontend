@@ -463,7 +463,8 @@ function DeliveryGridPanel() {
   const setTranche = (index: number, key: "jusquaKm" | "jour" | "nuit", value: string) =>
     update({ tranches: grid.tranches.map((row, i) => i === index ? { ...row, [key]: num(value) } : row) });
   const last = grid.tranches[grid.tranches.length - 1];
-  const example = (km: number, night: boolean) => {
+  const example = (distance: number, night: boolean) => {
+    const km = Math.round(distance);
     const slot = night ? "nuit" : "jour";
     const row = grid.tranches.find((item) => km <= item.jusquaKm);
     const service = row ? row[slot] : last ? last[slot] + Math.ceil(km - last.jusquaKm) * grid.parKmAuDela[slot] : NaN;
@@ -479,7 +480,7 @@ function DeliveryGridPanel() {
   };
   const field = (value: number) => (Number.isFinite(value) ? String(value) : "");
   return <form className="panel dl-form dl-grid-form" onSubmit={submit}>
-    <div className="panel-heading"><div><span className="public-kicker">Prix de livraison</span><h2>Grille des services</h2><p className="dl-hint">Ce que touche le service de livraison selon la distance par la route. La part Orion s’ajoute au prix payé par le client.</p></div></div>
+    <div className="panel-heading"><div><span className="public-kicker">Prix de livraison</span><h2>Grille des services</h2><p className="dl-hint">Ce que touche le service de livraison selon la distance par la route, arrondie au km le plus proche. La part Orion s’ajoute au prix payé par le client.</p></div></div>
     {grid.provisoire ? <p className="delivery-quote is-error" role="status">Grille provisoire : remplacez-la par la vraie grille des services avant d’ouvrir la livraison.</p> : null}
     <table className="dl-grid-table">
       <thead><tr><th scope="col">Jusqu’à (km)</th><th scope="col">Jour (F)</th><th scope="col">Nuit (F)</th><th scope="col"><span className="sr-only">Retirer</span></th></tr></thead>
