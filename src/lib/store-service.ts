@@ -8,6 +8,8 @@ export type StoreRecord = {
   location?: string;
   address?: string;
   logo?: string;
+  latitude?: number | null;
+  longitude?: number | null;
   active?: boolean;
   proprietaireId?: number;
   dateCreation?: string;

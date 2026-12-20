@@ -11,8 +11,10 @@ export async function createFedaPayPayment(payload: {
   produitIds: number[];
   quantites: number[];
   platform: 'web';
-  adresseLivraison: string;
+  adresseLivraison?: string;
   modeLivraison?: 'retrait' | 'livraison';
+  latitude?: number;
+  longitude?: number;
   liveSessionId?: number;
 }, token: string) {
   return apiRequest<{ payment_url: string; reference: string; venteId: number }>(

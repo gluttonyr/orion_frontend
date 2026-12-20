@@ -2825,3 +2825,34 @@ html[data-theme="dark"] .app-frame :is(.dl-kpi > strong, .dl-card header strong,
 .purchase-card > div.dl-customer:last-child strong { color: #3a3d4a; font-family: inherit; font-size: 14px; font-weight: 800; }
 .purchase-card > div.dl-customer:last-child .dl-customer-code strong { color: #8a1538; font-size: 15px; }
 .dl-customer-code > div { min-width: 0; }
+
+/* ---- Choix d'un point sur la carte (livraison, boutique) */
+.map-picker { display: grid; gap: 8px; min-width: 0; }
+.map-picker-search gmp-place-autocomplete { width: 100%; color-scheme: light; }
+.map-picker-frame { position: relative; height: 280px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--rose-2); }
+.map-picker-map { position: absolute; inset: 0; }
+.map-picker-pin { position: absolute; left: 50%; top: 50%; color: var(--bordeaux); transform: translate(-50%, -100%); transition: transform 160ms var(--ease-out); pointer-events: none; filter: drop-shadow(0 3px 3px rgb(58 8 23 / 0.35)); }
+.map-picker-pin svg { fill: #fff; }
+.map-picker-pin::after { content: ""; position: absolute; left: 50%; bottom: -3px; width: 8px; height: 4px; border-radius: 50%; background: rgb(58 8 23 / 0.35); transform: translateX(-50%); }
+.map-picker-pin.is-moving { transform: translate(-50%, calc(-100% - 10px)); }
+.map-picker-overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; color: var(--ink-2); font-size: 14px; text-align: center; }
+.map-picker-locate { position: absolute; left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; background: var(--surface); color: var(--bordeaux); padding: 8px 12px; font: inherit; font-size: 13px; font-weight: 700; box-shadow: 0 2px 8px rgb(20 20 20 / 0.18); cursor: pointer; }
+.map-picker-locate:disabled { opacity: 0.7; cursor: progress; }
+.map-picker-locate:focus-visible { outline: 2px solid var(--bordeaux); outline-offset: 2px; }
+.map-picker-hint { color: var(--muted); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .map-picker-pin { transition: none; } }
+
+/* Devis de livraison au paiement */
+.delivery-quote { display: grid; gap: 4px; border-radius: var(--radius-md); background: var(--rose); padding: 10px 12px; font-size: 13px; }
+.delivery-quote strong { color: var(--bordeaux); font-size: 15px; }
+.delivery-quote.is-error { background: #fdecec; color: #9b1c1c; }
+.checkout-delivery-map { display: grid; gap: 8px; min-width: 0; }
+.checkout-field-label { color: #696e85; font-size: 12px; font-weight: 700; }
+.store-map-notice { justify-items: start; margin-bottom: 16px; padding: 14px 16px; }
+.dl-grid-form { margin-top: 24px; }
+.dl-grid-table { width: 100%; max-width: 520px; border-collapse: collapse; }
+.dl-grid-table th { padding: 6px 8px; color: var(--muted); font-size: 12px; font-weight: 700; text-align: left; }
+.dl-grid-table td { padding: 4px 8px 4px 0; }
+.dl-grid-table input, .dl-grid-hours input { width: 100%; min-width: 0; }
+.dl-grid-add { justify-self: start; align-self: flex-start; width: fit-content; }
+.dl-grid-hours { display: grid; grid-template-columns: 1fr auto 1fr auto; align-items: center; gap: 6px; }

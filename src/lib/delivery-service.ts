@@ -15,7 +15,7 @@ export const DELIVERY_STATUS_LABEL: Record<DeliveryStatus, string> = {
   annulee: "Annulée",
 };
 
-export type DeliveryShop = { id: number; nom: string; adresse: string | null; localisation: string | null };
+export type DeliveryShop = { id: number; nom: string; adresse: string | null; localisation: string | null; point?: { latitude: number; longitude: number } | null };
 export type DeliveryRecord = {
   id: number;
   statut: DeliveryStatus;
@@ -99,3 +99,30 @@ export function saveDeliveryService(token: string, fields: { nom: string; teleph
 export const setDeliveryServiceStatus = (token: string, service: DeliveryServiceRecord, statut: "actif" | "suspendu") =>
   saveDeliveryService(token, { nom: service.nom, telephone: service.telephone ?? "", email: service.email ?? "", adresse: service.adresse ?? "", statut }, null, service.id);
 export const createDeliveryManager = (token: string, serviceId: number, body: AccountForm) => apiRequest<{ id: number }>(`/admin/services-livraison/${serviceId}/gestionnaires`, json(token, "POST", body));
+
+/** Prix d'une livraison affiché avant paiement (le paiement le recalcule côté serveur). */
+export type DeliveryQuote = { distanceKm: number; nuit: boolean; fraisService: number; fraisOrion: number; total: number; grilleProvisoire: boolean };
+
+export function getDeliveryQuote(token: string, produitIds: number[], point: { latitude: number; longitude: number }) {
+  return apiRequest<DeliveryQuote>("/livraison/devis", json(token, "POST", { produitIds, ...point }));
+}
+
+/** Grille du service de livraison et part Orion (réglée par l'administration). */
+export type DeliveryGrid = {
+  tranches: Array<{ jusquaKm: number; jour: number; nuit: number }>;
+  parKmAuDela: { jour: number; nuit: number };
+  distanceMaxKm: number;
+  nuitDebut: number;
+  nuitFin: number;
+  fraisOrionJour: number;
+  fraisOrionNuit: number;
+  provisoire: boolean;
+};
+
+export function getDeliveryGrid(token: string) {
+  return apiRequest<DeliveryGrid>("/admin/tarif-livraison", { headers: auth(token) });
+}
+
+export function saveDeliveryGrid(token: string, grid: DeliveryGrid) {
+  return apiRequest<DeliveryGrid>("/admin/tarif-livraison", json(token, "PATCH", grid));
+}

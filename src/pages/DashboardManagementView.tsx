@@ -38,7 +38,7 @@ import { getMyPurchases, type PurchaseRecord } from "../lib/order-service";
 import { getMyDeliveries, type CustomerDelivery } from "../lib/delivery-service";
 import { CustomerDeliveryBlock } from "./DeliveryViews";
 import { createStore, getMyStores, getStoreReports, setStoreActivation, updateStore, type StoreRecord as BackendStoreRecord } from "../lib/store-service";
-import { LocationField } from "../components/LocationField";
+import { MapPointPicker, type MapPoint } from "../components/MapPointPicker";
 import { ContactEmail } from "../components/ContactEmail";
 import { createHelpCategory, createHelpQuestion, deleteHelpCategory, deleteHelpQuestion, getHelpCategories, updateHelpCategory, updateHelpQuestion, type HelpCategory, type HelpQuestion } from "../lib/help-service";
 import { getUploadUrl } from "../lib/api";
@@ -96,6 +96,7 @@ function StoresView() {
   const { session } = useOrion();
   const [stores, setStores] = useState<StoreRecord[]>([]);
   const [loadError, setLoadError] = useState<string>("");
+  const [unplacedStoreId, setUnplacedStoreId] = useState<number | null>(null);
 
   useEffect(() => {
     if (!session?.token) return;
@@ -103,6 +104,7 @@ function StoresView() {
     getMyStores(session.token)
       .then((response: BackendStoreRecord[]) => {
         if (!isMounted) return;
+        setUnplacedStoreId(response.find((store) => store.latitude == null || store.longitude == null)?.id ?? null);
         setStores(response.map((store) => ({
           id: String(store.id),
           name: store.nom,
@@ -122,7 +124,7 @@ function StoresView() {
   }, [session?.token]);
 
   const limitReached = stores.length >= 1;
-  return <div className="management-view"><ManagementHeading eyebrow="COMMERCE" title="Mes boutiques" description="Chaque compte commerçant peut gérer une seule boutique." action={limitReached ? "Limite d’une boutique atteinte" : "Ajouter une boutique"} actionDisabled={limitReached} onAction={() => navigate("/dashboard/stores/add")} />{loadError ? <p className="auth-error">{loadError}</p> : stores.length === 0 ? <div className="store-list-empty"><Store size={22} /><p>Vous n’avez pas encore créé de boutique.</p></div> : <div className="store-management-grid">{stores.map((store) => <article className="store-management-card" key={store.id}><div className={`store-management-art ${store.color}`}>{store.logo ? <img src={store.logo} alt={`Logo de ${store.name}`} /> : <Store size={29} />}<button type="button" aria-label={`Modifier ${store.name}`} onClick={() => navigate(`/dashboard/stores/edit/${store.id}`)}><Edit3 size={15} /></button></div><div className="store-management-copy"><div><span className={`status-pill ${store.status === "Active" ? "status-green" : "status-gold"}`}><Check size={12} /> {store.status}</span><h3>{store.name}</h3><p>{store.category}</p>{store.description ? <p className="store-management-description">{store.description}</p> : null}<span><MapPin size={13} /> {store.address || store.location || "Adresse non renseignée"}</span></div><div className="store-management-stats"><span><strong>{store.products}</strong> produits</span><span><strong>{store.revenue}</strong></span></div></div><button type="button" className="store-manage-link" onClick={() => navigate("/dashboard/products")}>Gérer la boutique <ArrowRight size={15} /></button></article>)}</div>}</div>;
+  return <div className="management-view"><ManagementHeading eyebrow="COMMERCE" title="Mes boutiques" description="Chaque compte commerçant peut gérer une seule boutique." action={limitReached ? "Limite d’une boutique atteinte" : "Ajouter une boutique"} actionDisabled={limitReached} onAction={() => navigate("/dashboard/stores/add")} />{unplacedStoreId ? <div className="delivery-quote store-map-notice" role="status"><strong>Placez votre boutique sur la carte</strong><span>Sans ce point, vos clients ne peuvent pas se faire livrer : seul le retrait en boutique est possible.</span><button type="button" className="button button-dark" onClick={() => navigate(`/dashboard/stores/edit/${unplacedStoreId}`)}>Placer ma boutique</button></div> : null}{loadError ? <p className="auth-error">{loadError}</p> : stores.length === 0 ? <div className="store-list-empty"><Store size={22} /><p>Vous n’avez pas encore créé de boutique.</p></div> : <div className="store-management-grid">{stores.map((store) => <article className="store-management-card" key={store.id}><div className={`store-management-art ${store.color}`}>{store.logo ? <img src={store.logo} alt={`Logo de ${store.name}`} /> : <Store size={29} />}<button type="button" aria-label={`Modifier ${store.name}`} onClick={() => navigate(`/dashboard/stores/edit/${store.id}`)}><Edit3 size={15} /></button></div><div className="store-management-copy"><div><span className={`status-pill ${store.status === "Active" ? "status-green" : "status-gold"}`}><Check size={12} /> {store.status}</span><h3>{store.name}</h3><p>{store.category}</p>{store.description ? <p className="store-management-description">{store.description}</p> : null}<span><MapPin size={13} /> {store.address || store.location || "Adresse non renseignée"}</span></div><div className="store-management-stats"><span><strong>{store.products}</strong> produits</span><span><strong>{store.revenue}</strong></span></div></div><button type="button" className="store-manage-link" onClick={() => navigate("/dashboard/products")}>Gérer la boutique <ArrowRight size={15} /></button></article>)}</div>}</div>;
 }
 // The dashboard is mounted on /dashboard/* and matches paths by hand, so useParams() has no :id; read the last segment.
 function useDashboardRouteId(): string | undefined {
@@ -139,6 +141,7 @@ function StoreFormView({ edit = false }: { edit?: boolean }) {
   const [categoryError, setCategoryError] = useState("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string>("");
+  const [point, setPoint] = useState<MapPoint | null>(null);
   const updateField = (key: keyof typeof form, value: string): void => setForm((current) => ({ ...current, [key]: value }));
 
   useEffect(() => {
@@ -158,7 +161,10 @@ function StoreFormView({ edit = false }: { edit?: boolean }) {
     let isMounted = true;
     getMyStores(session.token).then((rows) => {
       const store = rows.find((row) => row.id === Number(id));
-      if (isMounted && store) setForm({ nom: store.nom, category: store.category ?? "", description: store.description ?? "", address: store.address ?? "", location: store.location ?? "" });
+      if (isMounted && store) {
+        setForm({ nom: store.nom, category: store.category ?? "", description: store.description ?? "", address: store.address ?? "", location: store.location ?? "" });
+        if (store.latitude != null && store.longitude != null) setPoint({ latitude: store.latitude, longitude: store.longitude });
+      }
     }).catch((error: unknown) => { if (isMounted) window.alert(error instanceof Error ? error.message : "Impossible de charger la boutique."); });
     return () => { isMounted = false; };
   }, [edit, id, session?.token]);
@@ -174,7 +180,9 @@ function StoreFormView({ edit = false }: { edit?: boolean }) {
     event.preventDefault();
     try {
       if (!session?.token) throw new Error("Vous devez vous reconnecter avant de créer une boutique.");
-      const payload = { nom: form.nom, category: form.category, description: form.description, address: form.address, location: form.location, logo: logoFile ?? undefined, active: true };
+      if (!point) throw new Error("Placez votre boutique sur la carte : les livreurs partent de ce point.");
+      const location = `https://www.google.com/maps/search/?api=1&query=${point.latitude},${point.longitude}`;
+      const payload = { nom: form.nom, category: form.category, description: form.description, address: form.address, location, latitude: point.latitude, longitude: point.longitude, logo: logoFile ?? undefined, active: true };
       if (edit && id) await updateStore(Number(id), payload, session.token);
       else await createStore(payload, session.token);
       setSaved(true);
@@ -186,7 +194,7 @@ function StoreFormView({ edit = false }: { edit?: boolean }) {
     }
   };
 
-  return <div className="management-view narrow-management-view"><BackButton label="Mes boutiques" /><ManagementHeading eyebrow={edit ? "Modifier une boutique" : "Nouvel espace de vente"} title={edit ? "Modifier la boutique" : "Créer une boutique"} description="Présentez votre activité avec une identité claire et accueillante." /><form className="management-form" onSubmit={submit}><div className="form-card"><div className="form-card-heading"><span className="form-card-icon"><Store size={18} /></span><div><h3>Informations principales</h3><p>Ces informations seront visibles par vos clients.</p></div></div><div className="form-grid"><label>Nom de la boutique<input required value={form.nom} onChange={(event) => updateField("nom", event.target.value)} placeholder="Ex. Atelier Naya" /></label><label>Catégorie<select required value={form.category} onChange={(event) => updateField("category", event.target.value)} disabled={!categories.length}><option value="">{categoryError ? "Erreur de chargement" : "Choisir une catégorie"}</option>{categories.map((category) => <option key={category.id} value={category.nom}>{category.nom}</option>)}</select>{categoryError ? <small className="auth-error">{categoryError}</small> : null}</label><label className="form-full">Description<textarea required value={form.description} onChange={(event) => updateField("description", event.target.value)} placeholder="Racontez ce que vous proposez..." /></label><div className="store-address-location-grid"><label>Adresse<input required value={form.address} onChange={(event) => updateField("address", event.target.value)} placeholder="Rue, quartier, ville" /></label><label>Localisation<LocationField value={form.location} onChange={(value) => updateField("location", value)} token={session?.token} fallbackLabel={form.address} /></label></div><label className="store-logo-upload form-full">Logo ou image de la boutique<span className="store-logo-upload-control">{logoPreview ? <img src={logoPreview} alt="Aperçu du logo de la boutique" /> : <span className="store-logo-upload-placeholder"><ImagePlus size={22} /><span>Choisir une image</span></span>}<input type="file" accept="image/*" onChange={(event) => setLogoFile(event.target.files?.[0] ?? null)} /><span className="store-logo-upload-hint">JPG, PNG ou WebP</span></span></label></div></div><div className="management-form-actions"><button type="button" className="button button-quiet" onClick={() => navigate(-1)}>Annuler</button><button type="submit" className="button button-dark" disabled={!categories.length}>{saved ? <><Check size={15} /> Enregistrée</> : <>{edit ? "Enregistrer les modifications" : "Créer la boutique"} <ArrowRight size={15} /></>}</button></div></form></div>;
+  return <div className="management-view narrow-management-view"><BackButton label="Mes boutiques" /><ManagementHeading eyebrow={edit ? "Modifier une boutique" : "Nouvel espace de vente"} title={edit ? "Modifier la boutique" : "Créer une boutique"} description="Présentez votre activité avec une identité claire et accueillante." /><form className="management-form" onSubmit={submit}><div className="form-card"><div className="form-card-heading"><span className="form-card-icon"><Store size={18} /></span><div><h3>Informations principales</h3><p>Ces informations seront visibles par vos clients.</p></div></div><div className="form-grid"><label>Nom de la boutique<input required value={form.nom} onChange={(event) => updateField("nom", event.target.value)} placeholder="Ex. Atelier Naya" /></label><label>Catégorie<select required value={form.category} onChange={(event) => updateField("category", event.target.value)} disabled={!categories.length}><option value="">{categoryError ? "Erreur de chargement" : "Choisir une catégorie"}</option>{categories.map((category) => <option key={category.id} value={category.nom}>{category.nom}</option>)}</select>{categoryError ? <small className="auth-error">{categoryError}</small> : null}</label><label className="form-full">Description<textarea required value={form.description} onChange={(event) => updateField("description", event.target.value)} placeholder="Racontez ce que vous proposez..." /></label><label className="form-full">Adresse<input required value={form.address} onChange={(event) => updateField("address", event.target.value)} placeholder="Rue, quartier, ville" /></label><div className="form-full checkout-delivery-map"><span className="checkout-field-label">Emplacement exact de la boutique</span><MapPointPicker value={point} onChange={setPoint} hint="Les livreurs viendront chercher les commandes à ce point. Il sert aussi à calculer le prix de livraison." /></div><label className="store-logo-upload form-full">Logo ou image de la boutique<span className="store-logo-upload-control">{logoPreview ? <img src={logoPreview} alt="Aperçu du logo de la boutique" /> : <span className="store-logo-upload-placeholder"><ImagePlus size={22} /><span>Choisir une image</span></span>}<input type="file" accept="image/*" onChange={(event) => setLogoFile(event.target.files?.[0] ?? null)} /><span className="store-logo-upload-hint">JPG, PNG ou WebP</span></span></label></div></div><div className="management-form-actions"><button type="button" className="button button-quiet" onClick={() => navigate(-1)}>Annuler</button><button type="submit" className="button button-dark" disabled={!categories.length}>{saved ? <><Check size={15} /> Enregistrée</> : <>{edit ? "Enregistrer les modifications" : "Créer la boutique"} <ArrowRight size={15} /></>}</button></div></form></div>;
 }
 function ProductsView() {
   const navigate = useNavigate();

@@ -18,6 +18,7 @@ import {
   type DeliveryServiceRecord, type DeliveryStats, type DeliveryWallet,
   type CustomerDelivery,
   type DeliveryStatus,
+  type DeliveryGrid, getDeliveryGrid, saveDeliveryGrid,
 } from "../lib/delivery-service";
 
 const errorText = (reason: unknown, fallback: string) => reason instanceof Error && reason.message ? reason.message : fallback;
@@ -444,7 +445,64 @@ export function AdminDeliveryServicesView() {
       </form> : null}
       <footer><button type="button" className="button button-secondary" onClick={() => { setManagerFor(service.id); setManager(emptyManager); setManagerError(""); }}><UserPlus size={15} /> Ajouter un gestionnaire</button><button type="button" className="button button-secondary" onClick={() => startEdit(service)}>Modifier</button><button type="button" className="button button-secondary" onClick={() => void toggle(service)}>{service.statut === "actif" ? "Suspendre" : "Réactiver"}</button></footer>
     </article>)}</div> : null}
+    <DeliveryGridPanel />
   </div>;
+}
+
+const num = (value: string) => (value.trim() === "" ? NaN : Number(value.replace(",", ".")));
+
+/** Grille de prix des services de livraison + part Orion, réglées par l'administration. */
+function DeliveryGridPanel() {
+  const { data, setData, error, token } = useLive<DeliveryGrid>(getDeliveryGrid, [], 0);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState("");
+  if (error) return <p className="auth-error" role="alert">{error}</p>;
+  if (!data) return null;
+  const grid = data;
+  const update = (patch: Partial<DeliveryGrid>) => setData({ ...grid, ...patch });
+  const setTranche = (index: number, key: "jusquaKm" | "jour" | "nuit", value: string) =>
+    update({ tranches: grid.tranches.map((row, i) => i === index ? { ...row, [key]: num(value) } : row) });
+  const last = grid.tranches[grid.tranches.length - 1];
+  const example = (km: number, night: boolean) => {
+    const slot = night ? "nuit" : "jour";
+    const row = grid.tranches.find((item) => km <= item.jusquaKm);
+    const service = row ? row[slot] : last ? last[slot] + Math.ceil(km - last.jusquaKm) * grid.parKmAuDela[slot] : NaN;
+    return service + (night ? grid.fraisOrionNuit : grid.fraisOrionJour);
+  };
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!token) return;
+    setSaving(true); setFormError("");
+    try { setData(await saveDeliveryGrid(token, grid)); toast.success("Grille de livraison enregistrée. Elle s’applique aux prochaines commandes."); }
+    catch (reason) { setFormError(errorText(reason, "Enregistrement impossible.")); }
+    finally { setSaving(false); }
+  };
+  const field = (value: number) => (Number.isFinite(value) ? String(value) : "");
+  return <form className="panel dl-form dl-grid-form" onSubmit={submit}>
+    <div className="panel-heading"><div><span className="public-kicker">Prix de livraison</span><h2>Grille des services</h2><p className="dl-hint">Ce que touche le service de livraison selon la distance par la route. La part Orion s’ajoute au prix payé par le client.</p></div></div>
+    {grid.provisoire ? <p className="delivery-quote is-error" role="status">Grille provisoire : remplacez-la par la vraie grille des services avant d’ouvrir la livraison.</p> : null}
+    <table className="dl-grid-table">
+      <thead><tr><th scope="col">Jusqu’à (km)</th><th scope="col">Jour (F)</th><th scope="col">Nuit (F)</th><th scope="col"><span className="sr-only">Retirer</span></th></tr></thead>
+      <tbody>{grid.tranches.map((row, index) => <tr key={index}>
+        <td><input inputMode="decimal" aria-label={`Tranche ${index + 1}, distance maximale`} value={field(row.jusquaKm)} onChange={(event) => setTranche(index, "jusquaKm", event.target.value)} /></td>
+        <td><input inputMode="numeric" aria-label={`Tranche ${index + 1}, prix de jour`} value={field(row.jour)} onChange={(event) => setTranche(index, "jour", event.target.value)} /></td>
+        <td><input inputMode="numeric" aria-label={`Tranche ${index + 1}, prix de nuit`} value={field(row.nuit)} onChange={(event) => setTranche(index, "nuit", event.target.value)} /></td>
+        <td><button type="button" className="dl-icon-button" aria-label={`Retirer la tranche ${index + 1}`} disabled={grid.tranches.length === 1} onClick={() => update({ tranches: grid.tranches.filter((_, i) => i !== index) })}><X size={15} /></button></td>
+      </tr>)}</tbody>
+    </table>
+    <button type="button" className="button button-secondary dl-grid-add" onClick={() => update({ tranches: [...grid.tranches, { jusquaKm: (last?.jusquaKm ?? 0) + 5, jour: last?.jour ?? 0, nuit: last?.nuit ?? 0 }] })}><Plus size={15} /> Ajouter une tranche</button>
+    <div className="form-grid">
+      <label>Au-delà, par km (jour)<input inputMode="numeric" value={field(grid.parKmAuDela.jour)} onChange={(event) => update({ parKmAuDela: { ...grid.parKmAuDela, jour: num(event.target.value) } })} /></label>
+      <label>Au-delà, par km (nuit)<input inputMode="numeric" value={field(grid.parKmAuDela.nuit)} onChange={(event) => update({ parKmAuDela: { ...grid.parKmAuDela, nuit: num(event.target.value) } })} /></label>
+      <label>Distance maximale (km)<input inputMode="decimal" value={field(grid.distanceMaxKm)} onChange={(event) => update({ distanceMaxKm: num(event.target.value) })} /></label>
+      <label>Nuit de … à … (heures)<span className="dl-grid-hours"><input inputMode="numeric" aria-label="Début de la nuit" value={field(grid.nuitDebut)} onChange={(event) => update({ nuitDebut: num(event.target.value) })} /><span>h à</span><input inputMode="numeric" aria-label="Fin de la nuit" value={field(grid.nuitFin)} onChange={(event) => update({ nuitFin: num(event.target.value) })} /><span>h</span></span></label>
+      <label>Part Orion, jour (F)<input inputMode="numeric" value={field(grid.fraisOrionJour)} onChange={(event) => update({ fraisOrionJour: num(event.target.value) })} /><small>200 F maximum</small></label>
+      <label>Part Orion, nuit (F)<input inputMode="numeric" value={field(grid.fraisOrionNuit)} onChange={(event) => update({ fraisOrionNuit: num(event.target.value) })} /><small>200 F maximum</small></label>
+    </div>
+    <p className="dl-hint">Exemple payé par le client : 5 km de jour {formatCfa(example(5, false))}, 5 km de nuit {formatCfa(example(5, true))}.</p>
+    {formError ? <p className="auth-error" role="alert">{formError}</p> : null}
+    <div className="management-form-actions"><button type="submit" className="button button-dark" disabled={saving}>{saving ? "Enregistrement…" : "Enregistrer la grille"} <Check size={15} /></button></div>
+  </form>;
 }
 
 const CUSTOMER_STEPS: Array<{ statut: DeliveryStatus; label: string }> = [
