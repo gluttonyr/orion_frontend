@@ -77,8 +77,12 @@ function DashboardGate() {
   }, [session?.token, session?.role, storeRetry]);
 
   if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
-  const adminOnlyPath = /^\/dashboard\/(overview|users|reports|settings|store-categories|product-categories|mission-types|help)(\/|$)/.test(location.pathname);
+  const adminOnlyPath = /^\/dashboard\/(overview|users|reports|settings|delivery-services|store-categories|product-categories|mission-types|help)(\/|$)/.test(location.pathname);
   if (session.role === "ADMIN" && (location.pathname === "/dashboard" || location.pathname === "/dashboard/")) return <Navigate to="/dashboard/overview" replace />;
+  // Comptes de livraison : uniquement leurs pages (le livreur travaille dans l'app mobile).
+  const deliveryPath = /^\/dashboard(\/(livraisons|livreurs|notifications|statistiques|caisse))?\/?$/.test(location.pathname);
+  if (session.role === "GESTIONNAIRE_LIVRAISON" && !deliveryPath) return <Navigate to="/dashboard" replace />;
+  if (session.role === "LIVREUR" && !/^\/dashboard\/?$/.test(location.pathname)) return <Navigate to="/dashboard" replace />;
   if (session.role !== "ADMIN" && adminOnlyPath) return <Navigate to="/dashboard" replace />;
   const merchantOnlyPath: boolean = /^\/dashboard\/(stores|products|marketplace|subscriptions|wallet|withdrawal-methods|analytics)(\/|$)/.test(location.pathname);
   if (merchantOnlyPath && session.role !== "COMMERCANT" && session.role !== "ADMIN") return <Navigate to="/dashboard" replace />;

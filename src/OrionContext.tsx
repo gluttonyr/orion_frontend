@@ -4,7 +4,7 @@ import { getProducts, type ProductRecord } from "./lib/catalog-service";
 import { getUploadUrl } from "./lib/api";
 import { getMyCart, saveMyCart } from "./lib/cart-service";
 
-export type UserRole = "UTILISATEUR" | "COMMERCANT" | "ADMIN";
+export type UserRole = "UTILISATEUR" | "COMMERCANT" | "ADMIN" | "GESTIONNAIRE_LIVRAISON" | "LIVREUR";
 
 export type OrionSession = {
   token: string;
@@ -554,5 +554,7 @@ export function formatCfa(value: number): string {
 export function roleLabel(role: UserRole | undefined): string {
   if (role === "COMMERCANT") return "Commerçant";
   if (role === "ADMIN") return "Administrateur";
+  if (role === "GESTIONNAIRE_LIVRAISON") return "Gestionnaire de livraison";
+  if (role === "LIVREUR") return "Livreur";
   return "Jeune entrepreneur";
 }

@@ -54,6 +54,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { OrionLoader } from "../components/OrionLoader";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ListPagination, usePagination } from "../components/ListPagination";
+import { AdminDeliveryServicesView, CourierWebNotice, CouriersView, DeliveriesView, DeliveryManagerHome, DeliveryNotificationsView, DeliveryStatsView, DeliveryWalletView } from "./DeliveryViews";
 
 type ManagementProps = { pathname: string; role: UserRole };
 
@@ -924,7 +925,7 @@ function AdminDashboardView() {
   </div>;
 }
 
-const userRoleLabel = (role?: string) => role === "ADMIN" ? "Administrateur" : role === "COMMERCANT" ? "Commerçant" : "Jeune entrepreneur";
+const userRoleLabel = (role?: string) => role === "ADMIN" ? "Administrateur" : role === "COMMERCANT" ? "Commerçant" : role === "GESTIONNAIRE_LIVRAISON" ? "Gestionnaire de livraison" : role === "LIVREUR" ? "Livreur" : "Jeune entrepreneur";
 
 function AdminUserAvatar({ user, large = false }: { user: AdminUser; large?: boolean }) {
   const initials = `${user.prenom?.[0] ?? ""}${user.nom?.[0] ?? ""}`.toUpperCase();
@@ -1514,8 +1515,18 @@ export function DashboardRouteView({ pathname, role }: ManagementProps) {
     if (normalized === "/dashboard/wallet") return <AdminWalletView />;
     if (normalized === "/dashboard/reports") return <AdminReportsView />;
     if (normalized === "/dashboard/settings") return <AdminSettingsView />;
+    if (normalized === "/dashboard/delivery-services") return <AdminDeliveryServicesView />;
     return null;
   }
+  if (role === "GESTIONNAIRE_LIVRAISON") {
+    if (normalized === "/dashboard/livraisons") return <DeliveriesView />;
+    if (normalized === "/dashboard/livreurs") return <CouriersView />;
+    if (normalized === "/dashboard/notifications") return <DeliveryNotificationsView />;
+    if (normalized === "/dashboard/statistiques") return <DeliveryStatsView />;
+    if (normalized === "/dashboard/caisse") return <DeliveryWalletView />;
+    return <DeliveryManagerHome />;
+  }
+  if (role === "LIVREUR") return <CourierWebNotice />;
   if (role !== "COMMERCANT" && normalized.startsWith("/dashboard/opportunities")) {
     if (normalized === "/dashboard/opportunities") return <EntrepreneurOpportunitiesView />;
     return <div className="management-view"><BackButton label="Opportunités" /><ManagementHeading eyebrow="OPPORTUNITÉ" title="Découvrez cette mission" description="Consultez le détail et poursuivez votre candidature depuis le site public." /><button type="button" className="button button-dark" onClick={() => window.location.assign(`/opportunities/${normalized.split("/").pop()}`)}>Voir le détail <ArrowRight size={15} /></button></div>;
@@ -1560,8 +1571,14 @@ export function getManagementPageCopy(pathname: string, role: UserRole = "COMMER
     if (normalized === "/dashboard/wallet") return { eyebrow: "ADMINISTRATION", title: "Portefeuille plateforme", description: "Consultez les commissions et le solde global d’Orion." };
     if (normalized === "/dashboard/reports") return { eyebrow: "MODÉRATION", title: "Signalements de boutiques", description: "Passez en revue les boutiques signalées et réglez les problèmes sans supprimer les données." };
     if (normalized === "/dashboard/settings") return { eyebrow: "ADMINISTRATION", title: "Réglages du site", description: "Gérez les images affichées sur la page d’accueil." };
+    if (normalized === "/dashboard/delivery-services") return { eyebrow: "LIVRAISON", title: "Services de livraison", description: "Gérez les entreprises de livraison partenaires." };
     return null;
   }
+  if (role === "GESTIONNAIRE_LIVRAISON") {
+    const titles: Record<string, string> = { "/dashboard/livraisons": "Livraisons", "/dashboard/livreurs": "Livreurs", "/dashboard/notifications": "Notifications", "/dashboard/statistiques": "Statistiques", "/dashboard/caisse": "Caisse" };
+    return { eyebrow: "LIVRAISON", title: titles[normalized] ?? "Tableau de bord", description: "Gérez les livraisons de votre service." };
+  }
+  if (role === "LIVREUR") return { eyebrow: "LIVRAISON", title: "Espace livreur", description: "Vos courses sont dans l’app mobile Orion." };
   if (normalized === "/dashboard/stores") return { eyebrow: "COMMERCE", title: "Mes boutiques", description: "Gérez vos espaces de vente et choisissez la boutique active." };
   if (normalized.includes("/stores/add")) return { eyebrow: "Nouvel espace de vente", title: "Créer une boutique", description: "Présentez votre activité avec une identité claire et accueillante." };
   if (normalized.includes("/stores/edit")) return { eyebrow: "Modifier une boutique", title: "Modifier la boutique", description: "Mettez à jour les informations de votre espace de vente." };
