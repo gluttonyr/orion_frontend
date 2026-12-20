@@ -16,6 +16,8 @@ import {
   setDeliveryServiceStatus, updateCourier,
   type AccountForm, type CourierForm, type CourierRecord, type DeliveryFilter, type DeliveryOverview, type DeliveryPeriod, type DeliveryRecord,
   type DeliveryServiceRecord, type DeliveryStats, type DeliveryWallet,
+  type CustomerDelivery,
+  type DeliveryStatus,
 } from "../lib/delivery-service";
 
 const errorText = (reason: unknown, fallback: string) => reason instanceof Error && reason.message ? reason.message : fallback;
@@ -442,5 +444,28 @@ export function AdminDeliveryServicesView() {
       </form> : null}
       <footer><button type="button" className="button button-secondary" onClick={() => { setManagerFor(service.id); setManager(emptyManager); setManagerError(""); }}><UserPlus size={15} /> Ajouter un gestionnaire</button><button type="button" className="button button-secondary" onClick={() => startEdit(service)}>Modifier</button><button type="button" className="button button-secondary" onClick={() => void toggle(service)}>{service.statut === "actif" ? "Suspendre" : "Réactiver"}</button></footer>
     </article>)}</div> : null}
+  </div>;
+}
+
+const CUSTOMER_STEPS: Array<{ statut: DeliveryStatus; label: string }> = [
+  { statut: "a_attribuer", label: "Commande reçue" },
+  { statut: "attribuee", label: "Livreur choisi" },
+  { statut: "recuperee", label: "Colis récupéré" },
+  { statut: "en_route", label: "En route" },
+  { statut: "livree", label: "Livrée" },
+];
+
+/** Suivi d'une livraison dans « Mes commandes » : le client montre ce QR (ou ces 6 chiffres) au livreur, qui le scanne. */
+export function CustomerDeliveryBlock({ delivery, onRefresh }: { delivery: CustomerDelivery; onRefresh: () => void }) {
+  const reached = CUSTOMER_STEPS.findIndex((step) => step.statut === delivery.statut);
+  return <div className="purchase-remise dl-customer">
+    <div className="dl-customer-head"><strong>Livraison · {CUSTOMER_STEPS[reached]?.label ?? "En préparation"}</strong>{delivery.statut !== "livree" ? <button type="button" className="button button-quiet" onClick={onRefresh}>Actualiser</button> : null}</div>
+    <ol className="dl-customer-steps" aria-label="Étapes de la livraison">{CUSTOMER_STEPS.map((step, index) => <li key={step.statut} className={index <= reached ? "is-done" : ""}>{step.label}</li>)}</ol>
+    <p>{delivery.livreur ? <>Livreur : <strong>{delivery.livreur.nom}</strong>{delivery.service ? ` · ${delivery.service.nom}` : ""}{delivery.livreur.telephone && delivery.statut !== "livree" ? <> · <a href={`tel:${delivery.livreur.telephone.replace(/\s/g, "")}`}>{delivery.livreur.telephone}</a></> : null}</> : "Un service de livraison va prendre votre commande en charge."}</p>
+    {delivery.codeRemise ? <div className="dl-customer-code">
+      {delivery.qrDataUrl ? <img src={delivery.qrDataUrl} alt="QR de remise de la commande" width={168} height={168} /> : null}
+      <div><strong>Votre code de remise</strong><p>À l’arrivée du livreur, montrez-lui ce QR ou dictez-lui ces chiffres. Ne le donnez qu’une fois le colis entre vos mains.</p><span className="dl-customer-digits">{delivery.codeRemise.slice(0, 3)} {delivery.codeRemise.slice(3)}</span></div>
+    </div> : null}
+    {delivery.statut === "livree" ? <span className="purchase-status">Livrée{delivery.dates.livree ? ` le ${new Date(delivery.dates.livree).toLocaleDateString("fr-FR")}` : ""}</span> : null}
   </div>;
 }

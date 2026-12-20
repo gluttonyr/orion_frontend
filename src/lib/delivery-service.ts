@@ -67,6 +67,15 @@ export type AccountForm = { prenom: string; nom: string; email: string; telephon
 export type CourierForm = AccountForm & { vehicule: string; immatriculation: string };
 
 // --- gestionnaire
+/** Livraison d'une commande vue par son client ; codeRemise et qrDataUrl tant qu'un livreur l'a en charge. */
+export type CustomerDelivery = {
+  id: number; venteId: number; reference: string; statut: DeliveryStatus; dates: { livree: string | null };
+  service: { nom: string; logo: string | null; telephone: string | null } | null;
+  livreur: { id: number; nom: string; telephone: string | null } | null;
+  codeRemise: string | null; qrDataUrl: string | null;
+};
+export const getMyDeliveries = (token: string) => apiRequest<CustomerDelivery[]>("/livraison/mes-livraisons", { headers: auth(token) });
+
 export const getDeliveryOverview = (token: string) => apiRequest<DeliveryOverview>("/livraison/apercu", { headers: auth(token) });
 export const getDeliveries = (token: string, filtre: DeliveryFilter) => apiRequest<DeliveryRecord[]>(`/livraison/livraisons?filtre=${filtre}`, { headers: auth(token) });
 export const claimDelivery = (token: string, id: number) => apiRequest<DeliveryRecord>(`/livraison/livraisons/${id}/prendre-en-charge`, { method: "POST", headers: auth(token) });

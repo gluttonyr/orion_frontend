@@ -1775,6 +1775,8 @@ html[data-theme="dark"] .app-frame textarea { background-color: #20232b; border-
   .checkout-success h1 { font-size: 53px; }
   .purchase-card { align-items: flex-start; flex-direction: column; }
   .purchase-card > div:last-child { align-items: flex-start; }
+  /* En colonne, une base de 100 % porterait sur la hauteur et enverrait les remises dans une seconde colonne. */
+  .purchase-card > .purchase-remise { flex-basis: auto; align-self: stretch; }
   .auth-shell { grid-template-columns: 1fr; }
   .auth-visual { min-height: 265px; padding: 25px 26px; }
   .auth-visual-kicker { margin-top: 50px; }
@@ -2804,3 +2806,22 @@ html[data-theme="dark"] .app-frame :is(.dl-kpi > strong, .dl-card header strong,
 .checkout-reception strong { color: #24262e; font-size: 13.5px; }
 .checkout-reception small { color: #7d8194; font-size: 12px; font-weight: 500; line-height: 1.4; }
 @media (max-width: 640px) { .checkout-reception { grid-template-columns: 1fr; } }
+
+/* Suivi de livraison côté client (Mes commandes) */
+.dl-customer { display: grid; gap: 10px; }
+.dl-customer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dl-customer p { margin: 0; color: #5b4a50; font-size: 13.5px; }
+.dl-customer-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.dl-customer-steps li { border-top: 5px solid #ecdde2; padding-top: 6px; color: #8b7a80; font-size: 11.5px; font-weight: 700; }
+.dl-customer-steps li.is-done { border-top-color: #8a1538; color: #8a1538; }
+.dl-customer-code { display: flex; align-items: center; gap: 16px; border: 2px solid #e8a93a; border-radius: 16px; background: #fff; padding: 14px; }
+.dl-customer-code img { flex: none; border-radius: 8px; }
+.dl-customer-code strong { color: #8a1538; font-size: 15px; }
+.dl-customer-code p { margin: 4px 0 8px; }
+.dl-customer-digits { color: #1e1418; font-size: 30px; font-weight: 800; letter-spacing: 6px; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .dl-customer-code { flex-direction: column; text-align: center; } .dl-customer-steps li { font-size: 0; } }
+/* Le bloc livraison est le dernier enfant de .purchase-card : on annule le style prévu pour le prix. */
+.purchase-card > div.dl-customer:last-child { display: grid; align-items: stretch; align-self: stretch; width: 100%; box-sizing: border-box; white-space: normal; min-width: 0; }
+.purchase-card > div.dl-customer:last-child strong { color: #3a3d4a; font-family: inherit; font-size: 14px; font-weight: 800; }
+.purchase-card > div.dl-customer:last-child .dl-customer-code strong { color: #8a1538; font-size: 15px; }
+.dl-customer-code > div { min-width: 0; }
