@@ -3,7 +3,9 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 // Le dessin de la carte tourne dans un « worker » : Vite doit le servir comme fichier à part.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-import { LocateFixed, MapPin, Search } from "lucide-react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import { Check, LocateFixed, MapPin, Maximize2, Minimize2, Search } from "lucide-react";
 
 export type MapPoint = { latitude: number; longitude: number };
 
@@ -59,13 +61,108 @@ const placeAt = async (point: MapPoint, signal: AbortSignal) => {
   return first ? toPlace(first, 0) : null;
 };
 
+type EngineEvents = {
+  onReady: () => void;
+  onFail: () => void;
+  onDragStart: () => void;
+  onMoveEnd: (point: MapPoint) => void;
+  onPoi: (point: MapPoint, name: string) => void;
+};
+/** Ce que le composant attend d'une carte, qu'elle soit vectorielle (MapLibre) ou simple (Leaflet). */
+type Engine = { flyTo: (point: MapPoint, zoom: number) => void; jumpTo: (point: MapPoint, zoom: number) => void; resize: () => void; remove: () => void };
+
+function hasWebGL() {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+/** Carte vectorielle : nette, noms en français, lieux cliquables. Demande WebGL (accélération graphique). */
+function createVectorEngine(node: HTMLDivElement, start: MapPoint, zoom: number, events: EngineEvents): Engine {
+  let loaded = false;
+  const instance = new maplibregl.Map({
+    container: node,
+    style: STYLE_URL,
+    center: [start.longitude, start.latitude],
+    zoom,
+    attributionControl: { compact: true },
+    dragRotate: false,
+    pitchWithRotate: false,
+  });
+  instance.touchZoomRotate.disableRotation();
+  instance.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
+  instance.on("load", () => {
+    loaded = true;
+    for (const layer of HIDDEN_LAYERS) if (instance.getLayer(layer)) instance.setLayoutProperty(layer, "visibility", "none");
+    // Noms en français quand ils existent (sinon le nom local), au lieu des noms anglais du style par défaut.
+    for (const layer of instance.getStyle().layers) {
+      if (layer.type !== "symbol" || HIDDEN_LAYERS.includes(layer.id) || !layer.layout?.["text-field"]) continue;
+      instance.setLayoutProperty(layer.id, "text-field", ["coalesce", ["get", "name:fr"], ["get", "name"], ["get", "name:latin"]]);
+    }
+    // Mention des sources (obligatoire) repliée derrière le petit « i ».
+    node.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+    events.onReady();
+  });
+  instance.on("error", () => { if (!loaded) events.onFail(); });
+  instance.on("dragstart", events.onDragStart);
+  instance.on("moveend", () => {
+    const center = instance.getCenter();
+    events.onMoveEnd({ latitude: round(center.lat), longitude: round(center.lng) });
+  });
+  for (const layer of POI_LAYERS) {
+    instance.on("click", layer, (event: maplibregl.MapLayerMouseEvent) => {
+      const feature = event.features?.[0];
+      if (!feature || feature.geometry.type !== "Point") return;
+      const [lng, lat] = feature.geometry.coordinates as [number, number];
+      events.onPoi({ latitude: round(lat), longitude: round(lng) }, String(feature.properties?.name ?? "").trim());
+    });
+    instance.on("mouseenter", layer, () => { instance.getCanvas().style.cursor = "pointer"; });
+    instance.on("mouseleave", layer, () => { instance.getCanvas().style.cursor = ""; });
+  }
+  return {
+    flyTo: (point, z) => instance.flyTo({ center: [point.longitude, point.latitude], zoom: Math.max(z, instance.getZoom()), speed: 1.6 }),
+    jumpTo: (point, z) => instance.jumpTo({ center: [point.longitude, point.latitude], zoom: z }),
+    resize: () => instance.resize(),
+    remove: () => instance.remove(),
+  };
+}
+
+/** Carte de secours (images OpenStreetMap) quand le navigateur n'a pas WebGL : moins jolie, mais elle s'affiche partout. */
+function createRasterEngine(node: HTMLDivElement, start: MapPoint, zoom: number, events: EngineEvents): Engine {
+  const instance = L.map(node, { zoomControl: true }).setView([start.latitude, start.longitude], zoom);
+  instance.attributionControl.setPrefix(false);
+  const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>',
+  });
+  let loaded = false;
+  tiles.once("load", () => { loaded = true; events.onReady(); });
+  tiles.on("tileerror", () => { if (!loaded) events.onFail(); });
+  tiles.addTo(instance);
+  instance.on("dragstart", events.onDragStart);
+  instance.on("moveend", () => {
+    const center = instance.getCenter();
+    events.onMoveEnd({ latitude: round(center.lat), longitude: round(center.lng) });
+  });
+  return {
+    flyTo: (point, z) => instance.flyTo([point.latitude, point.longitude], Math.max(z, instance.getZoom())),
+    jumpTo: (point, z) => instance.setView([point.latitude, point.longitude], z),
+    resize: () => instance.invalidateSize(),
+    remove: () => instance.remove(),
+  };
+}
+
 /**
  * Choix d'un point précis : on déplace la carte sous l'épingle fixe (comme les apps de course), on touche un lieu,
  * on cherche un lieu ou on prend sa position. Sans carte (réseau), le bouton « Ma position » marche quand même.
  */
-export function MapPointPicker({ value, onChange, hint }: { value: MapPoint | null; onChange: (point: MapPoint) => void; hint?: string }) {
+export function MapPointPicker({ value, onChange, hint, startFullscreen = false }: { value: MapPoint | null; onChange: (point: MapPoint) => void; hint?: string; startFullscreen?: boolean }) {
   const mapNode = useRef<HTMLDivElement>(null);
-  const map = useRef<maplibregl.Map | null>(null);
+  const map = useRef<Engine | null>(null);
+  const [fullscreen, setFullscreen] = useState(startFullscreen);
   const last = useRef<MapPoint | null>(value);
   /** Vrai dès que le client bouge la carte, touche ou cherche un lieu ou prend sa position : l'affichage initial n'est pas un choix. */
   const touched = useRef(Boolean(value));
@@ -87,76 +184,61 @@ export function MapPointPicker({ value, onChange, hint }: { value: MapPoint | nu
 
   const goTo = (point: MapPoint, zoom = 17) => {
     touched.current = true;
-    if (map.current) map.current.flyTo({ center: [point.longitude, point.latitude], zoom: Math.max(zoom, map.current.getZoom()), speed: 1.6 });
+    if (map.current) map.current.flyTo(point, zoom);
     else if (!same(point, last.current)) { last.current = point; onChangeRef.current(point); }
   };
   const goToRef = useRef(goTo);
   goToRef.current = goTo;
 
   useEffect(() => {
-    if (!mapNode.current) return;
+    const node = mapNode.current;
+    if (!node) return;
     const start = last.current ?? LOME;
-    let loaded = false;
-    const instance = new maplibregl.Map({
-      container: mapNode.current,
-      style: STYLE_URL,
-      center: [start.longitude, start.latitude],
-      zoom: last.current ? 17 : 13,
-      attributionControl: { compact: true },
-      dragRotate: false,
-      pitchWithRotate: false,
-    });
-    instance.touchZoomRotate.disableRotation();
-    instance.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
-    map.current = instance;
-    instance.on("load", () => {
-      loaded = true;
-      for (const layer of HIDDEN_LAYERS) if (instance.getLayer(layer)) instance.setLayoutProperty(layer, "visibility", "none");
-      // Noms en français quand ils existent (sinon le nom local), au lieu des noms anglais du style par défaut.
-      for (const layer of instance.getStyle().layers) {
-        if (layer.type !== "symbol" || HIDDEN_LAYERS.includes(layer.id) || !layer.layout?.["text-field"]) continue;
-        instance.setLayoutProperty(layer.id, "text-field", ["coalesce", ["get", "name:fr"], ["get", "name"], ["get", "name:latin"]]);
-      }
-      // Mention des sources (obligatoire) repliée derrière le petit « i ».
-      mapNode.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
-      setStatus("ready");
-    });
-    instance.on("error", () => { if (!loaded) setStatus("failed"); });
-    instance.on("dragstart", () => { touched.current = true; chosenName.current = null; setMoving(true); });
-    instance.on("moveend", () => {
-      setMoving(false);
-      const center = instance.getCenter();
-      const point = { latitude: round(center.lat), longitude: round(center.lng) };
-      if (!touched.current || same(point, last.current)) return;
-      last.current = point;
-      onChangeRef.current(point);
-    });
-    // Lieux cliquables : on centre l'épingle dessus et on affiche leur nom.
-    for (const layer of POI_LAYERS) {
-      instance.on("click", layer, (event: maplibregl.MapLayerMouseEvent) => {
-        const feature = event.features?.[0];
-        if (!feature || feature.geometry.type !== "Point") return;
-        const [lng, lat] = feature.geometry.coordinates as [number, number];
-        const point = { latitude: round(lat), longitude: round(lng) };
-        const name = String(feature.properties?.name ?? "").trim();
-        chosenName.current = name ? { point, label: name } : null;
-        goToRef.current(point);
-      });
-      instance.on("mouseenter", layer, () => { instance.getCanvas().style.cursor = "pointer"; });
-      instance.on("mouseleave", layer, () => { instance.getCanvas().style.cursor = ""; });
+    const zoom = last.current ? 17 : 13;
+    const events: EngineEvents = {
+      onReady: () => setStatus("ready"),
+      onFail: () => setStatus("failed"),
+      onDragStart: () => { touched.current = true; chosenName.current = null; setMoving(true); },
+      onMoveEnd: (point) => {
+        setMoving(false);
+        if (!touched.current || same(point, last.current)) return;
+        last.current = point;
+        onChangeRef.current(point);
+      },
+      // Lieu touché : on centre l'épingle dessus et on affiche son nom.
+      onPoi: (point, name) => { chosenName.current = name ? { point, label: name } : null; goToRef.current(point); },
+    };
+    let engine: Engine;
+    try {
+      if (!hasWebGL()) throw new Error("WebGL indisponible");
+      engine = createVectorEngine(node, start, zoom, events);
+    } catch {
+      node.replaceChildren();
+      engine = createRasterEngine(node, start, zoom, events);
     }
-    // La carte peut être montée dans un bloc qui s'ouvre : on recalcule sa taille quand celle-ci change.
-    const resize = new ResizeObserver(() => instance.resize());
-    resize.observe(mapNode.current);
-    return () => { resize.disconnect(); instance.remove(); map.current = null; };
+    map.current = engine;
+    // La carte peut être montée dans un bloc qui s'ouvre ou passer en grand écran : on recalcule sa taille.
+    const resize = new ResizeObserver(() => engine.resize());
+    resize.observe(node);
+    return () => { resize.disconnect(); engine.remove(); map.current = null; };
   }, []);
+
+  // Grand écran : Échap pour sortir, et la page derrière ne défile plus.
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setFullscreen(false); };
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = overflow; window.removeEventListener("keydown", onKey); };
+  }, [fullscreen]);
 
   // Point changé de l'extérieur (formulaire rechargé) : on recentre.
   useEffect(() => {
     if (!value || same(value, last.current)) return;
     last.current = value;
     touched.current = true;
-    map.current?.jumpTo({ center: [value.longitude, value.latitude], zoom: 17 });
+    map.current?.jumpTo(value, 17);
   }, [value]);
 
   // Nom de l'endroit sous l'épingle, une fois la carte immobile.
@@ -214,7 +296,7 @@ export function MapPointPicker({ value, onChange, hint }: { value: MapPoint | nu
   };
 
   return (
-    <div className="map-picker">
+    <div className={`map-picker${fullscreen ? " is-fullscreen" : ""}`}>
       <div className="map-picker-search">
         <Search size={16} aria-hidden="true" />
         <input
@@ -246,12 +328,20 @@ export function MapPointPicker({ value, onChange, hint }: { value: MapPoint | nu
         {status === "loading" ? <span className="map-picker-overlay">Chargement de la carte…</span> : null}
         {status === "failed" ? <span className="map-picker-overlay">La carte n’a pas pu se charger. Utilisez votre position.</span> : null}
         <button type="button" className="map-picker-locate" onClick={locate} disabled={locating}><LocateFixed size={16} /> {locating ? "Localisation…" : "Ma position"}</button>
+        <button type="button" className="map-picker-expand" onClick={() => setFullscreen((current) => !current)} aria-label={fullscreen ? "Réduire la carte" : "Agrandir la carte"} title={fullscreen ? "Réduire" : "Grand écran"}>
+          {fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+        </button>
       </div>
       {value && here && !moving ? (
         <div className="map-picker-here" aria-live="polite">
           <MapPin size={16} aria-hidden="true" />
           <span><strong>{here.label}</strong>{here.detail ? <small>{here.detail}</small> : null}</span>
         </div>
+      ) : null}
+      {fullscreen ? (
+        <button type="button" className="map-picker-confirm" onClick={() => setFullscreen(false)} disabled={!value}>
+          <Check size={18} /> {value ? "Valider ce point" : "Déplacez la carte pour choisir un point"}
+        </button>
       ) : null}
       <small className="map-picker-hint">{locateError || searchError || (value ? hint ?? "Point placé. Déplacez la carte ou touchez un lieu pour l’ajuster." : "Déplacez la carte ou touchez un lieu pour mettre l’épingle au bon endroit.")}</small>
     </div>

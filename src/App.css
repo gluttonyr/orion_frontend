@@ -2838,7 +2838,7 @@ html[data-theme="dark"] .app-frame :is(.dl-kpi > strong, .dl-card header strong,
 .map-picker-results strong { color: var(--ink); font-size: 14px; font-weight: 600; }
 .map-picker-results span { color: var(--muted); font-size: 12px; }
 .map-picker-frame { position: relative; height: 280px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--rose-2); }
-.map-picker-map { position: absolute; inset: 0; z-index: 0; }
+.map-picker-frame .map-picker-map { position: absolute; inset: 0; z-index: 0; }
 .map-picker-pin { position: absolute; z-index: 2; left: 50%; top: 50%; color: var(--bordeaux); transform: translate(-50%, -100%); transition: transform 160ms var(--ease-out); pointer-events: none; filter: drop-shadow(0 3px 3px rgb(58 8 23 / 0.35)); }
 .map-picker-pin svg { fill: #fff; }
 .map-picker-pin::after { content: ""; position: absolute; left: 50%; bottom: -3px; width: 8px; height: 4px; border-radius: 50%; background: rgb(58 8 23 / 0.35); transform: translateX(-50%); }
@@ -2853,6 +2853,14 @@ html[data-theme="dark"] .app-frame :is(.dl-kpi > strong, .dl-card header strong,
 .map-picker-here strong { color: var(--ink); font-size: 14px; font-weight: 600; }
 .map-picker-here small { color: var(--muted); font-size: 12px; }
 .map-picker-map .maplibregl-ctrl-group { border-radius: 10px; box-shadow: 0 2px 8px rgb(20 20 20 / 0.18); }
+.map-picker-expand { position: absolute; z-index: 2; top: 10px; right: 10px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: var(--surface); color: var(--bordeaux); box-shadow: 0 2px 8px rgb(20 20 20 / 0.18); cursor: pointer; }
+.map-picker-expand:focus-visible { outline: 2px solid var(--bordeaux); outline-offset: 2px; }
+.map-picker-confirm { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; background: var(--bordeaux); color: #fff; padding: 14px 20px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.map-picker-confirm:disabled { opacity: 0.6; cursor: default; }
+/* Grand écran : la carte prend toute la fenêtre, recherche en haut, lieu et validation en bas (comme les apps de course). */
+.map-picker.is-fullscreen { position: fixed; inset: 0; z-index: 2000; grid-template-rows: auto 1fr auto auto auto; gap: 10px; padding: 12px; background: var(--surface); }
+.map-picker.is-fullscreen .map-picker-frame { height: auto; min-height: 0; }
+.map-picker.is-fullscreen .map-picker-hint { display: none; }
 .map-picker-hint { color: var(--muted); font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .map-picker-pin { transition: none; } }
 
