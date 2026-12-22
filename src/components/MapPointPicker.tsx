@@ -5,7 +5,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { Check, LocateFixed, MapPin, Maximize2, Minimize2, Search } from "lucide-react";
+import { LocateFixed, MapPin, Search, X } from "lucide-react";
 
 export type MapPoint = { latitude: number; longitude: number };
 
@@ -96,7 +96,7 @@ function createVectorEngine(node: HTMLDivElement, start: MapPoint, zoom: number,
     clickTolerance: 2,
   });
   instance.touchZoomRotate.disableRotation();
-  instance.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
+  instance.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
   instance.on("load", () => {
     loaded = true;
     for (const layer of HIDDEN_LAYERS) if (instance.getLayer(layer)) instance.setLayoutProperty(layer, "visibility", "none");
@@ -166,7 +166,8 @@ function createVectorEngine(node: HTMLDivElement, start: MapPoint, zoom: number,
 
 /** Carte de secours (images OpenStreetMap) quand le navigateur n'a pas WebGL : moins jolie, mais elle s'affiche partout. */
 function createRasterEngine(node: HTMLDivElement, start: MapPoint, zoom: number, events: EngineEvents): Engine {
-  const instance = L.map(node, { zoomControl: true, inertiaMaxSpeed: 600, inertiaDeceleration: 4000 }).setView([start.latitude, start.longitude], zoom);
+  const instance = L.map(node, { zoomControl: false, inertiaMaxSpeed: 600, inertiaDeceleration: 4000 }).setView([start.latitude, start.longitude], zoom);
+  L.control.zoom({ position: "bottomright" }).addTo(instance);
   instance.attributionControl.setPrefix(false);
   const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
@@ -193,10 +194,9 @@ function createRasterEngine(node: HTMLDivElement, start: MapPoint, zoom: number,
  * Choix d'un point précis : on déplace la carte sous l'épingle fixe (comme les apps de course), on touche un lieu,
  * on cherche un lieu ou on prend sa position. Sans carte (réseau), le bouton « Ma position » marche quand même.
  */
-export function MapPointPicker({ value, onChange, hint, startFullscreen = false }: { value: MapPoint | null; onChange: (point: MapPoint) => void; hint?: string; startFullscreen?: boolean }) {
+export function MapPointPicker({ value, onChange, hint }: { value: MapPoint | null; onChange: (point: MapPoint) => void; hint?: string }) {
   const mapNode = useRef<HTMLDivElement>(null);
   const map = useRef<Engine | null>(null);
-  const [fullscreen, setFullscreen] = useState(startFullscreen);
   const last = useRef<MapPoint | null>(value);
   /** Vrai dès que le client bouge la carte, touche ou cherche un lieu ou prend sa position : l'affichage initial n'est pas un choix. */
   const touched = useRef(Boolean(value));
@@ -256,16 +256,6 @@ export function MapPointPicker({ value, onChange, hint, startFullscreen = false 
     resize.observe(node);
     return () => { resize.disconnect(); engine.remove(); map.current = null; };
   }, []);
-
-  // Grand écran : Échap pour sortir, et la page derrière ne défile plus.
-  useEffect(() => {
-    if (!fullscreen) return;
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setFullscreen(false); };
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => { document.body.style.overflow = overflow; window.removeEventListener("keydown", onKey); };
-  }, [fullscreen]);
 
   // Point changé de l'extérieur (formulaire rechargé) : on recentre.
   useEffect(() => {
@@ -330,52 +320,55 @@ export function MapPointPicker({ value, onChange, hint, startFullscreen = false 
   };
 
   return (
-    <div className={`map-picker${fullscreen ? " is-fullscreen" : ""}`}>
-      <div className="map-picker-search">
-        <Search size={16} aria-hidden="true" />
-        <input
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); if (results[0]) pick(results[0]); } if (event.key === "Escape") setResults([]); }}
-          placeholder="Chercher un quartier, une rue, un lieu…"
-          aria-label="Chercher un lieu"
-          autoComplete="off"
-        />
-        {searching ? <span className="map-picker-search-state">…</span> : null}
-        {results.length ? (
-          <ul className="map-picker-results" role="listbox">
-            {results.map((place) => (
-              <li key={place.id} role="option" aria-selected="false">
-                <button type="button" onClick={() => pick(place)}>
-                  <strong>{place.label}</strong>
-                  {place.detail ? <span>{place.detail}</span> : null}
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
+    <div className="map-picker">
       <div className="map-picker-frame">
         <div className="map-picker-map" ref={mapNode} aria-label="Carte : déplacez-la ou touchez un lieu pour placer l’épingle" />
-        {status !== "failed" ? <span className={`map-picker-pin${moving ? " is-moving" : ""}`} aria-hidden="true"><MapPin size={34} strokeWidth={2.2} /></span> : null}
+        <div className="map-picker-search">
+          <Search size={18} aria-hidden="true" />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); if (results[0]) pick(results[0]); } if (event.key === "Escape") setResults([]); }}
+            placeholder="Où livrer ? Quartier, rue, lieu…"
+            aria-label="Chercher un lieu"
+            autoComplete="off"
+          />
+          {searching ? <span className="map-picker-search-state" aria-hidden="true" /> : null}
+          {query && !searching ? (
+            <button type="button" className="map-picker-search-clear" onClick={() => { picked.current = ""; setQuery(""); setResults([]); setSearchError(""); }} aria-label="Effacer la recherche"><X size={16} /></button>
+          ) : null}
+          {results.length ? (
+            <ul className="map-picker-results" role="listbox">
+              {results.map((place) => (
+                <li key={place.id} role="option" aria-selected="false">
+                  <button type="button" onClick={() => pick(place)}>
+                    <MapPin size={16} aria-hidden="true" />
+                    <span><strong>{place.label}</strong>{place.detail ? <small>{place.detail}</small> : null}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+        {status !== "failed" ? (
+          <span className={`map-picker-pin${moving ? " is-moving" : ""}`} aria-hidden="true">
+            <span className="map-picker-pin-ground" />
+            <svg className="map-picker-pin-icon" width="46" height="58" viewBox="0 0 46 58">
+              <path d="M23 2.5C11.7 2.5 2.5 11.5 2.5 22.7c0 14.2 17.6 31.2 19.4 32.9a1.6 1.6 0 0 0 2.2 0c1.8-1.7 19.4-18.7 19.4-32.9C43.5 11.5 34.3 2.5 23 2.5Z" />
+              <circle cx="23" cy="22.5" r="8.5" />
+            </svg>
+          </span>
+        ) : null}
         {status === "loading" ? <span className="map-picker-overlay">Chargement de la carte…</span> : null}
         {status === "failed" ? <span className="map-picker-overlay">La carte n’a pas pu se charger. Utilisez votre position.</span> : null}
         <button type="button" className="map-picker-locate" onClick={locate} disabled={locating}><LocateFixed size={16} /> {locating ? "Localisation…" : "Ma position"}</button>
-        <button type="button" className="map-picker-expand" onClick={() => setFullscreen((current) => !current)} aria-label={fullscreen ? "Réduire la carte" : "Agrandir la carte"} title={fullscreen ? "Réduire" : "Grand écran"}>
-          {fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
-        </button>
       </div>
       {value && here && !moving ? (
         <div className="map-picker-here" aria-live="polite">
           <MapPin size={16} aria-hidden="true" />
           <span><strong>{here.label}</strong>{here.detail ? <small>{here.detail}</small> : null}</span>
         </div>
-      ) : null}
-      {fullscreen ? (
-        <button type="button" className="map-picker-confirm" onClick={() => setFullscreen(false)} disabled={!value}>
-          <Check size={18} /> {value ? "Valider ce point" : "Déplacez la carte pour choisir un point"}
-        </button>
       ) : null}
       <small className="map-picker-hint">{locateError || searchError || (value ? hint ?? "Point placé. Déplacez la carte ou touchez un lieu pour l’ajuster." : "Déplacez la carte ou touchez un lieu pour mettre l’épingle au bon endroit.")}</small>
     </div>
