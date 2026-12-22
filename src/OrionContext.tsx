@@ -4,7 +4,7 @@ import { getProducts, type ProductRecord } from "./lib/catalog-service";
 import { getUploadUrl } from "./lib/api";
 import { getMyCart, saveMyCart } from "./lib/cart-service";
 
-export type UserRole = "UTILISATEUR" | "COMMERCANT" | "ADMIN";
+export type UserRole = "UTILISATEUR" | "COMMERCANT" | "ADMIN" | "GESTIONNAIRE_LIVRAISON" | "LIVREUR";
 
 export type OrionSession = {
   token: string;
@@ -14,6 +14,8 @@ export type OrionSession = {
   role: UserRole;
   image?: string;
   activeStoreId?: string | null;
+  /** Mot de passe provisoire (gestionnaire de livraison) : il doit en choisir un avant d'accéder à son espace. */
+  mustSetPassword?: boolean;
 };
 
 export type Product = {
@@ -422,6 +424,7 @@ export function OrionProvider({ children }: { children: ReactNode }) {
       email: user.email,
       name: displayName,
       role: nextRole,
+      mustSetPassword: Boolean(user.doitChangerMotDePasse),
     });
 
     if (typeof window !== "undefined") {
@@ -554,5 +557,7 @@ export function formatCfa(value: number): string {
 export function roleLabel(role: UserRole | undefined): string {
   if (role === "COMMERCANT") return "Commerçant";
   if (role === "ADMIN") return "Administrateur";
+  if (role === "GESTIONNAIRE_LIVRAISON") return "Gestionnaire de livraison";
+  if (role === "LIVREUR") return "Livreur";
   return "Jeune entrepreneur";
 }

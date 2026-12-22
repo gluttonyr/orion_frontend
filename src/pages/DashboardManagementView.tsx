@@ -34,9 +34,11 @@ import { catalogProducts, formatCfa, mapBackendProduct, opportunityCatalog, role
 import { categoryLabel, createProduct, getProductsByOwner, publishProduct, updateProduct, type ProductRecord } from "../lib/catalog-service";
 import { apiRequest } from "../lib/api";
 import { createMission, formatMissionRemuneration, getMissionById, getMissionCandidates, getMyApplications, getMyMissions, startMissionPublicationPayment, updateMission, updateMissionCandidateStatus, type MissionApplicationRecord, type MissionCandidate, type MissionRecord } from "../lib/mission-service";
-import { getMyPurchases, type PurchaseRecord } from "../lib/order-service";
+import { getMyPurchases, purchaseStatusLabel, type PurchaseRecord } from "../lib/order-service";
+import { getMyDeliveries, type CustomerDelivery } from "../lib/delivery-service";
+import { CustomerDeliveryBlock } from "./DeliveryViews";
 import { createStore, getMyStores, getStoreReports, setStoreActivation, updateStore, type StoreRecord as BackendStoreRecord } from "../lib/store-service";
-import { LocationField } from "../components/LocationField";
+import { MapPointPicker, type MapPoint } from "../components/MapPointPicker";
 import { ContactEmail } from "../components/ContactEmail";
 import { createHelpCategory, createHelpQuestion, deleteHelpCategory, deleteHelpQuestion, getHelpCategories, updateHelpCategory, updateHelpQuestion, type HelpCategory, type HelpQuestion } from "../lib/help-service";
 import { getUploadUrl } from "../lib/api";
@@ -54,6 +56,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { OrionLoader } from "../components/OrionLoader";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ListPagination, usePagination } from "../components/ListPagination";
+import { AdminDeliveryServicesView, CourierWebNotice, CouriersView, DeliveriesView, DeliveryManagerHome, DeliveryNotificationsView, DeliveryStatsView, DeliveryWalletView } from "./DeliveryViews";
 
 type ManagementProps = { pathname: string; role: UserRole };
 
@@ -93,6 +96,7 @@ function StoresView() {
   const { session } = useOrion();
   const [stores, setStores] = useState<StoreRecord[]>([]);
   const [loadError, setLoadError] = useState<string>("");
+  const [unplacedStoreId, setUnplacedStoreId] = useState<number | null>(null);
 
   useEffect(() => {
     if (!session?.token) return;
@@ -100,6 +104,7 @@ function StoresView() {
     getMyStores(session.token)
       .then((response: BackendStoreRecord[]) => {
         if (!isMounted) return;
+        setUnplacedStoreId(response.find((store) => store.latitude == null || store.longitude == null)?.id ?? null);
         setStores(response.map((store) => ({
           id: String(store.id),
           name: store.nom,
@@ -119,7 +124,7 @@ function StoresView() {
   }, [session?.token]);
 
   const limitReached = stores.length >= 1;
-  return <div className="management-view"><ManagementHeading eyebrow="COMMERCE" title="Mes boutiques" description="Chaque compte commerçant peut gérer une seule boutique." action={limitReached ? "Limite d’une boutique atteinte" : "Ajouter une boutique"} actionDisabled={limitReached} onAction={() => navigate("/dashboard/stores/add")} />{loadError ? <p className="auth-error">{loadError}</p> : stores.length === 0 ? <div className="store-list-empty"><Store size={22} /><p>Vous n’avez pas encore créé de boutique.</p></div> : <div className="store-management-grid">{stores.map((store) => <article className="store-management-card" key={store.id}><div className={`store-management-art ${store.color}`}>{store.logo ? <img src={store.logo} alt={`Logo de ${store.name}`} /> : <Store size={29} />}<button type="button" aria-label={`Modifier ${store.name}`} onClick={() => navigate(`/dashboard/stores/edit/${store.id}`)}><Edit3 size={15} /></button></div><div className="store-management-copy"><div><span className={`status-pill ${store.status === "Active" ? "status-green" : "status-gold"}`}><Check size={12} /> {store.status}</span><h3>{store.name}</h3><p>{store.category}</p>{store.description ? <p className="store-management-description">{store.description}</p> : null}<span><MapPin size={13} /> {store.address || store.location || "Adresse non renseignée"}</span></div><div className="store-management-stats"><span><strong>{store.products}</strong> produits</span><span><strong>{store.revenue}</strong></span></div></div><button type="button" className="store-manage-link" onClick={() => navigate("/dashboard/products")}>Gérer la boutique <ArrowRight size={15} /></button></article>)}</div>}</div>;
+  return <div className="management-view"><ManagementHeading eyebrow="COMMERCE" title="Mes boutiques" description="Chaque compte commerçant peut gérer une seule boutique." action={limitReached ? "Limite d’une boutique atteinte" : "Ajouter une boutique"} actionDisabled={limitReached} onAction={() => navigate("/dashboard/stores/add")} />{unplacedStoreId ? <div className="delivery-quote store-map-notice" role="status"><strong>Placez votre boutique sur la carte</strong><span>Sans ce point, vos clients ne peuvent pas se faire livrer : seul le retrait en boutique est possible.</span><button type="button" className="button button-dark" onClick={() => navigate(`/dashboard/stores/edit/${unplacedStoreId}`)}>Placer ma boutique</button></div> : null}{loadError ? <p className="auth-error">{loadError}</p> : stores.length === 0 ? <div className="store-list-empty"><Store size={22} /><p>Vous n’avez pas encore créé de boutique.</p></div> : <div className="store-management-grid">{stores.map((store) => <article className="store-management-card" key={store.id}><div className={`store-management-art ${store.color}`}>{store.logo ? <img src={store.logo} alt={`Logo de ${store.name}`} /> : <Store size={29} />}<button type="button" aria-label={`Modifier ${store.name}`} onClick={() => navigate(`/dashboard/stores/edit/${store.id}`)}><Edit3 size={15} /></button></div><div className="store-management-copy"><div><span className={`status-pill ${store.status === "Active" ? "status-green" : "status-gold"}`}><Check size={12} /> {store.status}</span><h3>{store.name}</h3><p>{store.category}</p>{store.description ? <p className="store-management-description">{store.description}</p> : null}<span><MapPin size={13} /> {store.address || store.location || "Adresse non renseignée"}</span></div><div className="store-management-stats"><span><strong>{store.products}</strong> produits</span><span><strong>{store.revenue}</strong></span></div></div><button type="button" className="store-manage-link" onClick={() => navigate("/dashboard/products")}>Gérer la boutique <ArrowRight size={15} /></button></article>)}</div>}</div>;
 }
 // The dashboard is mounted on /dashboard/* and matches paths by hand, so useParams() has no :id; read the last segment.
 function useDashboardRouteId(): string | undefined {
@@ -136,6 +141,7 @@ function StoreFormView({ edit = false }: { edit?: boolean }) {
   const [categoryError, setCategoryError] = useState("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string>("");
+  const [point, setPoint] = useState<MapPoint | null>(null);
   const updateField = (key: keyof typeof form, value: string): void => setForm((current) => ({ ...current, [key]: value }));
 
   useEffect(() => {
@@ -155,7 +161,10 @@ function StoreFormView({ edit = false }: { edit?: boolean }) {
     let isMounted = true;
     getMyStores(session.token).then((rows) => {
       const store = rows.find((row) => row.id === Number(id));
-      if (isMounted && store) setForm({ nom: store.nom, category: store.category ?? "", description: store.description ?? "", address: store.address ?? "", location: store.location ?? "" });
+      if (isMounted && store) {
+        setForm({ nom: store.nom, category: store.category ?? "", description: store.description ?? "", address: store.address ?? "", location: store.location ?? "" });
+        if (store.latitude != null && store.longitude != null) setPoint({ latitude: store.latitude, longitude: store.longitude });
+      }
     }).catch((error: unknown) => { if (isMounted) window.alert(error instanceof Error ? error.message : "Impossible de charger la boutique."); });
     return () => { isMounted = false; };
   }, [edit, id, session?.token]);
@@ -171,7 +180,9 @@ function StoreFormView({ edit = false }: { edit?: boolean }) {
     event.preventDefault();
     try {
       if (!session?.token) throw new Error("Vous devez vous reconnecter avant de créer une boutique.");
-      const payload = { nom: form.nom, category: form.category, description: form.description, address: form.address, location: form.location, logo: logoFile ?? undefined, active: true };
+      if (!point) throw new Error("Placez votre boutique sur la carte avant de la créer : les livreurs partent de ce point.");
+      const location = `https://www.google.com/maps/search/?api=1&query=${point.latitude},${point.longitude}`;
+      const payload = { nom: form.nom, category: form.category, description: form.description, address: form.address.trim() || `Position GPS ${point.latitude}, ${point.longitude}`, location, latitude: point.latitude, longitude: point.longitude, logo: logoFile ?? undefined, active: true };
       if (edit && id) await updateStore(Number(id), payload, session.token);
       else await createStore(payload, session.token);
       setSaved(true);
@@ -183,7 +194,7 @@ function StoreFormView({ edit = false }: { edit?: boolean }) {
     }
   };
 
-  return <div className="management-view narrow-management-view"><BackButton label="Mes boutiques" /><ManagementHeading eyebrow={edit ? "Modifier une boutique" : "Nouvel espace de vente"} title={edit ? "Modifier la boutique" : "Créer une boutique"} description="Présentez votre activité avec une identité claire et accueillante." /><form className="management-form" onSubmit={submit}><div className="form-card"><div className="form-card-heading"><span className="form-card-icon"><Store size={18} /></span><div><h3>Informations principales</h3><p>Ces informations seront visibles par vos clients.</p></div></div><div className="form-grid"><label>Nom de la boutique<input required value={form.nom} onChange={(event) => updateField("nom", event.target.value)} placeholder="Ex. Atelier Naya" /></label><label>Catégorie<select required value={form.category} onChange={(event) => updateField("category", event.target.value)} disabled={!categories.length}><option value="">{categoryError ? "Erreur de chargement" : "Choisir une catégorie"}</option>{categories.map((category) => <option key={category.id} value={category.nom}>{category.nom}</option>)}</select>{categoryError ? <small className="auth-error">{categoryError}</small> : null}</label><label className="form-full">Description<textarea required value={form.description} onChange={(event) => updateField("description", event.target.value)} placeholder="Racontez ce que vous proposez..." /></label><div className="store-address-location-grid"><label>Adresse<input required value={form.address} onChange={(event) => updateField("address", event.target.value)} placeholder="Rue, quartier, ville" /></label><label>Localisation<LocationField value={form.location} onChange={(value) => updateField("location", value)} token={session?.token} fallbackLabel={form.address} /></label></div><label className="store-logo-upload form-full">Logo ou image de la boutique<span className="store-logo-upload-control">{logoPreview ? <img src={logoPreview} alt="Aperçu du logo de la boutique" /> : <span className="store-logo-upload-placeholder"><ImagePlus size={22} /><span>Choisir une image</span></span>}<input type="file" accept="image/*" onChange={(event) => setLogoFile(event.target.files?.[0] ?? null)} /><span className="store-logo-upload-hint">JPG, PNG ou WebP</span></span></label></div></div><div className="management-form-actions"><button type="button" className="button button-quiet" onClick={() => navigate(-1)}>Annuler</button><button type="submit" className="button button-dark" disabled={!categories.length}>{saved ? <><Check size={15} /> Enregistrée</> : <>{edit ? "Enregistrer les modifications" : "Créer la boutique"} <ArrowRight size={15} /></>}</button></div></form></div>;
+  return <div className="management-view narrow-management-view"><BackButton label="Mes boutiques" /><ManagementHeading eyebrow={edit ? "Modifier une boutique" : "Nouvel espace de vente"} title={edit ? "Modifier la boutique" : "Créer une boutique"} description="Présentez votre activité avec une identité claire et accueillante." /><form className="management-form" onSubmit={submit}><div className="form-card"><div className="form-card-heading"><span className="form-card-icon"><Store size={18} /></span><div><h3>Informations principales</h3><p>Ces informations seront visibles par vos clients.</p></div></div><div className="form-grid"><label>Nom de la boutique<input required value={form.nom} onChange={(event) => updateField("nom", event.target.value)} placeholder="Ex. Atelier Naya" /></label><label>Catégorie<select required value={form.category} onChange={(event) => updateField("category", event.target.value)} disabled={!categories.length}><option value="">{categoryError ? "Erreur de chargement" : "Choisir une catégorie"}</option>{categories.map((category) => <option key={category.id} value={category.nom}>{category.nom}</option>)}</select>{categoryError ? <small className="auth-error">{categoryError}</small> : null}</label><label className="form-full">Description<textarea required value={form.description} onChange={(event) => updateField("description", event.target.value)} placeholder="Racontez ce que vous proposez..." /></label><div className="form-full checkout-delivery-map"><span className="checkout-field-label">Emplacement de la boutique *</span><MapPointPicker value={point} onChange={setPoint} onPlaceName={(name) => updateField("address", name)} searchPlaceholder="Où se trouve votre boutique ? Quartier, rue, repère…" hint="Les livreurs viendront chercher les commandes à ce point. Il sert aussi à calculer le prix de livraison." /></div><label className="store-logo-upload form-full">Logo ou image de la boutique<span className="store-logo-upload-control">{logoPreview ? <img src={logoPreview} alt="Aperçu du logo de la boutique" /> : <span className="store-logo-upload-placeholder"><ImagePlus size={22} /><span>Choisir une image</span></span>}<input type="file" accept="image/*" onChange={(event) => setLogoFile(event.target.files?.[0] ?? null)} /><span className="store-logo-upload-hint">JPG, PNG ou WebP</span></span></label></div></div><div className="management-form-actions"><button type="button" className="button button-quiet" onClick={() => navigate(-1)}>Annuler</button>{!point ? <small className="form-hint">Placez d’abord votre boutique sur la carte pour pouvoir la créer.</small> : null}<button type="submit" className="button button-dark" disabled={!categories.length || !point}>{saved ? <><Check size={15} /> Enregistrée</> : <>{edit ? "Enregistrer les modifications" : "Créer la boutique"} <ArrowRight size={15} /></>}</button></div></form></div>;
 }
 function ProductsView() {
   const navigate = useNavigate();
@@ -539,10 +550,28 @@ function EntrepreneurOpportunitiesView() {
   return <div className="management-view"><ManagementHeading eyebrow="Votre parcours" title="Mes candidatures" description="Suivez les réponses et l’avancement des missions auxquelles vous avez postulé." action="Découvrir des opportunités" onAction={() => navigate("/opportunities")} />{error ? <p className="auth-error" role="alert">{error}</p> : null}{loading ? <OrionLoader label="Chargement de vos candidatures…" /> : applications.length === 0 ? <div className="store-list-empty"><BriefcaseBusiness size={22} /><p>Vous n’avez pas encore postulé à une opportunité.</p><button type="button" className="button button-dark" onClick={() => navigate("/opportunities")}>Parcourir les missions <ArrowRight size={15} /></button></div> : <div className="management-opportunity-list">{applicationsPage.pageItems.map((application) => { const status = String(application.candidature.statut ?? "en_attente").toLowerCase(); const statusLabel = status.includes("accept") ? "Acceptée" : status.includes("refus") ? "Refusée" : "En attente"; const statusClass = status.includes("accept") ? "status-green" : status.includes("refus") ? "status-coral" : "status-gold"; const company = [application.commercant?.prenom, application.commercant?.nom].filter(Boolean).join(" ") || "Équipe Orion"; return <article className="management-opportunity-row" key={application.id}><div className="management-opportunity-placeholder"><BriefcaseBusiness size={25} strokeWidth={1.25} /></div><div><span className="public-opportunity-tag tag-gold">{application.type ?? "Mission"}</span><h3>{application.titre}</h3><p><MapPin size={13} /> {application.localisation || "Afrique"} · <strong>{formatMissionRemuneration(application.montant, application.frequencePaiement)}</strong></p><small>Organisation : {company} · Candidature envoyée le {new Date(application.candidature.dateCandidature).toLocaleDateString("fr-FR")}</small></div><span className={`status-pill ${statusClass}`}>{statusLabel}</span><button type="button" className="button button-quiet" onClick={() => navigate(`/opportunities/${application.id}`)}>Voir la mission <ArrowRight size={14} /></button></article>; })}<ListPagination {...applicationsPage} /></div>}</div>;
 }
 
+/** Commande à récupérer soi-même : où se trouve la boutique, avec l'itinéraire depuis la position du client. */
+function PickupPlace({ shop }: { shop: NonNullable<NonNullable<PurchaseRecord["remises"]>[number]["boutique"]> }) {
+  const placed = shop.latitude != null && shop.longitude != null;
+  const destination = placed ? `${shop.latitude},${shop.longitude}` : shop.address ?? shop.nom;
+  return <div className="pickup-place">
+    <span className="pickup-place-icon"><MapPin size={16} /></span>
+    <div className="pickup-place-text"><small>À récupérer chez</small><strong>{shop.nom}</strong>{shop.address ? <span>{shop.address}</span> : null}</div>
+    <div className="pickup-place-actions">
+      {placed ? <a className="button button-secondary" href={`https://www.openstreetmap.org/?mlat=${shop.latitude}&mlon=${shop.longitude}#map=18/${shop.latitude}/${shop.longitude}`} target="_blank" rel="noreferrer">Voir sur la carte</a> : null}
+      <a className="button button-dark" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`} target="_blank" rel="noreferrer">Itinéraire</a>
+    </div>
+  </div>;
+}
+
 function ClientOrdersView() {
   const navigate = useNavigate();
   const { session } = useOrion();
   const [orders, setOrders] = useState<PurchaseRecord[]>([]);
+  const [deliveries, setDeliveries] = useState<CustomerDelivery[]>([]);
+  const refreshDeliveries = () => { if (session?.token) getMyDeliveries(session.token).then(setDeliveries).catch(() => setDeliveries([])); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(refreshDeliveries, [session?.token]);
   const ordersPage = usePagination(orders);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>("");
@@ -555,7 +584,7 @@ function ClientOrdersView() {
       .finally(() => { if (isMounted) setLoading(false); });
     return () => { isMounted = false; };
   }, [session?.token]);
-  return <div className="management-view"><ManagementHeading eyebrow="Votre parcours d'achat" title="Mes commandes" description="Consultez vos achats et confirmez la remise au vendeur avec son QR." action="Explorer le marketplace" onAction={() => navigate("/marketplace")} />{error ? <p className="auth-error" role="alert">{error}</p> : null}{loading ? <OrionLoader label="Chargement de vos commandes…" /> : orders.length === 0 ? <div className="store-list-empty"><ShoppingBag size={22} /><p>Vous n’avez pas encore de commande.</p><button type="button" className="button button-dark" onClick={() => navigate("/marketplace")}>Découvrir les produits <ArrowRight size={15} /></button></div> : <div className="purchase-list">{ordersPage.pageItems.map((order) => <article className="purchase-card" key={order.id}><div><span className="public-kicker">{order.reference || `COMMANDE #${order.id}`}</span><h2>{order.produits?.map((product) => product.nom).join(", ") || "Commande Orion"}</h2><p>{order.date_achat ? new Date(order.date_achat).toLocaleDateString("fr-FR") : "Date indisponible"}</p></div><div><strong>{formatCfa(Number(order.prix_total ?? 0))}</strong><span className="purchase-status">{order.statut || "En traitement"}</span></div>{order.remises?.map((remise) => <div className="purchase-remise" key={remise.id}><strong>{remise.articles.map((item) => `${item.nom} × ${item.quantite}`).join(", ")} · {formatCfa(remise.montant)}</strong>{remise.statut === "bloquee" && session?.token ? <ClientHandoverScanner token={session.token} orderId={order.id} onConfirmed={() => setOrders((current) => current.map((item) => item.id !== order.id ? item : { ...item, remises: item.remises?.map((r) => r.id === remise.id ? { ...r, statut: "liberee" } : r) }))} /> : <span className="purchase-status">{remise.statut === "liberee" ? "Remise confirmée" : remise.statut === "remboursee" ? "Remboursée" : "En attente de paiement"}</span>}</div>)}</article>)}<ListPagination {...ordersPage} /></div>}</div>;
+  return <div className="management-view"><ManagementHeading eyebrow="Votre parcours d'achat" title="Mes commandes" description="Consultez vos achats et confirmez la remise au vendeur avec son QR." action="Explorer le marketplace" onAction={() => navigate("/marketplace")} />{error ? <p className="auth-error" role="alert">{error}</p> : null}{loading ? <OrionLoader label="Chargement de vos commandes…" /> : orders.length === 0 ? <div className="store-list-empty"><ShoppingBag size={22} /><p>Vous n’avez pas encore de commande.</p><button type="button" className="button button-dark" onClick={() => navigate("/marketplace")}>Découvrir les produits <ArrowRight size={15} /></button></div> : <div className="purchase-list">{ordersPage.pageItems.map((order) => <article className="purchase-card" key={order.id}><div><span className="public-kicker">{order.reference || `COMMANDE #${order.id}`}</span><h2>{order.produits?.map((product) => product.nom).join(", ") || "Commande Orion"}</h2><p>{order.date_achat ? new Date(order.date_achat).toLocaleDateString("fr-FR") : "Date indisponible"}</p></div><div><strong>{formatCfa(Number(order.prix_total ?? 0))}</strong><span className="purchase-status">{purchaseStatusLabel(order.statut)}</span></div>{deliveries.some((delivery) => delivery.venteId === order.id) ? <CustomerDeliveryBlock delivery={deliveries.find((delivery) => delivery.venteId === order.id)!} onRefresh={refreshDeliveries} /> : order.remises?.map((remise) => <div className="purchase-remise" key={remise.id}><strong>{remise.articles.map((item) => `${item.nom} × ${item.quantite}`).join(", ")} · {formatCfa(remise.montant)}</strong>{remise.statut === "bloquee" && remise.boutique ? <PickupPlace shop={remise.boutique} /> : null}{remise.statut === "bloquee" && session?.token ? <ClientHandoverScanner token={session.token} orderId={order.id} onConfirmed={() => setOrders((current) => current.map((item) => item.id !== order.id ? item : { ...item, remises: item.remises?.map((r) => r.id === remise.id ? { ...r, statut: "liberee" } : r) }))} /> : <span className="purchase-status">{remise.statut === "liberee" ? "Remise confirmée" : remise.statut === "remboursee" ? "Remboursée" : "En attente de paiement"}</span>}</div>)}</article>)}<ListPagination {...ordersPage} /></div>}</div>;
 }
 
 function formatRequirementLines(value: string): string {
@@ -924,7 +953,7 @@ function AdminDashboardView() {
   </div>;
 }
 
-const userRoleLabel = (role?: string) => role === "ADMIN" ? "Administrateur" : role === "COMMERCANT" ? "Commerçant" : "Jeune entrepreneur";
+const userRoleLabel = (role?: string) => role === "ADMIN" ? "Administrateur" : role === "COMMERCANT" ? "Commerçant" : role === "GESTIONNAIRE_LIVRAISON" ? "Gestionnaire de livraison" : role === "LIVREUR" ? "Livreur" : "Jeune entrepreneur";
 
 function AdminUserAvatar({ user, large = false }: { user: AdminUser; large?: boolean }) {
   const initials = `${user.prenom?.[0] ?? ""}${user.nom?.[0] ?? ""}`.toUpperCase();
@@ -1514,8 +1543,18 @@ export function DashboardRouteView({ pathname, role }: ManagementProps) {
     if (normalized === "/dashboard/wallet") return <AdminWalletView />;
     if (normalized === "/dashboard/reports") return <AdminReportsView />;
     if (normalized === "/dashboard/settings") return <AdminSettingsView />;
+    if (normalized === "/dashboard/delivery-services") return <AdminDeliveryServicesView />;
     return null;
   }
+  if (role === "GESTIONNAIRE_LIVRAISON") {
+    if (normalized === "/dashboard/livraisons") return <DeliveriesView />;
+    if (normalized === "/dashboard/livreurs") return <CouriersView />;
+    if (normalized === "/dashboard/notifications") return <DeliveryNotificationsView />;
+    if (normalized === "/dashboard/statistiques") return <DeliveryStatsView />;
+    if (normalized === "/dashboard/caisse") return <DeliveryWalletView />;
+    return <DeliveryManagerHome />;
+  }
+  if (role === "LIVREUR") return <CourierWebNotice />;
   if (role !== "COMMERCANT" && normalized.startsWith("/dashboard/opportunities")) {
     if (normalized === "/dashboard/opportunities") return <EntrepreneurOpportunitiesView />;
     return <div className="management-view"><BackButton label="Opportunités" /><ManagementHeading eyebrow="OPPORTUNITÉ" title="Découvrez cette mission" description="Consultez le détail et poursuivez votre candidature depuis le site public." /><button type="button" className="button button-dark" onClick={() => window.location.assign(`/opportunities/${normalized.split("/").pop()}`)}>Voir le détail <ArrowRight size={15} /></button></div>;
@@ -1560,8 +1599,14 @@ export function getManagementPageCopy(pathname: string, role: UserRole = "COMMER
     if (normalized === "/dashboard/wallet") return { eyebrow: "ADMINISTRATION", title: "Portefeuille plateforme", description: "Consultez les commissions et le solde global d’Orion." };
     if (normalized === "/dashboard/reports") return { eyebrow: "MODÉRATION", title: "Signalements de boutiques", description: "Passez en revue les boutiques signalées et réglez les problèmes sans supprimer les données." };
     if (normalized === "/dashboard/settings") return { eyebrow: "ADMINISTRATION", title: "Réglages du site", description: "Gérez les images affichées sur la page d’accueil." };
+    if (normalized === "/dashboard/delivery-services") return { eyebrow: "LIVRAISON", title: "Services de livraison", description: "Gérez les entreprises de livraison partenaires." };
     return null;
   }
+  if (role === "GESTIONNAIRE_LIVRAISON") {
+    const titles: Record<string, string> = { "/dashboard/livraisons": "Livraisons", "/dashboard/livreurs": "Livreurs", "/dashboard/notifications": "Notifications", "/dashboard/statistiques": "Statistiques", "/dashboard/caisse": "Caisse" };
+    return { eyebrow: "LIVRAISON", title: titles[normalized] ?? "Tableau de bord", description: "Gérez les livraisons de votre service." };
+  }
+  if (role === "LIVREUR") return { eyebrow: "LIVRAISON", title: "Espace livreur", description: "Vos courses sont dans l’app mobile Orion." };
   if (normalized === "/dashboard/stores") return { eyebrow: "COMMERCE", title: "Mes boutiques", description: "Gérez vos espaces de vente et choisissez la boutique active." };
   if (normalized.includes("/stores/add")) return { eyebrow: "Nouvel espace de vente", title: "Créer une boutique", description: "Présentez votre activité avec une identité claire et accueillante." };
   if (normalized.includes("/stores/edit")) return { eyebrow: "Modifier une boutique", title: "Modifier la boutique", description: "Mettez à jour les informations de votre espace de vente." };

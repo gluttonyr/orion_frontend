@@ -42,6 +42,8 @@ import {
   UsersRound,
   Video,
   WalletCards,
+  Truck,
+  Bike,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { getManagementPageCopy, DashboardRouteView } from "./DashboardManagementView";
@@ -134,10 +136,24 @@ const adminNavItems: DashboardNavItem[] = [
   { id: "wallet", label: "Portefeuille plateforme", path: "/dashboard/wallet", section: "wallet", icon: WalletCards },
   { id: "reports", label: "Signalements", path: "/dashboard/reports", section: "reports", icon: ShieldAlert },
   { id: "settings", label: "Réglages du site", path: "/dashboard/settings", section: "settings", icon: Settings2 },
+  { id: "delivery-services", label: "Services de livraison", path: "/dashboard/delivery-services", section: "settings", icon: Truck },
   { id: "store-categories", label: "Catégories boutique", path: "/dashboard/store-categories", section: "store-categories", icon: Tags },
   { id: "product-categories", label: "Catégories produits", path: "/dashboard/product-categories", section: "product-categories", icon: Tags },
   { id: "mission-types", label: "Types de mission", path: "/dashboard/mission-types", section: "mission-types", icon: BriefcaseBusiness },
   { id: "help", label: "Centre d’aide", path: "/dashboard/help", section: "help", icon: LifeBuoy },
+];
+
+const deliveryManagerNavItems: DashboardNavItem[] = [
+  { id: "home", label: "Tableau de bord", path: "/dashboard", section: "home", icon: LayoutDashboard },
+  { id: "deliveries", label: "Livraisons", path: "/dashboard/livraisons", section: "home", icon: Truck },
+  { id: "couriers", label: "Livreurs", path: "/dashboard/livreurs", section: "home", icon: Bike },
+  { id: "notifications", label: "Notifications", path: "/dashboard/notifications", section: "home", icon: Bell },
+  { id: "stats", label: "Statistiques", path: "/dashboard/statistiques", section: "home", icon: BarChart3 },
+  { id: "cash", label: "Caisse", path: "/dashboard/caisse", section: "home", icon: WalletCards },
+];
+
+const courierNavItems: DashboardNavItem[] = [
+  { id: "home", label: "Mon espace", path: "/dashboard", section: "home", icon: Bike },
 ];
 
 const opportunities: Opportunity[] = [
@@ -243,7 +259,7 @@ function BrandMark() {
 function Sidebar({ pathname, role, onRoute }: { activeSection: Section; pathname: string; role: UserRole; onRoute: (path: string) => void }) {
   const { session, activeStoreId } = useOrion();
   const [activeStoreName, setActiveStoreName] = useState<string>("");
-  const navItems: DashboardNavItem[] = role === "ADMIN" ? adminNavItems : role === "COMMERCANT" ? merchantNavItems : entrepreneurNavItems;
+  const navItems: DashboardNavItem[] = role === "ADMIN" ? adminNavItems : role === "COMMERCANT" ? merchantNavItems : role === "GESTIONNAIRE_LIVRAISON" ? deliveryManagerNavItems : role === "LIVREUR" ? courierNavItems : entrepreneurNavItems;
   const displayName: string = session?.name ?? "Membre Orion";
   const initials: string = displayName.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
 
@@ -262,11 +278,11 @@ function Sidebar({ pathname, role, onRoute }: { activeSection: Section; pathname
     <aside className="sidebar-shell">
       <div className="sidebar-top">
         <button type="button" className="brand-lockup" aria-label="Retour à l’accueil Orion" title="Accueil Orion" onClick={() => onRoute("/")}><BrandMark /></button>
-        <span className="workspace-pill">{role === "ADMIN" ? "ADMINISTRATION" : role === "COMMERCANT" ? "COMMERCE" : "ENTREPRENEUR"}</span>
+        <span className="workspace-pill">{role === "ADMIN" ? "ADMINISTRATION" : role === "COMMERCANT" ? "COMMERCE" : role === "GESTIONNAIRE_LIVRAISON" || role === "LIVREUR" ? "LIVRAISON" : "ENTREPRENEUR"}</span>
       </div>
       <div className="sidebar-profile"><Avatar initials={initials} avatarClass="avatar-burgundy" size="default" /><div className="min-w-0"><p className="sidebar-profile-name">{displayName}</p><p className="sidebar-profile-role">{roleLabel(role)} · Orion</p></div><ChevronDown size={15} strokeWidth={1.8} className="sidebar-chevron" /></div>
       {role === "COMMERCANT" ? <button type="button" className="sidebar-store-switcher" onClick={() => onRoute("/store-selection")}><span className="sidebar-store-icon"><Store size={14} /></span><span><small>Boutique active</small><strong>{activeStoreName || (activeStoreId ? "Chargement…" : "Sélectionner une boutique")}</strong></span><ChevronDown size={14} /></button> : null}
-      <nav className="sidebar-nav" aria-label="Navigation principale"><p className="sidebar-label">{role === "ADMIN" ? "Espace admin" : role === "COMMERCANT" ? "Espace commerce" : "Espace entrepreneur"}</p>{navItems.map((item) => { const Icon = item.icon; const isActive: boolean = pathname === item.path || (item.path !== "/dashboard" && pathname.startsWith(item.path)); return <button type="button" key={item.id} className={`sidebar-nav-item ${isActive ? "is-active" : ""}`} onClick={() => onRoute(item.path)}><Icon size={18} strokeWidth={isActive ? 2.2 : 1.8} /><span>{item.label}</span>{item.badge ? <span className={`sidebar-badge ${isActive ? "is-active" : ""}`}>{item.badge}</span> : null}</button>; })}</nav>
+      <nav className="sidebar-nav" aria-label="Navigation principale"><p className="sidebar-label">{role === "ADMIN" ? "Espace admin" : role === "COMMERCANT" ? "Espace commerce" : role === "GESTIONNAIRE_LIVRAISON" ? "Espace livraison" : role === "LIVREUR" ? "Espace livreur" : "Espace entrepreneur"}</p>{navItems.map((item) => { const Icon = item.icon; const isActive: boolean = pathname === item.path || (item.path !== "/dashboard" && pathname.startsWith(item.path)); return <button type="button" key={item.id} className={`sidebar-nav-item ${isActive ? "is-active" : ""}`} onClick={() => onRoute(item.path)}><Icon size={18} strokeWidth={isActive ? 2.2 : 1.8} /><span>{item.label}</span>{item.badge ? <span className={`sidebar-badge ${isActive ? "is-active" : ""}`}>{item.badge}</span> : null}</button>; })}</nav>
       <div className="sidebar-bottom"><div className="sidebar-version"><span className="version-dot" /> Orion 2.4.0 <span className="version-status">à jour</span></div></div>
     </aside>
   );
@@ -334,7 +350,7 @@ function TopBar({ title, onNotificationToggle, notificationsOpen, session, onNav
         setUnreadCount(result.unreadCount);
       } catch { /* L’ouverture de la page reste possible si la lecture échoue. */ }
     }
-    onNavigate("/dashboard/orders");
+    onNavigate(item.type === "delivery_new" ? "/dashboard/livraisons?onglet=file" : item.type.startsWith("delivery_") ? "/dashboard/livraisons" : "/dashboard/orders");
     if (notificationsOpen) onNotificationToggle();
   };
   const initials = session?.name?.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase() || "OR";

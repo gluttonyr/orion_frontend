@@ -10,7 +10,7 @@ import Index from "./pages/index";
 import { ThemeModeProvider } from "./ThemeMode";
 import NotFound from "./pages/NotFound";
 import { AuthPage } from "./pages/AuthPages";
-import { ForgotPasswordPage, NewPasswordPage, PasswordResetDonePage, VerifyResetCodePage } from "./pages/PasswordResetPages";
+import { ForgotPasswordPage, InitialPasswordPage, NewPasswordPage, PasswordResetDonePage, VerifyResetCodePage } from "./pages/PasswordResetPages";
 import "./password-reset.css";
 import { OrionProvider, useOrion } from "./OrionContext";
 import { getMyStores } from "./lib/store-service";
@@ -77,8 +77,14 @@ function DashboardGate() {
   }, [session?.token, session?.role, storeRetry]);
 
   if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
-  const adminOnlyPath = /^\/dashboard\/(overview|users|reports|settings|store-categories|product-categories|mission-types|help)(\/|$)/.test(location.pathname);
+  // Première connexion d'un gestionnaire de livraison : il choisit son mot de passe avant tout.
+  if (session.mustSetPassword) return <Navigate to="/definir-mot-de-passe" replace />;
+  const adminOnlyPath = /^\/dashboard\/(overview|users|reports|settings|delivery-services|store-categories|product-categories|mission-types|help)(\/|$)/.test(location.pathname);
   if (session.role === "ADMIN" && (location.pathname === "/dashboard" || location.pathname === "/dashboard/")) return <Navigate to="/dashboard/overview" replace />;
+  // Comptes de livraison : uniquement leurs pages (le livreur travaille dans l'app mobile).
+  const deliveryPath = /^\/dashboard(\/(livraisons|livreurs|notifications|statistiques|caisse))?\/?$/.test(location.pathname);
+  if (session.role === "GESTIONNAIRE_LIVRAISON" && !deliveryPath) return <Navigate to="/dashboard" replace />;
+  if (session.role === "LIVREUR" && !/^\/dashboard\/?$/.test(location.pathname)) return <Navigate to="/dashboard" replace />;
   if (session.role !== "ADMIN" && adminOnlyPath) return <Navigate to="/dashboard" replace />;
   const merchantOnlyPath: boolean = /^\/dashboard\/(stores|products|marketplace|subscriptions|wallet|withdrawal-methods|analytics)(\/|$)/.test(location.pathname);
   if (merchantOnlyPath && session.role !== "COMMERCANT" && session.role !== "ADMIN") return <Navigate to="/dashboard" replace />;
@@ -118,6 +124,7 @@ const App = () => (
             </Route>
             <Route path="/login" element={<AuthPage />} />
             <Route path="/register" element={<AuthPage register />} />
+            <Route path="/definir-mot-de-passe" element={<InitialPasswordPage />} />
             <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
             <Route path="/mot-de-passe-oublie/code" element={<VerifyResetCodePage />} />
             <Route path="/mot-de-passe-oublie/nouveau" element={<NewPasswordPage />} />
