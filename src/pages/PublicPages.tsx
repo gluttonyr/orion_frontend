@@ -17,6 +17,9 @@ import {
   ChevronLeft,
   ChevronUp,
   Clock3,
+  CircleCheckBig,
+  CircleX,
+  LoaderCircle,
   Filter,
   Heart,
   Grid2X2,
@@ -56,7 +59,7 @@ import { checkFedaPayPayment, createFedaPayPayment, recordLiveProductVisit } fro
 import { getMyStores, getStoreById, getStores, type StoreRecord } from "../lib/store-service";
 import { getCurrentUser, type AuthUser } from "../lib/auth-service";
 import { getAboutTeam, getSiteSettings, type AboutTeamMember } from "../lib/admin-service";
-import { getMyPurchases, type PurchaseRecord } from "../lib/order-service";
+import { getMyPurchases, purchaseStatusLabel, type PurchaseRecord } from "../lib/order-service";
 import { ThemeModeButton } from "../ThemeMode";
 import { toast } from "../components/ui/sonner";
 import { LocationField } from "../components/LocationField";
@@ -878,6 +881,8 @@ export function CheckoutPage() {
   const [profileLoading, setProfileLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [checkoutError, setCheckoutError] = useState<string>("");
+  /** Retour de FedaPay : page de résultat (vérification, confirmé, refusé, en attente) à la place du formulaire. */
+  const [payment, setPayment] = useState<{ state: "checking" | "success" | "failed" | "pending"; reference: string; mission: boolean } | null>(null);
   const [deliveryLocation, setDeliveryLocation] = useState<string>("");
   const [receptionMode, setReceptionMode] = useState<"retrait" | "livraison">("retrait");
   const [deliveryPoint, setDeliveryPoint] = useState<MapPoint | null>(null);
@@ -926,8 +931,8 @@ export function CheckoutPage() {
   useEffect(() => {
     const reference = new URLSearchParams(location.search).get("fedapay_reference");
     if (!reference) return;
-    const checkingToastId = `fedapay-check-${reference}`;
-    toast.loading("Vérification de votre paiement…", { id: checkingToastId });
+    const missionPayment = new URLSearchParams(location.search).get("purpose") === "mission";
+    setPayment({ state: "checking", reference, mission: missionPayment });
     setCheckoutError("");
     const returnToMobile = () => {
       if (new URLSearchParams(location.search).get("orion_mobile") === "1") {
@@ -950,7 +955,7 @@ export function CheckoutPage() {
               window.location.assign(`orionmobile://checkout?fedapay_reference=${encodeURIComponent(reference)}&purpose=mission`);
               return;
             }
-            navigate('/dashboard/opportunities', { replace: true });
+            setPayment({ state: "success", reference, mission: true });
             return;
           }
           if (transaction.status === 'FAILED' || transaction.status === 'REFUNDED') {
@@ -958,7 +963,7 @@ export function CheckoutPage() {
               window.location.assign(`orionmobile://checkout?fedapay_reference=${encodeURIComponent(reference)}&purpose=mission`);
               return;
             }
-            navigate('/dashboard/opportunities', { replace: true });
+            setPayment({ state: "failed", reference, mission: true });
             return;
           }
         }
@@ -966,14 +971,12 @@ export function CheckoutPage() {
           if (returnToMobile()) return;
           clearCart();
           setLiveAttribution(null);
-          toast.dismiss(checkingToastId);
-          navigate(`/purchases?payment=confirmed&reference=${encodeURIComponent(reference)}`, { replace: true });
+          setPayment({ state: "success", reference, mission: false });
           return;
         }
         if (transaction.status === "FAILED" || transaction.status === "REFUNDED" || transaction.vente?.statut === "echouee" || transaction.vente?.statut === "remboursee") {
-          setCheckoutError("Le paiement n’a pas été confirmé. Tu peux réessayer depuis ton panier.");
           if (returnToMobile()) return;
-          toast.error("Le paiement n’a pas été confirmé.", { id: checkingToastId });
+          setPayment({ state: "failed", reference, mission: false });
           return;
         }
       } catch (error) {
@@ -982,15 +985,13 @@ export function CheckoutPage() {
       attempts += 1;
       if (attempts < 12) timeout = window.setTimeout(() => { void check(); }, 2500);
       else {
-        setCheckoutError("Le paiement est encore en attente de confirmation FedaPay. Réactualise cette page dans quelques instants.");
         if (returnToMobile()) return;
-        toast("Le paiement est encore en cours de vérification. La référence est conservée pour réessayer.", { id: checkingToastId });
+        setPayment({ state: "pending", reference, mission: missionPayment });
       }
     };
     void check();
     return () => {
       isMounted = false;
-      toast.dismiss(checkingToastId);
       if (timeout !== undefined) window.clearTimeout(timeout);
     };
   }, [location.search, clearCart, navigate, setLiveAttribution]);
@@ -1039,6 +1040,30 @@ export function CheckoutPage() {
       setIsSubmitting(false);
     }
   };
+  if (payment) {
+    const content = {
+      checking: { icon: <LoaderCircle size={34} className="payment-result-spin" />, kicker: "Un instant", title: "Vérification du paiement…", text: "Nous attendons la confirmation de FedaPay. Ne fermez pas cette page." },
+      success: { icon: <CircleCheckBig size={34} />, kicker: "Paiement confirmé", title: payment.mission ? "Votre opportunité est publiée." : "Merci, votre commande est payée.", text: payment.mission ? "Elle est maintenant visible par tous sur Orion." : "Le vendeur est prévenu. Suivez-la et confirmez la remise depuis Mes commandes." },
+      failed: { icon: <CircleX size={34} />, kicker: "Paiement refusé", title: "Le paiement n’a pas abouti.", text: "Aucun montant n’a été retenu. Vous pouvez réessayer, avec un autre numéro Mobile Money si besoin." },
+      pending: { icon: <Clock3 size={34} />, kicker: "En attente", title: "Paiement pas encore confirmé.", text: "FedaPay n’a pas encore confirmé le paiement. Vérifiez à nouveau dans quelques instants : votre référence est conservée." },
+    }[payment.state];
+    const primary = payment.state === "success"
+      ? <button type="button" className="public-primary-button" onClick={() => navigate(payment.mission ? "/dashboard/opportunities" : "/dashboard/orders", { replace: true })}>{payment.mission ? "Voir mes opportunités" : "Voir ma commande"} <ArrowRight size={17} /></button>
+      : payment.state === "failed"
+        ? <button type="button" className="public-primary-button" onClick={() => navigate(payment.mission ? "/dashboard/opportunities" : "/cart", { replace: true })}>{payment.mission ? "Retour à mes opportunités" : "Retour au panier"} <ArrowRight size={17} /></button>
+        : payment.state === "pending"
+          ? <button type="button" className="public-primary-button" onClick={() => window.location.reload()}>Vérifier à nouveau <ArrowRight size={17} /></button>
+          : null;
+    return <><main className="public-page checkout-page"><section className={`payment-result is-${payment.state}`} aria-live="polite">
+      <span className="payment-result-icon">{content.icon}</span>
+      <span className="public-kicker">{content.kicker}</span>
+      <h1>{content.title}</h1>
+      <p>{content.text}</p>
+      <small className="payment-result-reference">Référence : {payment.reference}</small>
+      {primary ? <div className="payment-result-actions">{primary}{payment.state !== "checking" ? <button type="button" className="button button-quiet" onClick={() => navigate("/", { replace: true })}>Retour à l’accueil</button> : null}</div> : null}
+    </section></main><PublicFooter /></>;
+  }
+
   return <><main className="public-page checkout-page"><button type="button" className="back-link" onClick={() => navigate("/cart")}><ChevronLeft size={16} /> Retour au panier</button><div className="checkout-heading"><div><h1>Finaliser votre commande</h1><p>Paiement sécurisé par FedaPay, en Mobile Money.</p></div><div className="checkout-stepper"><span className="is-done">1 Panier</span><i /><span className="is-active">2 Paiement</span><i /><span>3 Confirmation</span></div></div><div className="checkout-layout"><form className="checkout-form" noValidate onSubmit={handleSubmit}><section className="checkout-section"><div className="checkout-section-title"><span>01</span><div><h2>Compte et livraison</h2><p>Tes coordonnées viennent de ton profil Orion. Indique où livrer ta commande.</p></div></div>{profileLoading ? <OrionLoader label="Chargement de ton profil…" /> : customer ? <div className="form-grid"><label>Prénom<input readOnly value={customer.prenom ?? ""} /></label><label>Nom<input readOnly value={customer.nom ?? ""} /></label><label className="form-full">E-mail<input readOnly value={customer.email} /></label><label className="form-full">Téléphone<input readOnly value={customer.contact ?? "Non renseigné"} /></label><fieldset className="form-full checkout-reception"><legend>Comment veux-tu recevoir ta commande ?</legend><label className={receptionMode === "retrait" ? "is-active" : ""}><input type="radio" name="reception" value="retrait" checked={receptionMode === "retrait"} onChange={() => setReceptionMode("retrait")} /><strong>Retrait en boutique</strong><small>Tu récupères la commande chez le vendeur avec ton code QR.</small></label><label className={receptionMode === "livraison" ? "is-active" : ""}><input type="radio" name="reception" value="livraison" checked={receptionMode === "livraison"} onChange={() => setReceptionMode("livraison")} /><strong>Me faire livrer</strong><small>Un livreur partenaire d’Orion t’apporte la commande à l’adresse indiquée.</small></label></fieldset>{receptionMode === "livraison" ? <div className="form-full checkout-delivery-map"><span className="checkout-field-label">Où livrer ?</span><MapPointPicker value={deliveryPoint} onChange={setDeliveryPoint} hint="Le livreur viendra à ce point exact." />{deliveryPoint ? <DeliveryQuoteBox quote={quote} /> : null}</div> : <label className="form-full">Ton adresse<LocationField required value={deliveryLocation} onChange={setDeliveryLocation} token={session?.token} /><small>Collez un lien Google Maps ou utilisez votre position actuelle.</small></label>}</div> : <p className="auth-error">{checkoutError || "Connecte-toi pour utiliser les informations de ton compte."}</p>}</section><section className="checkout-section"><div className="checkout-section-title"><span>02</span><div><h2>Paiement</h2><p>Tu seras redirigé vers la page sécurisée FedaPay pour valider la transaction.</p></div></div><div className="secure-note"><LockKeyhole size={14} /> Orion ne collecte aucune donnée bancaire.</div></section>{checkoutError && customer ? <p className="auth-error" role="alert">{checkoutError}</p> : null}<button type="submit" disabled={isSubmitting || profileLoading || !customer || cart.length === 0} className="public-primary-button checkout-submit">{isSubmitting ? "Redirection vers FedaPay…" : <>Payer {formatCfa(orderTotal)} <LockKeyhole size={16} /></>}</button></form><aside className="checkout-order-summary order-ticket"><h2>Votre ticket</h2>{cart.length === 0 ? <p className="empty-checkout">Votre panier est vide. <Link to="/marketplace">Retourner à la marketplace.</Link></p> : cart.map((line) => <div className="checkout-order-line" key={line.product.id}><img src={line.product.image} alt="" /><div><strong>{line.product.name}</strong><span>{line.quantity} × {formatCfa(getSellingPrice(line.product))}</span></div></div>)}{receptionMode === "livraison" ? <div className="cart-summary-row"><span>Livraison</span>{quote.data ? <strong>{formatCfa(quote.data.total)}</strong> : <span>{deliveryPoint ? "Calcul…" : "Placez l’épingle"}</span>}</div> : null}<div className="checkout-summary-total"><span>Total</span><strong>{formatCfa(orderTotal)}</strong></div><div className="secure-note"><LockKeyhole size={14} /> Paiement sécurisé par FedaPay</div></aside></div></main><PublicFooter /></>;
 }
 
@@ -1073,7 +1098,7 @@ export function PurchasesPage() {
     return () => { isMounted = false; };
   }, [session?.token, navigate]);
 
-  return <><main className="public-page"><div className="public-page-heading compact"><div><h1>Mes achats</h1><p>Retrouve ici les commandes associées à ton compte Orion, avec leur statut.</p></div>{purchases.length ? <strong className="market-tag heading-tag">{purchases.length} commande{purchases.length > 1 ? "s" : ""}</strong> : null}</div>{loading ? <OrionLoader label="Chargement de tes achats…" /> : error ? <p className="auth-error" role="alert">{error}</p> : purchases.length === 0 ? <EmptyState title="Aucun achat pour le moment" copy="Tes commandes payées apparaîtront ici." action="Découvrir la marketplace" onAction={() => navigate("/marketplace")} icon={<ShoppingBag size={30} />} /> : <div className="purchase-list">{purchasesPage.pageItems.map((purchase) => <article className="purchase-card" key={purchase.id}><div><span className="purchase-ref">{purchase.reference || `Commande n° ${purchase.id}`}</span><h2>{purchase.produits?.map((product) => product.nom).join(", ") || "Commande Orion"}</h2><p>{new Date(purchase.date_achat).toLocaleDateString("fr-FR")}</p></div><div><strong>{formatCfa(purchase.prix_total)}</strong><span className="purchase-status">{purchase.statut}</span></div></article>)}<ListPagination {...purchasesPage} /></div>}</main><PublicFooter /></>;
+  return <><main className="public-page"><div className="public-page-heading compact"><div><h1>Mes achats</h1><p>Retrouve ici les commandes associées à ton compte Orion, avec leur statut.</p></div>{purchases.length ? <strong className="market-tag heading-tag">{purchases.length} commande{purchases.length > 1 ? "s" : ""}</strong> : null}</div>{loading ? <OrionLoader label="Chargement de tes achats…" /> : error ? <p className="auth-error" role="alert">{error}</p> : purchases.length === 0 ? <EmptyState title="Aucun achat pour le moment" copy="Tes commandes payées apparaîtront ici." action="Découvrir la marketplace" onAction={() => navigate("/marketplace")} icon={<ShoppingBag size={30} />} /> : <div className="purchase-list">{purchasesPage.pageItems.map((purchase) => <article className="purchase-card" key={purchase.id}><div><span className="purchase-ref">{purchase.reference || `Commande n° ${purchase.id}`}</span><h2>{purchase.produits?.map((product) => product.nom).join(", ") || "Commande Orion"}</h2><p>{new Date(purchase.date_achat).toLocaleDateString("fr-FR")}</p></div><div><strong>{formatCfa(purchase.prix_total)}</strong><span className="purchase-status">{purchaseStatusLabel(purchase.statut)}</span></div></article>)}<ListPagination {...purchasesPage} /></div>}</main><PublicFooter /></>;
 }
 
 
