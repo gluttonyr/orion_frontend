@@ -2,6 +2,8 @@ import { type ClipboardEvent, type FormEvent, type KeyboardEvent, type ReactNode
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Eye, EyeOff, KeyRound, LockKeyhole, Mail, MailCheck, RotateCw, ShieldCheck, X } from "lucide-react";
 import { toast } from "../components/ui/sonner";
+import { useOrion } from "../OrionContext";
+import { setInitialPassword } from "../lib/auth-service";
 import { OrionBrand } from "../components/OrionBrand";
 import {
   clearResetFlow,
@@ -303,4 +305,72 @@ export function PasswordResetDonePage() {
       <div className="reset-note"><ShieldCheck size={15} /><span>Si vous n’êtes pas à l’origine de ce changement, contactez immédiatement le support Orion.</span></div>
     </div>
   </ResetLayout>;
+}
+
+/** Première connexion d'un gestionnaire de livraison : il remplace le mot de passe provisoire donné par l'administrateur. */
+export function InitialPasswordPage() {
+  const navigate = useNavigate();
+  const { session, updateSession, logout } = useOrion();
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const strength = passwordStrength(password);
+  const mismatch = confirm.length > 0 && confirm !== password;
+
+  if (!session) return <Navigate to="/login" replace />;
+  if (!session.mustSetPassword) return <Navigate to="/dashboard" replace />;
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!strength.valid) { setError("Le mot de passe doit contenir au moins 8 caractères, une lettre et un chiffre."); return; }
+    if (password !== confirm) { setError("Les deux mots de passe ne correspondent pas."); return; }
+    setSubmitting(true);
+    setError("");
+    try {
+      await setInitialPassword(session.token, password);
+      updateSession({ mustSetPassword: false });
+      toast.success("Mot de passe enregistré. Bienvenue dans votre espace livraison.");
+      navigate("/dashboard", { replace: true });
+    } catch (submitError) {
+      setError(errorMessage(submitError, "Impossible d’enregistrer le mot de passe."));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const field = (label: string, value: string, onChange: (value: string) => void, visible: boolean, toggle: () => void, autoFocus = false) => (
+    <label>{label}<span className="auth-password-control"><input required type={visible ? "text" : "password"} autoComplete="new-password" autoFocus={autoFocus} value={value} onChange={(event) => { onChange(event.target.value); if (error) setError(""); }} placeholder="••••••••" /><button type="button" aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"} onClick={toggle}>{visible ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>
+  );
+
+  return <main className="auth-shell reset-shell">
+    <div className="auth-visual reset-visual">
+      <OrionBrand tone="light" />
+      <span className="auth-visual-kicker">Première connexion</span>
+      <h1>Bienvenue<br /><em>chez Orion.</em></h1>
+      <p>Votre compte de gestionnaire a été créé avec un mot de passe provisoire. Choisissez le vôtre : vous seul le connaîtrez.</p>
+    </div>
+    <div className="auth-form-side">
+      <header className="auth-form-header"><button type="button" className="auth-close" aria-label="Se déconnecter" onClick={() => { logout(); navigate("/login", { replace: true }); }}><X size={19} /></button></header>
+      <div className="auth-form-wrap reset-form-wrap">
+        <span className="public-kicker"><LockKeyhole size={14} /> Sécurité du compte</span>
+        <h1>Définissez votre<br /><em>mot de passe.</em></h1>
+        <p>Il remplacera le mot de passe provisoire du compte <strong className="reset-email">{maskEmail(session.email)}</strong>.</p>
+        <form onSubmit={submit}>
+          {field("Nouveau mot de passe", password, setPassword, showPassword, () => setShowPassword((value) => !value), true)}
+          <div className="reset-strength" aria-live="polite">
+            <div className={`reset-strength-bar level-${strength.level}`}>{[1, 2, 3, 4].map((level) => <span key={level} />)}</div>
+            <span>{password ? `Sécurité : ${strength.label}` : "Sécurité du mot de passe"}</span>
+          </div>
+          <ul className="reset-checklist">{strength.checks.map((check) => <li key={check.label} className={check.ok ? "is-ok" : ""}><Check size={12} />{check.label}</li>)}</ul>
+          {field("Confirmer le mot de passe", confirm, setConfirm, showConfirm, () => setShowConfirm((value) => !value))}
+          {mismatch ? <p className="reset-field-hint is-error">Les mots de passe ne correspondent pas.</p> : confirm && !mismatch ? <p className="reset-field-hint is-ok"><Check size={12} /> Les mots de passe correspondent.</p> : null}
+          {error ? <p className="auth-error" role="alert">{error}</p> : null}
+          <button type="submit" className="public-primary-button auth-submit" disabled={submitting || !strength.valid || password !== confirm}>{submitting ? "Enregistrement…" : "Enregistrer et continuer"} <ArrowRight size={17} /></button>
+        </form>
+      </div>
+    </div>
+  </main>;
 }

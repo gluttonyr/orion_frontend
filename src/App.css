@@ -2827,6 +2827,7 @@ html[data-theme="dark"] .app-frame :is(.dl-kpi > strong, .dl-card header strong,
 .dl-customer-code > div { min-width: 0; }
 
 /* ---- Choix d'un point sur la carte (livraison, boutique) */
+.form-hint { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; font-weight: 400; }
 .map-picker { display: grid; gap: 10px; min-width: 0; }
 /* Grande carte large : la carte est l'élément principal du choix d'adresse. */
 .map-picker-frame { position: relative; height: clamp(420px, 68vh, 720px); overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: #f8f4f0; }

@@ -14,6 +14,8 @@ export type OrionSession = {
   role: UserRole;
   image?: string;
   activeStoreId?: string | null;
+  /** Mot de passe provisoire (gestionnaire de livraison) : il doit en choisir un avant d'accéder à son espace. */
+  mustSetPassword?: boolean;
 };
 
 export type Product = {
@@ -422,6 +424,7 @@ export function OrionProvider({ children }: { children: ReactNode }) {
       email: user.email,
       name: displayName,
       role: nextRole,
+      mustSetPassword: Boolean(user.doitChangerMotDePasse),
     });
 
     if (typeof window !== "undefined") {

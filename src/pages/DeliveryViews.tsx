@@ -404,7 +404,7 @@ export function AdminDeliveryServicesView() {
     setManagerError("");
     try {
       await createDeliveryManager(token, managerFor, manager);
-      toast.success(`Gestionnaire créé. Il se connecte avec ${manager.email} et le mot de passe choisi.`);
+      toast.success(`Gestionnaire créé. Donnez-lui ${manager.email} et le mot de passe provisoire : il choisira le sien à sa première connexion.`);
       setManagerFor(null); setManager(emptyManager); void reload();
     } catch (reason) { setManagerError(errorText(reason, "Création impossible.")); }
   };
@@ -438,7 +438,7 @@ export function AdminDeliveryServicesView() {
           <label>Nom<input required value={manager.nom} onChange={(event) => setManager({ ...manager, nom: event.target.value })} /></label>
           <label>E-mail de connexion<input type="email" required value={manager.email} onChange={(event) => setManager({ ...manager, email: event.target.value })} /></label>
           <label>Téléphone<input type="tel" required value={manager.telephone} onChange={(event) => setManager({ ...manager, telephone: event.target.value })} /></label>
-          <label className="form-full">Mot de passe<input type="text" autoComplete="new-password" required minLength={8} value={manager.motDePasse} onChange={(event) => setManager({ ...manager, motDePasse: event.target.value })} placeholder="8 caractères minimum" /></label>
+          <label className="form-full">Mot de passe provisoire<input type="text" autoComplete="new-password" required minLength={8} value={manager.motDePasse} onChange={(event) => setManager({ ...manager, motDePasse: event.target.value })} placeholder="8 caractères minimum" /><small className="form-hint">Le gestionnaire choisira son propre mot de passe à sa première connexion.</small></label>
         </div>
         {managerError ? <p className="auth-error" role="alert">{managerError}</p> : null}
         <div className="management-form-actions"><button type="button" className="button button-quiet" onClick={() => setManagerFor(null)}>Annuler</button><button type="submit" className="button button-dark">Créer le gestionnaire</button></div>

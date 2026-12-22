@@ -194,7 +194,14 @@ function createRasterEngine(node: HTMLDivElement, start: MapPoint, zoom: number,
  * Choix d'un point précis : on déplace la carte sous l'épingle fixe (comme les apps de course), on touche un lieu,
  * on cherche un lieu ou on prend sa position. Sans carte (réseau), le bouton « Ma position » marche quand même.
  */
-export function MapPointPicker({ value, onChange, hint }: { value: MapPoint | null; onChange: (point: MapPoint) => void; hint?: string }) {
+export function MapPointPicker({ value, onChange, hint, onPlaceName, searchPlaceholder = "Où livrer ? Quartier, rue, lieu…" }: {
+  value: MapPoint | null;
+  onChange: (point: MapPoint) => void;
+  hint?: string;
+  /** Nom lisible de l'endroit sous l'épingle (ex. « Grand Marché, Rue Logopé, Adawlato, Lomé »), quand il est connu. */
+  onPlaceName?: (name: string) => void;
+  searchPlaceholder?: string;
+}) {
   const mapNode = useRef<HTMLDivElement>(null);
   const map = useRef<Engine | null>(null);
   const last = useRef<MapPoint | null>(value);
@@ -204,6 +211,8 @@ export function MapPointPicker({ value, onChange, hint }: { value: MapPoint | nu
   const chosenName = useRef<{ point: MapPoint; label: string } | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  const onPlaceNameRef = useRef(onPlaceName);
+  onPlaceNameRef.current = onPlaceName;
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [moving, setMoving] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -282,6 +291,10 @@ export function MapPointPicker({ value, onChange, hint }: { value: MapPoint | nu
     return () => { window.clearTimeout(timer); controller.abort(); };
   }, [value]);
 
+  useEffect(() => {
+    if (here) onPlaceNameRef.current?.([here.label, here.detail].filter(Boolean).join(", "));
+  }, [here]);
+
   // Recherche au fil de la frappe, avec un petit délai pour ne pas interroger le service à chaque lettre.
   useEffect(() => {
     const text = query.trim();
@@ -330,7 +343,7 @@ export function MapPointPicker({ value, onChange, hint }: { value: MapPoint | nu
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); if (results[0]) pick(results[0]); } if (event.key === "Escape") setResults([]); }}
-            placeholder="Où livrer ? Quartier, rue, lieu…"
+            placeholder={searchPlaceholder}
             aria-label="Chercher un lieu"
             autoComplete="off"
           />
