@@ -91,6 +91,9 @@ function createVectorEngine(node: HTMLDivElement, start: MapPoint, zoom: number,
     attributionControl: { compact: true },
     dragRotate: false,
     pitchWithRotate: false,
+    // Glissement plus calme : la carte ne « file » plus loin quand on lâche vite.
+    dragPan: { linearity: 0.2, maxSpeed: 500, deceleration: 4000 },
+    clickTolerance: 2,
   });
   instance.touchZoomRotate.disableRotation();
   instance.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
@@ -132,7 +135,7 @@ function createVectorEngine(node: HTMLDivElement, start: MapPoint, zoom: number,
 
 /** Carte de secours (images OpenStreetMap) quand le navigateur n'a pas WebGL : moins jolie, mais elle s'affiche partout. */
 function createRasterEngine(node: HTMLDivElement, start: MapPoint, zoom: number, events: EngineEvents): Engine {
-  const instance = L.map(node, { zoomControl: true }).setView([start.latitude, start.longitude], zoom);
+  const instance = L.map(node, { zoomControl: true, inertiaMaxSpeed: 600, inertiaDeceleration: 4000 }).setView([start.latitude, start.longitude], zoom);
   instance.attributionControl.setPrefix(false);
   const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
