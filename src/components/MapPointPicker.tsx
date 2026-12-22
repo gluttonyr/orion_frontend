@@ -1,97 +1,154 @@
 import { useEffect, useRef, useState } from "react";
-import { LocateFixed, MapPin } from "lucide-react";
+import * as maplibregl from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+// Le dessin de la carte tourne dans un « worker » : Vite doit le servir comme fichier à part.
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+import { LocateFixed, MapPin, Search } from "lucide-react";
 
 export type MapPoint = { latitude: number; longitude: number };
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-type GoogleMaps = any;
+maplibregl.setWorkerUrl(workerUrl);
 
 const LOME: MapPoint = { latitude: 6.1375, longitude: 1.2123 };
-// Clé dans .env.local (ignoré par git, contrairement à .env) ou dans les variables du serveur de déploiement.
-const API_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined)?.trim() ?? "";
-
-let loader: Promise<GoogleMaps> | null = null;
-
-/** Charge l'API Google Maps une seule fois (chargement « importLibrary » recommandé par Google). */
-function loadGoogleMaps(): Promise<GoogleMaps> {
-  const w = window as unknown as { google?: { maps?: GoogleMaps }; __orionMapsReady?: () => void };
-  if (w.google?.maps?.importLibrary) return Promise.resolve(w.google.maps);
-  if (loader) return loader;
-  loader = new Promise((resolve, reject) => {
-    w.__orionMapsReady = () => resolve((w.google as { maps: GoogleMaps }).maps);
-    const params = new URLSearchParams({ v: "weekly", language: "fr", region: "TG", loading: "async", callback: "__orionMapsReady" });
-    if (API_KEY) params.set("key", API_KEY);
-    const script = document.createElement("script");
-    script.src = `https://maps.googleapis.com/maps/api/js?${params}`;
-    script.async = true;
-    script.onerror = () => { loader = null; reject(new Error("Google Maps est injoignable.")); };
-    document.head.appendChild(script);
-  });
-  return loader;
-}
-
-const same = (a: MapPoint | null, b: MapPoint | null) => Boolean(a && b && Math.abs(a.latitude - b.latitude) < 1e-6 && Math.abs(a.longitude - b.longitude) < 1e-6);
 
 /**
- * Choix d'un point précis : on déplace la carte sous l'épingle fixe (comme les apps de course), on cherche un lieu
- * ou on prend sa position. Sans carte (réseau, clé), le bouton « Ma position » marche quand même.
+ * Carte vectorielle OpenFreeMap (données OpenStreetMap) : gratuite, sans clé ni carte bancaire, nette à tous les zooms.
+ * Les lieux (pharmacies, hôtels, marchés…) sont cliquables : on lit leur nom directement dans la carte.
+ */
+const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
+const POI_LAYERS = ["poi_r1", "poi_r7", "poi_r20", "poi_transit"];
+/** Calques masqués pour une carte plus épurée : numéros de route (« 35ADT ») et flèches de sens unique. */
+const HIDDEN_LAYERS = ["highway-shield-non-us", "highway-shield-us-interstate", "road_shield_us", "road_one_way_arrow", "road_one_way_arrow_opposite"];
+
+/** Recherche et nom des lieux (Photon, basé sur OpenStreetMap), limités au Ghana, au Togo et au Bénin. */
+const PHOTON = "https://photon.komoot.io";
+const SEARCH_BBOX = "-3.3,4.6,3.9,12.5";
+const COUNTRIES = new Set(["TG", "BJ", "GH"]);
+
+type Place = { id: string; label: string; detail: string; point: MapPoint };
+type PhotonFeature = {
+  geometry: { coordinates: [number, number] };
+  properties: { osm_id?: number; osm_type?: string; name?: string; street?: string; housenumber?: string; district?: string; locality?: string; city?: string; country?: string; countrycode?: string };
+};
+
+const round = (value: number) => Math.round(value * 1e6) / 1e6;
+const same = (a: MapPoint | null, b: MapPoint | null) => Boolean(a && b && Math.abs(a.latitude - b.latitude) < 1e-6 && Math.abs(a.longitude - b.longitude) < 1e-6);
+
+function toPlace(feature: PhotonFeature, index: number): Place {
+  const p = feature.properties;
+  const street = [p.housenumber, p.street].filter(Boolean).join(" ");
+  const label = p.name || street || p.district || p.locality || p.city || "Lieu";
+  const detail = [p.name ? street : "", p.district, p.locality, p.city].filter((part, i, all) => part && part !== label && all.indexOf(part) === i).join(", ");
+  const [longitude, latitude] = feature.geometry.coordinates;
+  return { id: `${p.osm_type ?? ""}${p.osm_id ?? index}`, label, detail, point: { latitude: round(latitude), longitude: round(longitude) } };
+}
+
+async function photon(path: string, params: Record<string, string>, signal: AbortSignal) {
+  const response = await fetch(`${PHOTON}${path}?${new URLSearchParams({ lang: "fr", ...params })}`, { signal });
+  if (!response.ok) throw new Error("Service de lieux indisponible.");
+  const data = (await response.json()) as { features?: PhotonFeature[] };
+  return (data.features ?? []).filter((feature) => COUNTRIES.has((feature.properties.countrycode ?? "").toUpperCase()));
+}
+
+const searchPlaces = async (query: string, signal: AbortSignal) =>
+  (await photon("/api/", { q: query, limit: "10", bbox: SEARCH_BBOX, lat: String(LOME.latitude), lon: String(LOME.longitude) }, signal)).slice(0, 6).map(toPlace);
+
+/** Nom de l'endroit sous l'épingle (rue, quartier), pour que le client voie qu'il a visé le bon endroit. */
+const placeAt = async (point: MapPoint, signal: AbortSignal) => {
+  const [first] = await photon("/reverse", { lat: String(point.latitude), lon: String(point.longitude), radius: "0.15" }, signal);
+  return first ? toPlace(first, 0) : null;
+};
+
+/**
+ * Choix d'un point précis : on déplace la carte sous l'épingle fixe (comme les apps de course), on touche un lieu,
+ * on cherche un lieu ou on prend sa position. Sans carte (réseau), le bouton « Ma position » marche quand même.
  */
 export function MapPointPicker({ value, onChange, hint }: { value: MapPoint | null; onChange: (point: MapPoint) => void; hint?: string }) {
   const mapNode = useRef<HTMLDivElement>(null);
-  const searchNode = useRef<HTMLDivElement>(null);
-  const map = useRef<GoogleMaps>(null);
+  const map = useRef<maplibregl.Map | null>(null);
   const last = useRef<MapPoint | null>(value);
-  /** Vrai dès que le client bouge la carte, cherche un lieu ou prend sa position : l'affichage initial n'est pas un choix. */
+  /** Vrai dès que le client bouge la carte, touche ou cherche un lieu ou prend sa position : l'affichage initial n'est pas un choix. */
   const touched = useRef(Boolean(value));
+  /** Nom du lieu touché ou choisi dans la recherche : il prime sur le nom deviné sous l'épingle. */
+  const chosenName = useRef<{ point: MapPoint; label: string } | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [moving, setMoving] = useState(false);
   const [locating, setLocating] = useState(false);
   const [locateError, setLocateError] = useState("");
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<Place[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState("");
+  const [here, setHere] = useState<{ label: string; detail: string } | null>(null);
+  /** Texte d'un lieu qu'on vient de choisir : il remplit le champ sans relancer la recherche. */
+  const picked = useRef("");
+
+  const goTo = (point: MapPoint, zoom = 17) => {
+    touched.current = true;
+    if (map.current) map.current.flyTo({ center: [point.longitude, point.latitude], zoom: Math.max(zoom, map.current.getZoom()), speed: 1.6 });
+    else if (!same(point, last.current)) { last.current = point; onChangeRef.current(point); }
+  };
+  const goToRef = useRef(goTo);
+  goToRef.current = goTo;
 
   useEffect(() => {
-    let cancelled = false;
-    loadGoogleMaps().then(async (maps) => {
-      if (cancelled || !mapNode.current) return;
-      const { Map } = await maps.importLibrary("maps");
-      const start = last.current ?? LOME;
-      const instance = new Map(mapNode.current, {
-        center: { lat: start.latitude, lng: start.longitude },
-        zoom: last.current ? 17 : 13,
-        disableDefaultUI: true,
-        zoomControl: true,
-        clickableIcons: false,
-        gestureHandling: "greedy",
-      });
-      map.current = instance;
-      instance.addListener("dragstart", () => { touched.current = true; setMoving(true); });
-      instance.addListener("idle", () => {
-        setMoving(false);
-        const center = instance.getCenter();
-        if (!center) return;
-        const point = { latitude: Math.round(center.lat() * 1e6) / 1e6, longitude: Math.round(center.lng() * 1e6) / 1e6 };
-        if (!touched.current || same(point, last.current)) return;
-        last.current = point;
-        onChangeRef.current(point);
-      });
-      setStatus("ready");
-      try {
-        const places = await maps.importLibrary("places");
-        if (cancelled || !searchNode.current || !places.PlaceAutocompleteElement) return;
-        const search = new places.PlaceAutocompleteElement({ includedRegionCodes: ["tg", "bj", "gh"] });
-        search.setAttribute("placeholder", "Chercher un quartier, un lieu…");
-        search.addEventListener("gmp-select", async (event: { placePrediction: { toPlace: () => GoogleMaps } }) => {
-          const place = event.placePrediction.toPlace();
-          await place.fetchFields({ fields: ["location"] });
-          if (place.location) { touched.current = true; instance.setCenter(place.location); instance.setZoom(17); }
-        });
-        searchNode.current.replaceChildren(search);
-      } catch {
-        // Recherche indisponible (API Places non activée) : la carte et « Ma position » suffisent.
+    if (!mapNode.current) return;
+    const start = last.current ?? LOME;
+    let loaded = false;
+    const instance = new maplibregl.Map({
+      container: mapNode.current,
+      style: STYLE_URL,
+      center: [start.longitude, start.latitude],
+      zoom: last.current ? 17 : 13,
+      attributionControl: { compact: true },
+      dragRotate: false,
+      pitchWithRotate: false,
+    });
+    instance.touchZoomRotate.disableRotation();
+    instance.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
+    map.current = instance;
+    instance.on("load", () => {
+      loaded = true;
+      for (const layer of HIDDEN_LAYERS) if (instance.getLayer(layer)) instance.setLayoutProperty(layer, "visibility", "none");
+      // Noms en français quand ils existent (sinon le nom local), au lieu des noms anglais du style par défaut.
+      for (const layer of instance.getStyle().layers) {
+        if (layer.type !== "symbol" || HIDDEN_LAYERS.includes(layer.id) || !layer.layout?.["text-field"]) continue;
+        instance.setLayoutProperty(layer.id, "text-field", ["coalesce", ["get", "name:fr"], ["get", "name"], ["get", "name:latin"]]);
       }
-    }).catch(() => { if (!cancelled) setStatus("failed"); });
-    return () => { cancelled = true; };
+      // Mention des sources (obligatoire) repliée derrière le petit « i ».
+      mapNode.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+      setStatus("ready");
+    });
+    instance.on("error", () => { if (!loaded) setStatus("failed"); });
+    instance.on("dragstart", () => { touched.current = true; chosenName.current = null; setMoving(true); });
+    instance.on("moveend", () => {
+      setMoving(false);
+      const center = instance.getCenter();
+      const point = { latitude: round(center.lat), longitude: round(center.lng) };
+      if (!touched.current || same(point, last.current)) return;
+      last.current = point;
+      onChangeRef.current(point);
+    });
+    // Lieux cliquables : on centre l'épingle dessus et on affiche leur nom.
+    for (const layer of POI_LAYERS) {
+      instance.on("click", layer, (event: maplibregl.MapLayerMouseEvent) => {
+        const feature = event.features?.[0];
+        if (!feature || feature.geometry.type !== "Point") return;
+        const [lng, lat] = feature.geometry.coordinates as [number, number];
+        const point = { latitude: round(lat), longitude: round(lng) };
+        const name = String(feature.properties?.name ?? "").trim();
+        chosenName.current = name ? { point, label: name } : null;
+        goToRef.current(point);
+      });
+      instance.on("mouseenter", layer, () => { instance.getCanvas().style.cursor = "pointer"; });
+      instance.on("mouseleave", layer, () => { instance.getCanvas().style.cursor = ""; });
+    }
+    // La carte peut être montée dans un bloc qui s'ouvre : on recalcule sa taille quand celle-ci change.
+    const resize = new ResizeObserver(() => instance.resize());
+    resize.observe(mapNode.current);
+    return () => { resize.disconnect(); instance.remove(); map.current = null; };
   }, []);
 
   // Point changé de l'extérieur (formulaire rechargé) : on recentre.
@@ -99,19 +156,57 @@ export function MapPointPicker({ value, onChange, hint }: { value: MapPoint | nu
     if (!value || same(value, last.current)) return;
     last.current = value;
     touched.current = true;
-    map.current?.setCenter({ lat: value.latitude, lng: value.longitude });
-    map.current?.setZoom(17);
+    map.current?.jumpTo({ center: [value.longitude, value.latitude], zoom: 17 });
   }, [value]);
+
+  // Nom de l'endroit sous l'épingle, une fois la carte immobile.
+  useEffect(() => {
+    if (!value) { setHere(null); return; }
+    const chosen = chosenName.current && same(chosenName.current.point, value) ? chosenName.current.label : "";
+    if (chosen) setHere({ label: chosen, detail: "" });
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      placeAt(value, controller.signal)
+        .then((place) => {
+          if (chosen) setHere({ label: chosen, detail: place ? [place.label === chosen ? "" : place.label, place.detail].filter(Boolean).join(", ") : "" });
+          else setHere(place ? { label: place.label, detail: place.detail } : null);
+        })
+        .catch(() => { if (!controller.signal.aborted && !chosen) setHere(null); });
+    }, 350);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [value]);
+
+  // Recherche au fil de la frappe, avec un petit délai pour ne pas interroger le service à chaque lettre.
+  useEffect(() => {
+    const text = query.trim();
+    if (text.length < 3 || query === picked.current) { setResults([]); setSearching(false); setSearchError(""); return; }
+    const controller = new AbortController();
+    setSearching(true);
+    const timer = window.setTimeout(() => {
+      searchPlaces(text, controller.signal)
+        .then((found) => { setResults(found); setSearchError(found.length ? "" : "Aucun lieu trouvé. Déplacez la carte ou utilisez votre position."); })
+        .catch((error: unknown) => { if ((error as Error).name !== "AbortError") { setResults([]); setSearchError("Recherche indisponible pour le moment."); } })
+        .finally(() => { if (!controller.signal.aborted) setSearching(false); });
+    }, 400);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [query]);
+
+  const pick = (place: Place) => {
+    picked.current = place.label;
+    chosenName.current = { point: place.point, label: place.label };
+    setQuery(place.label);
+    setResults([]);
+    setSearchError("");
+    goTo(place.point);
+  };
 
   const locate = () => {
     if (!navigator.geolocation) { setLocateError("La géolocalisation n’est pas disponible sur cet appareil."); return; }
     setLocating(true); setLocateError("");
     navigator.geolocation.getCurrentPosition(({ coords }) => {
       setLocating(false);
-      const point = { latitude: Math.round(coords.latitude * 1e6) / 1e6, longitude: Math.round(coords.longitude * 1e6) / 1e6 };
-      touched.current = true;
-      if (map.current) { map.current.setCenter({ lat: point.latitude, lng: point.longitude }); map.current.setZoom(17); }
-      else { last.current = point; onChange(point); }
+      chosenName.current = null;
+      goTo({ latitude: round(coords.latitude), longitude: round(coords.longitude) });
     }, () => {
       setLocating(false);
       setLocateError("Position inaccessible. Autorisez la localisation dans le navigateur.");
@@ -120,15 +215,45 @@ export function MapPointPicker({ value, onChange, hint }: { value: MapPoint | nu
 
   return (
     <div className="map-picker">
-      <div className="map-picker-search" ref={searchNode} hidden={status !== "ready"} />
+      <div className="map-picker-search">
+        <Search size={16} aria-hidden="true" />
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); if (results[0]) pick(results[0]); } if (event.key === "Escape") setResults([]); }}
+          placeholder="Chercher un quartier, une rue, un lieu…"
+          aria-label="Chercher un lieu"
+          autoComplete="off"
+        />
+        {searching ? <span className="map-picker-search-state">…</span> : null}
+        {results.length ? (
+          <ul className="map-picker-results" role="listbox">
+            {results.map((place) => (
+              <li key={place.id} role="option" aria-selected="false">
+                <button type="button" onClick={() => pick(place)}>
+                  <strong>{place.label}</strong>
+                  {place.detail ? <span>{place.detail}</span> : null}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
       <div className="map-picker-frame">
-        <div className="map-picker-map" ref={mapNode} aria-label="Carte : déplacez-la pour placer l’épingle" />
-        {status === "ready" ? <span className={`map-picker-pin${moving ? " is-moving" : ""}`} aria-hidden="true"><MapPin size={34} strokeWidth={2.2} /></span> : null}
+        <div className="map-picker-map" ref={mapNode} aria-label="Carte : déplacez-la ou touchez un lieu pour placer l’épingle" />
+        {status !== "failed" ? <span className={`map-picker-pin${moving ? " is-moving" : ""}`} aria-hidden="true"><MapPin size={34} strokeWidth={2.2} /></span> : null}
         {status === "loading" ? <span className="map-picker-overlay">Chargement de la carte…</span> : null}
         {status === "failed" ? <span className="map-picker-overlay">La carte n’a pas pu se charger. Utilisez votre position.</span> : null}
         <button type="button" className="map-picker-locate" onClick={locate} disabled={locating}><LocateFixed size={16} /> {locating ? "Localisation…" : "Ma position"}</button>
       </div>
-      <small className="map-picker-hint">{locateError || (value ? hint ?? "Point placé. Déplacez la carte pour l’ajuster." : "Déplacez la carte pour mettre l’épingle sur le bon endroit.")}</small>
+      {value && here && !moving ? (
+        <div className="map-picker-here" aria-live="polite">
+          <MapPin size={16} aria-hidden="true" />
+          <span><strong>{here.label}</strong>{here.detail ? <small>{here.detail}</small> : null}</span>
+        </div>
+      ) : null}
+      <small className="map-picker-hint">{locateError || searchError || (value ? hint ?? "Point placé. Déplacez la carte ou touchez un lieu pour l’ajuster." : "Déplacez la carte ou touchez un lieu pour mettre l’épingle au bon endroit.")}</small>
     </div>
   );
 }
