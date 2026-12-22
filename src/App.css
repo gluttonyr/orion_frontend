@@ -2853,6 +2853,7 @@ html[data-theme="dark"] .app-frame :is(.dl-kpi > strong, .dl-card header strong,
 .map-picker-here strong { color: var(--ink); font-size: 14px; font-weight: 600; }
 .map-picker-here small { color: var(--muted); font-size: 12px; }
 .map-picker-map .maplibregl-ctrl-group { border-radius: 10px; box-shadow: 0 2px 8px rgb(20 20 20 / 0.18); }
+.map-picker-map .maplibregl-canvas-container { touch-action: none; cursor: grab; }
 .map-picker-expand { position: absolute; z-index: 2; top: 10px; right: 10px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: var(--surface); color: var(--bordeaux); box-shadow: 0 2px 8px rgb(20 20 20 / 0.18); cursor: pointer; }
 .map-picker-expand:focus-visible { outline: 2px solid var(--bordeaux); outline-offset: 2px; }
 .map-picker-confirm { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; background: var(--bordeaux); color: #fff; padding: 14px 20px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }

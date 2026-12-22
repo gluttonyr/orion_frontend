@@ -91,8 +91,8 @@ function createVectorEngine(node: HTMLDivElement, start: MapPoint, zoom: number,
     attributionControl: { compact: true },
     dragRotate: false,
     pitchWithRotate: false,
-    // Glissement plus calme : la carte ne « file » plus loin quand on lâche vite.
-    dragPan: { linearity: 0.2, maxSpeed: 500, deceleration: 4000 },
+    // Le glissement à la souris ou au doigt est géré plus bas : celui de MapLibre ne réagit pas dans certains Edge.
+    dragPan: false,
     clickTolerance: 2,
   });
   instance.touchZoomRotate.disableRotation();
@@ -110,11 +110,42 @@ function createVectorEngine(node: HTMLDivElement, start: MapPoint, zoom: number,
     events.onReady();
   });
   instance.on("error", () => { if (!loaded) events.onFail(); });
-  instance.on("dragstart", events.onDragStart);
-  instance.on("moveend", () => {
+  const emitCenter = () => {
     const center = instance.getCenter();
     events.onMoveEnd({ latitude: round(center.lat), longitude: round(center.lng) });
-  });
+  };
+  // Glissement maison (souris, stylet ou un doigt) : la carte suit le pointeur, le centre est envoyé au lâcher.
+  // À deux doigts, on laisse MapLibre gérer le pincement pour zoomer.
+  const canvas = instance.getCanvasContainer();
+  const pointers = new Map<number, { x: number; y: number }>();
+  let dragging = false;
+  let travelled = 0;
+  const onPointerDown = (event: PointerEvent) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size === 1) { travelled = 0; canvas.setPointerCapture?.(event.pointerId); }
+  };
+  const onPointerMove = (event: PointerEvent) => {
+    const previous = pointers.get(event.pointerId);
+    if (!previous || pointers.size !== 1) { if (previous) pointers.set(event.pointerId, { x: event.clientX, y: event.clientY }); return; }
+    const dx = event.clientX - previous.x;
+    const dy = event.clientY - previous.y;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    travelled += Math.abs(dx) + Math.abs(dy);
+    if (!dragging && travelled < 3) return;
+    if (!dragging) { dragging = true; canvas.style.cursor = "grabbing"; events.onDragStart(); }
+    instance.panBy([-dx, -dy], { duration: 0 });
+  };
+  const onPointerUp = (event: PointerEvent) => {
+    if (!pointers.delete(event.pointerId)) return;
+    if (pointers.size === 0 && dragging) { dragging = false; canvas.style.cursor = ""; emitCenter(); }
+  };
+  canvas.addEventListener("pointerdown", onPointerDown);
+  canvas.addEventListener("pointermove", onPointerMove);
+  canvas.addEventListener("pointerup", onPointerUp);
+  canvas.addEventListener("pointercancel", onPointerUp);
+  // Zoom, recherche, « Ma position », lieu touché : le centre est envoyé quand la carte s'arrête.
+  instance.on("moveend", () => { if (!dragging) emitCenter(); });
   for (const layer of POI_LAYERS) {
     instance.on("click", layer, (event: maplibregl.MapLayerMouseEvent) => {
       const feature = event.features?.[0];
