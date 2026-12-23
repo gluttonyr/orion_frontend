@@ -9,7 +9,9 @@ import { formatCfa, useOrion } from "../OrionContext";
 import { getUploadUrl } from "../lib/api";
 import { OrionLoader } from "../components/OrionLoader";
 import { toast } from "../components/ui/sonner";
-import { getNotifications, markAllNotificationsRead, markNotificationRead, type OrionNotification } from "../lib/notification-service";
+import type { OrionNotification } from "../lib/notification-service";
+import { notificationPath } from "../lib/notification-routing";
+import { useNotifications } from "../NotificationsContext";
 import {
   DELIVERY_STATUS_LABEL, assignDelivery, claimDelivery, createCourier, createDeliveryManager, getCouriers, getDeliveries, getDeliveryOverview,
   getDeliveryServices, getDeliveryStats, getDeliveryWallet, refreshDeliveryWithdrawal, requestDeliveryWithdrawal, saveDeliveryService,
@@ -330,18 +332,17 @@ export function DeliveryWalletView() {
 
 export function DeliveryNotificationsView() {
   const navigate = useNavigate();
-  const { data, setData, error, token } = useLive(getNotifications, []);
-  const open = async (item: OrionNotification) => {
-    if (token && !item.readAt) { try { setData(await markNotificationRead(item.id, token)); } catch { /* la navigation reste possible */ } }
-    navigate(item.type === "delivery_new" ? "/dashboard/livraisons?onglet=file" : "/dashboard/livraisons");
+  const { items, unreadCount, loaded, error, markRead, markAllRead } = useNotifications();
+  const open = (item: OrionNotification) => {
+    if (!item.readAt) void markRead(item.id);
+    navigate(notificationPath(item.type, "GESTIONNAIRE_LIVRAISON"));
   };
-  const readAll = async () => { if (token) { try { setData(await markAllNotificationsRead(token)); } catch (reason) { toast.error(errorText(reason, "Action impossible.")); } } };
   return <div className="management-view dl-view">
-    <Heading eyebrow="Notifications" title="Ce qui s’est passé" description="Nouvelles commandes à livrer et suivi de vos courses. Vous recevez aussi chaque nouvelle commande par e-mail." action={data?.unreadCount ? <button type="button" className="button button-secondary" onClick={() => void readAll()}><Check size={15} /> Tout marquer comme lu</button> : undefined} />
-    {error ? <p className="auth-error" role="alert">{error}</p> : null}
-    {!data && !error ? <OrionLoader label="Chargement des notifications…" /> : null}
-    {data && !data.items.length ? <p className="dl-empty">Aucune notification pour le moment.</p> : null}
-    {data?.items.length ? <div className="dl-notifications">{data.items.map((item) => <button type="button" key={item.id} className={`dl-notification ${item.readAt ? "" : "is-unread"}`} onClick={() => void open(item)}><span className="dl-notification-icon">{item.type === "delivery_new" ? <Inbox size={17} /> : <Bell size={17} />}</span><span><strong>{item.title}</strong><small>{item.message}</small></span><time>{dateTime(item.createdAt)}</time></button>)}</div> : null}
+    <Heading eyebrow="Notifications" title="Ce qui s’est passé" description="Nouvelles commandes à livrer et suivi de vos courses. Vous recevez aussi chaque nouvelle commande par e-mail." action={unreadCount ? <button type="button" className="button button-secondary" onClick={() => void markAllRead()}><Check size={15} /> Tout marquer comme lu</button> : undefined} />
+    {error ? <p className="auth-error" role="alert">Impossible d’actualiser les notifications pour le moment.</p> : null}
+    {!loaded && !error ? <OrionLoader label="Chargement des notifications…" /> : null}
+    {loaded && !items.length ? <p className="dl-empty">Aucune notification pour le moment.</p> : null}
+    {items.length ? <div className="dl-notifications">{items.map((item) => <button type="button" key={item.id} className={`dl-notification ${item.readAt ? "" : "is-unread"}`} onClick={() => open(item)}><span className="dl-notification-icon">{item.type === "delivery_new" ? <Inbox size={17} /> : <Bell size={17} />}</span><span><strong>{item.title}</strong><small>{item.message}</small></span><time>{dateTime(item.createdAt)}</time></button>)}</div> : null}
   </div>;
 }
 

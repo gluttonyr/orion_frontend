@@ -101,7 +101,14 @@ export const setDeliveryServiceStatus = (token: string, service: DeliveryService
 export const createDeliveryManager = (token: string, serviceId: number, body: AccountForm) => apiRequest<{ id: number }>(`/admin/services-livraison/${serviceId}/gestionnaires`, json(token, "POST", body));
 
 /** Prix d'une livraison affiché avant paiement (le paiement le recalcule côté serveur). */
-export type DeliveryQuote = { distanceKm: number; nuit: boolean; fraisService: number; fraisOrion: number; total: number; grilleProvisoire: boolean };
+export type DeliveryQuote = { distanceKm: number; nuit: boolean; fraisService: number; fraisOrion: number; total: number; grilleProvisoire: boolean; /** Dans l'ordre de passage du livreur. */ boutiques: PickupShop[] };
+
+/** Boutique où se trouvent des articles du panier. Pas de point si le commerçant ne l'a pas encore placé sur la carte. */
+export type PickupShop = { id: number; nom: string; address: string | null; latitude: number | null; longitude: number | null };
+
+export function getPickupShops(token: string, produitIds: number[]) {
+  return apiRequest<PickupShop[]>("/livraison/boutiques", json(token, "POST", { produitIds }));
+}
 
 export function getDeliveryQuote(token: string, produitIds: number[], point: { latitude: number; longitude: number }) {
   return apiRequest<DeliveryQuote>("/livraison/devis", json(token, "POST", { produitIds, ...point }));

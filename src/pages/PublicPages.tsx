@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { OrionBrand } from "../components/OrionBrand";
-import { MapPointPicker, type MapPoint } from "../components/MapPointPicker";
-import { getDeliveryQuote, type DeliveryQuote } from "../lib/delivery-service";
+import { NotificationBell } from "../components/NotificationBell";
 import { AboutTeam } from "../components/AboutTeam";
 import { OrionTogoMap } from "../components/AfricaMap";
 import * as SelectPrimitive from "@radix-ui/react-select";
@@ -17,14 +16,10 @@ import {
   ChevronLeft,
   ChevronUp,
   Clock3,
-  CircleCheckBig,
-  CircleX,
-  LoaderCircle,
   Filter,
   Heart,
   Grid2X2,
   List,
-  LockKeyhole,
   MapPin,
   Menu,
   Minus,
@@ -55,14 +50,12 @@ import { getProductById, getProductReviews, searchProductSuggestions, setProduct
 import { mapBackendProduct } from "../OrionContext";
 import { getUploadUrl } from "../lib/api";
 import { applyToMission, formatMissionRemuneration, getMissionById, getMissions, getMyMissionApplication, type MissionRecord } from "../lib/mission-service";
-import { checkFedaPayPayment, createFedaPayPayment, recordLiveProductVisit } from "../lib/live-service";
+import { recordLiveProductVisit } from "../lib/live-service";
 import { getMyStores, getStoreById, getStores, type StoreRecord } from "../lib/store-service";
-import { getCurrentUser, type AuthUser } from "../lib/auth-service";
 import { getAboutTeam, getSiteSettings, type AboutTeamMember } from "../lib/admin-service";
 import { getMyPurchases, purchaseStatusLabel, type PurchaseRecord } from "../lib/order-service";
 import { ThemeModeButton } from "../ThemeMode";
 import { toast } from "../components/ui/sonner";
-import { LocationField } from "../components/LocationField";
 import { ContactEmail } from "../components/ContactEmail";
 import "../marketplace.css";
 import { OrionLoader } from "../components/OrionLoader";
@@ -245,7 +238,7 @@ export function PublicLayout() {
     navigate(`/product/${product.id}`);
   };
   return <div className="public-site-shell">
-    <header className="public-header"><div className="public-header-inner"><OrionBrand /><nav className={`public-nav ${menuOpen ? "is-open" : ""}`}><Link to="/" onClick={() => setMenuOpen(false)}>Accueil</Link><Link to="/marketplace" onClick={() => setMenuOpen(false)}>Marketplace</Link><Link to="/opportunities" onClick={() => setMenuOpen(false)}>Opportunités</Link><Link to="/a-propos" onClick={() => setMenuOpen(false)}>À propos</Link></nav><form className="public-header-search" role="search" onSubmit={submitSearch} onBlur={() => window.setTimeout(() => setSearchFocused(false), 120)}><Search size={19} /><input aria-label="Rechercher dans Orion" placeholder="Rechercher un produit, une marque, une catégorie..." value={searchQuery} onFocus={() => setSearchFocused(true)} onKeyDown={(event) => { if (event.key === "Escape") setSearchFocused(false); }} onChange={(event) => setSearchQuery(event.target.value)} />{searchFocused && searchQuery.trim().length >= 2 ? <div className="public-search-suggestions" role="listbox" aria-label="Suggestions de produits" onMouseDown={(event) => event.preventDefault()}>{searchLoading ? <p className="public-search-suggestions-message">Recherche des produits…</p> : searchSuggestions.length ? searchSuggestions.map((product) => { const mapped = mapBackendProduct(product); return <button type="button" role="option" aria-label={`Voir ${product.nom}`} className="public-search-suggestion" key={product.id} onClick={() => openSuggestedProduct(product)}><img src={getUploadUrl(product.image)} alt="" /><span><strong>{product.nom}</strong><small>{typeof product.categorie === "string" ? product.categorie : product.categorie?.libellé ?? "Produit Orion"}</small></span><ProductPrice product={mapped} className="public-search-suggestion-price" /></button>; }) : <p className="public-search-suggestions-message">Aucun produit similaire trouvé.</p>}</div> : null}</form><div className="public-header-actions"><ThemeModeButton className="theme-mode-button" /><Link to="/cart" className="public-cart-button" aria-label="Ouvrir le panier"><ShoppingCart size={19} /><span>Panier</span>{cartCount > 0 ? <b>{cartCount}</b> : null}</Link>{session ? <div className="public-account-menu"><button type="button" className="public-account-button" aria-expanded={accountMenuOpen} aria-haspopup="menu" onClick={() => setAccountMenuOpen((current) => !current)}><span className="public-account-avatar">{session.name.slice(0, 2).toUpperCase()}</span><span>{session.name}</span><ChevronDown size={14} /></button>{accountMenuOpen ? <div className="public-account-dropdown" role="menu"><span className="public-account-dropdown-name">Connecté en tant que<br /><strong>{session.name}</strong></span><Link to="/dashboard" role="menuitem" onClick={() => setAccountMenuOpen(false)}>Aller au dashboard <ArrowUpRight size={15} /></Link></div> : null}</div> : <Link to="/login" className="public-account-button"><UserRound size={22} /><span>Mon compte</span><ChevronDown size={14} /></Link>}<button type="button" className="public-menu-button" aria-label="Ouvrir le menu" onClick={() => setMenuOpen((current) => !current)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div></div></header>
+    <header className="public-header"><div className="public-header-inner"><OrionBrand /><nav className={`public-nav ${menuOpen ? "is-open" : ""}`}><Link to="/" onClick={() => setMenuOpen(false)}>Accueil</Link><Link to="/marketplace" onClick={() => setMenuOpen(false)}>Marketplace</Link><Link to="/opportunities" onClick={() => setMenuOpen(false)}>Opportunités</Link><Link to="/a-propos" onClick={() => setMenuOpen(false)}>À propos</Link></nav><form className="public-header-search" role="search" onSubmit={submitSearch} onBlur={() => window.setTimeout(() => setSearchFocused(false), 120)}><Search size={19} /><input aria-label="Rechercher dans Orion" placeholder="Rechercher un produit, une marque, une catégorie..." value={searchQuery} onFocus={() => setSearchFocused(true)} onKeyDown={(event) => { if (event.key === "Escape") setSearchFocused(false); }} onChange={(event) => setSearchQuery(event.target.value)} />{searchFocused && searchQuery.trim().length >= 2 ? <div className="public-search-suggestions" role="listbox" aria-label="Suggestions de produits" onMouseDown={(event) => event.preventDefault()}>{searchLoading ? <p className="public-search-suggestions-message">Recherche des produits…</p> : searchSuggestions.length ? searchSuggestions.map((product) => { const mapped = mapBackendProduct(product); return <button type="button" role="option" aria-label={`Voir ${product.nom}`} className="public-search-suggestion" key={product.id} onClick={() => openSuggestedProduct(product)}><img src={getUploadUrl(product.image)} alt="" /><span><strong>{product.nom}</strong><small>{typeof product.categorie === "string" ? product.categorie : product.categorie?.libellé ?? "Produit Orion"}</small></span><ProductPrice product={mapped} className="public-search-suggestion-price" /></button>; }) : <p className="public-search-suggestions-message">Aucun produit similaire trouvé.</p>}</div> : null}</form><div className="public-header-actions"><ThemeModeButton className="theme-mode-button" /><NotificationBell className="public-notifications" /><Link to="/cart" className="public-cart-button" aria-label="Ouvrir le panier"><ShoppingCart size={19} /><span>Panier</span>{cartCount > 0 ? <b>{cartCount}</b> : null}</Link>{session ? <div className="public-account-menu"><button type="button" className="public-account-button" aria-expanded={accountMenuOpen} aria-haspopup="menu" onClick={() => setAccountMenuOpen((current) => !current)}><span className="public-account-avatar">{session.name.slice(0, 2).toUpperCase()}</span><span>{session.name}</span><ChevronDown size={14} /></button>{accountMenuOpen ? <div className="public-account-dropdown" role="menu"><span className="public-account-dropdown-name">Connecté en tant que<br /><strong>{session.name}</strong></span><Link to="/dashboard" role="menuitem" onClick={() => setAccountMenuOpen(false)}>Aller au dashboard <ArrowUpRight size={15} /></Link></div> : null}</div> : <Link to="/login" className="public-account-button"><UserRound size={22} /><span>Mon compte</span><ChevronDown size={14} /></Link>}<button type="button" className="public-menu-button" aria-label="Ouvrir le menu" onClick={() => setMenuOpen((current) => !current)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div></div></header>
     <Outlet />
   </div>;
 }
@@ -864,207 +857,6 @@ export function CartPage() {
   const { cart, cartCount, cartTotal, updateCartQuantity, removeFromCart, products } = useOrion();
   const suggestions = products.filter((product) => !cart.some((line) => line.product.id === product.id)).slice(0, 4);
   return <><main className="public-page cart-page"><div className="public-page-heading compact"><div><h1>Votre panier</h1><p>Vérifiez vos articles, puis payez par Mobile Money. Le vendeur n’est payé qu’à la remise du colis.</p></div><strong className="market-tag heading-tag">{cartCount} article{cartCount > 1 ? "s" : ""}</strong></div>{cart.length === 0 ? <EmptyState title="Votre panier est encore vide" copy="Explorez la marketplace pour trouver les objets et produits qui vous ressemblent." action="Découvrir la marketplace" onAction={() => navigate("/marketplace")} icon={<ShoppingBag size={30} />} /> : <div className="cart-layout"><div className="cart-lines">{cart.map((line) => <div className="cart-line" key={line.product.id}><img src={line.product.image} alt="" /><div className="cart-line-copy"><span>{line.product.store}</span><h3>{line.product.name}</h3><p><ProductPrice product={line.product} /></p></div><div className="quantity-control"><button type="button" onClick={() => updateCartQuantity(line.product.id, line.quantity - 1)} aria-label="Diminuer"><Minus size={14} /></button><span>{line.quantity}</span><button type="button" onClick={() => updateCartQuantity(line.product.id, line.quantity + 1)} aria-label="Augmenter"><Plus size={14} /></button></div><strong>{formatCfa(getSellingPrice(line.product) * line.quantity)}</strong><button type="button" className="remove-line" onClick={() => removeFromCart(line.product.id)} aria-label={`Supprimer ${line.product.name}`}><Trash2 size={16} /></button></div>)}</div><aside className="cart-summary order-ticket"><h2>Votre ticket</h2><div className="cart-summary-row"><span>Sous-total</span><strong>{formatCfa(cartTotal)}</strong></div><div className="cart-summary-row"><span>Livraison</span><span>Calculée au paiement</span></div><div className="cart-summary-total"><span>Total estimé</span><strong>{formatCfa(cartTotal)}</strong></div><button type="button" className="public-primary-button checkout-button" onClick={() => navigate("/checkout")}>Passer au paiement <ArrowRight size={17} /></button><ul className="ticket-trust"><li><ShieldCheck size={16} aria-hidden="true" /> Argent protégé jusqu’à la remise</li><li><Truck size={16} aria-hidden="true" /> Remise par code QR</li></ul></aside></div>}{suggestions.length ? <section className="public-section cart-suggestions"><div className="public-section-heading"><div><h2>{cart.length ? "À ajouter à votre panier" : "Les produits du moment"}</h2></div><Link to="/marketplace" className="public-text-link">Tout le marché</Link></div><div className="public-products-grid home-products-grid">{suggestions.map((product) => <ProductCard product={product} key={product.id} />)}</div></section> : null}</main><PublicFooter /></>;
-}
-
-function DeliveryQuoteBox({ quote }: { quote: { loading: boolean; data: DeliveryQuote | null; error: string } }) {
-  if (quote.error) return <p className="delivery-quote is-error" role="alert">{quote.error}</p>;
-  if (!quote.data) return <p className="delivery-quote">Calcul du prix de livraison…</p>;
-  const { distanceKm, nuit, total } = quote.data;
-  return <p className="delivery-quote" aria-live="polite"><span>Livraison · environ {distanceKm.toLocaleString("fr-FR")} km{nuit ? " · tarif de nuit" : ""}</span><strong>{formatCfa(total)}</strong></p>;
-}
-
-export function CheckoutPage() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { session, cart, cartTotal, clearCart, liveAttribution, setLiveAttribution, logout } = useOrion();
-  const [customer, setCustomer] = useState<AuthUser | null>(null);
-  const [profileLoading, setProfileLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [checkoutError, setCheckoutError] = useState<string>("");
-  /** Retour de FedaPay : page de résultat (vérification, confirmé, refusé, en attente) à la place du formulaire. */
-  const [payment, setPayment] = useState<{ state: "checking" | "success" | "failed" | "pending"; reference: string; mission: boolean } | null>(null);
-  const [deliveryLocation, setDeliveryLocation] = useState<string>("");
-  const [receptionMode, setReceptionMode] = useState<"retrait" | "livraison">("retrait");
-  const [deliveryPoint, setDeliveryPoint] = useState<MapPoint | null>(null);
-  const [quote, setQuote] = useState<{ loading: boolean; data: DeliveryQuote | null; error: string }>({ loading: false, data: null, error: "" });
-  const cartIds = cart.map((line) => Number(line.product.id)).join(",");
-
-  // Prix de la livraison recalculé quand le point ou le panier change.
-  useEffect(() => {
-    if (receptionMode !== "livraison" || !deliveryPoint || !session?.token || !cartIds) { setQuote({ loading: false, data: null, error: "" }); return; }
-    let active = true;
-    setQuote((current) => ({ ...current, loading: true, error: "" }));
-    const timer = window.setTimeout(() => {
-      getDeliveryQuote(session.token, cartIds.split(",").map(Number), deliveryPoint)
-        .then((data) => { if (active) setQuote({ loading: false, data, error: "" }); })
-        .catch((error: unknown) => { if (active) setQuote({ loading: false, data: null, error: error instanceof Error ? error.message : "Prix de livraison indisponible." }); });
-    }, 350);
-    return () => { active = false; window.clearTimeout(timer); };
-  }, [receptionMode, deliveryPoint, session?.token, cartIds]);
-  const deliveryFee = receptionMode === "livraison" ? quote.data?.total ?? 0 : 0;
-  const orderTotal = cartTotal + deliveryFee;
-
-  useEffect(() => {
-    const callbackReference = new URLSearchParams(location.search).get("fedapay_reference");
-    if (!session?.token) {
-      setProfileLoading(false);
-      if (!callbackReference) navigate("/login", { replace: true, state: { from: `${location.pathname}${location.search}` } });
-      return;
-    }
-    let isMounted = true;
-    getCurrentUser(session.token)
-      .then((profile) => { if (isMounted) setCustomer(profile); })
-      .catch((error) => {
-        if (!isMounted) return;
-        const message = error instanceof Error ? error.message : "Impossible de charger ton profil.";
-        if (/token invalide|token.*expir|jwt expired/i.test(message)) {
-          logout();
-          navigate("/login", { replace: true, state: { from: `${location.pathname}${location.search}` } });
-          return;
-        }
-        setCheckoutError(message);
-      })
-      .finally(() => { if (isMounted) setProfileLoading(false); });
-    return () => { isMounted = false; };
-  }, [session?.token, location.search, navigate]);
-
-  useEffect(() => {
-    const reference = new URLSearchParams(location.search).get("fedapay_reference");
-    if (!reference) return;
-    const missionPayment = new URLSearchParams(location.search).get("purpose") === "mission";
-    setPayment({ state: "checking", reference, mission: missionPayment });
-    setCheckoutError("");
-    const returnToMobile = () => {
-      if (new URLSearchParams(location.search).get("orion_mobile") === "1") {
-        const missionPayment = new URLSearchParams(location.search).get('purpose') === 'mission';
-        window.location.assign(`orionmobile://checkout?fedapay_reference=${encodeURIComponent(reference)}${missionPayment ? '&purpose=mission' : ''}`);
-        return true;
-      }
-      return false;
-    };
-    let isMounted = true;
-    let attempts = 0;
-    let timeout: number | undefined;
-    const check = async () => {
-      try {
-        const transaction = await checkFedaPayPayment(reference);
-        if (!isMounted) return;
-        if (transaction.purpose === 'MISSION_PUBLICATION') {
-          if (transaction.status === 'SUCCESS' && transaction.mission?.publicationPayee) {
-            if (new URLSearchParams(location.search).get('orion_mobile') === '1') {
-              window.location.assign(`orionmobile://checkout?fedapay_reference=${encodeURIComponent(reference)}&purpose=mission`);
-              return;
-            }
-            setPayment({ state: "success", reference, mission: true });
-            return;
-          }
-          if (transaction.status === 'FAILED' || transaction.status === 'REFUNDED') {
-            if (new URLSearchParams(location.search).get('orion_mobile') === '1') {
-              window.location.assign(`orionmobile://checkout?fedapay_reference=${encodeURIComponent(reference)}&purpose=mission`);
-              return;
-            }
-            setPayment({ state: "failed", reference, mission: true });
-            return;
-          }
-        }
-        if (transaction.status === "SUCCESS" || transaction.vente?.statut === "payee") {
-          if (returnToMobile()) return;
-          clearCart();
-          setLiveAttribution(null);
-          setPayment({ state: "success", reference, mission: false });
-          return;
-        }
-        if (transaction.status === "FAILED" || transaction.status === "REFUNDED" || transaction.vente?.statut === "echouee" || transaction.vente?.statut === "remboursee") {
-          if (returnToMobile()) return;
-          setPayment({ state: "failed", reference, mission: false });
-          return;
-        }
-      } catch (error) {
-        console.error("FedaPay payment status check failed.", error);
-      }
-      attempts += 1;
-      if (attempts < 12) timeout = window.setTimeout(() => { void check(); }, 2500);
-      else {
-        if (returnToMobile()) return;
-        setPayment({ state: "pending", reference, mission: missionPayment });
-      }
-    };
-    void check();
-    return () => {
-      isMounted = false;
-      if (timeout !== undefined) window.clearTimeout(timeout);
-    };
-  }, [location.search, clearCart, navigate, setLiveAttribution]);
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
-    event.preventDefault();
-    if (cart.length === 0) {
-      setCheckoutError("Ton panier est vide.");
-      return;
-    }
-    if (!session?.token || !customer) {
-      setCheckoutError("Connecte-toi et complète ton profil avant de payer.");
-      return;
-    }
-    if (receptionMode === "livraison") {
-      if (!deliveryPoint) { setCheckoutError("Place l’épingle sur ton lieu de livraison."); return; }
-      if (!quote.data) { setCheckoutError(quote.error || "Attends le calcul du prix de livraison."); return; }
-    } else if (!deliveryLocation.trim()) {
-      setCheckoutError("Indique ton adresse avec un lien Google Maps ou ta position actuelle.");
-      return;
-    }
-    setIsSubmitting(true);
-    setCheckoutError("");
-
-    try {
-      const payment = await createFedaPayPayment({
-        produitIds: cart.map((line) => Number(line.product.id)),
-        quantites: cart.map((line) => line.quantity),
-        platform: "web",
-        ...(receptionMode === "livraison" && deliveryPoint
-          ? { latitude: deliveryPoint.latitude, longitude: deliveryPoint.longitude }
-          : { adresseLivraison: deliveryLocation.trim() }),
-        modeLivraison: receptionMode,
-        ...(liveAttribution ? { liveSessionId: liveAttribution } : {}),
-      }, session.token);
-      window.location.assign(payment.payment_url);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Impossible d’initialiser le paiement FedaPay.";
-      if (/token invalide|token.*expir|jwt expired/i.test(message)) {
-        logout();
-        navigate("/login", { replace: true, state: { from: "/checkout" } });
-      } else {
-        setCheckoutError(message);
-      }
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-  if (payment) {
-    const content = {
-      checking: { icon: <LoaderCircle size={34} className="payment-result-spin" />, kicker: "Un instant", title: "Vérification du paiement…", text: "Nous attendons la confirmation de FedaPay. Ne fermez pas cette page." },
-      success: { icon: <CircleCheckBig size={34} />, kicker: "Paiement confirmé", title: payment.mission ? "Votre opportunité est publiée." : "Merci, votre commande est payée.", text: payment.mission ? "Elle est maintenant visible par tous sur Orion." : "Le vendeur est prévenu. Suivez-la et confirmez la remise depuis Mes commandes." },
-      failed: { icon: <CircleX size={34} />, kicker: "Paiement refusé", title: "Le paiement n’a pas abouti.", text: "Aucun montant n’a été retenu. Vous pouvez réessayer, avec un autre numéro Mobile Money si besoin." },
-      pending: { icon: <Clock3 size={34} />, kicker: "En attente", title: "Paiement pas encore confirmé.", text: "FedaPay n’a pas encore confirmé le paiement. Vérifiez à nouveau dans quelques instants : votre référence est conservée." },
-    }[payment.state];
-    const primary = payment.state === "success"
-      ? <button type="button" className="public-primary-button" onClick={() => navigate(payment.mission ? "/dashboard/opportunities" : "/dashboard/orders", { replace: true })}>{payment.mission ? "Voir mes opportunités" : "Voir ma commande"} <ArrowRight size={17} /></button>
-      : payment.state === "failed"
-        ? <button type="button" className="public-primary-button" onClick={() => navigate(payment.mission ? "/dashboard/opportunities" : "/cart", { replace: true })}>{payment.mission ? "Retour à mes opportunités" : "Retour au panier"} <ArrowRight size={17} /></button>
-        : payment.state === "pending"
-          ? <button type="button" className="public-primary-button" onClick={() => window.location.reload()}>Vérifier à nouveau <ArrowRight size={17} /></button>
-          : null;
-    return <><main className="public-page checkout-page"><section className={`payment-result is-${payment.state}`} aria-live="polite">
-      <span className="payment-result-icon">{content.icon}</span>
-      <span className="public-kicker">{content.kicker}</span>
-      <h1>{content.title}</h1>
-      <p>{content.text}</p>
-      <small className="payment-result-reference">Référence : {payment.reference}</small>
-      {primary ? <div className="payment-result-actions">{primary}{payment.state !== "checking" ? <button type="button" className="button button-quiet" onClick={() => navigate("/", { replace: true })}>Retour à l’accueil</button> : null}</div> : null}
-    </section></main><PublicFooter /></>;
-  }
-
-  return <><main className="public-page checkout-page"><button type="button" className="back-link" onClick={() => navigate("/cart")}><ChevronLeft size={16} /> Retour au panier</button><div className="checkout-heading"><div><h1>Finaliser votre commande</h1><p>Paiement sécurisé par FedaPay, en Mobile Money.</p></div><div className="checkout-stepper"><span className="is-done">1 Panier</span><i /><span className="is-active">2 Paiement</span><i /><span>3 Confirmation</span></div></div><div className="checkout-layout"><form className="checkout-form" noValidate onSubmit={handleSubmit}><section className="checkout-section"><div className="checkout-section-title"><span>01</span><div><h2>Compte et livraison</h2><p>Tes coordonnées viennent de ton profil Orion. Indique où livrer ta commande.</p></div></div>{profileLoading ? <OrionLoader label="Chargement de ton profil…" /> : customer ? <div className="form-grid"><label>Prénom<input readOnly value={customer.prenom ?? ""} /></label><label>Nom<input readOnly value={customer.nom ?? ""} /></label><label className="form-full">E-mail<input readOnly value={customer.email} /></label><label className="form-full">Téléphone<input readOnly value={customer.contact ?? "Non renseigné"} /></label><fieldset className="form-full checkout-reception"><legend>Comment veux-tu recevoir ta commande ?</legend><label className={receptionMode === "retrait" ? "is-active" : ""}><input type="radio" name="reception" value="retrait" checked={receptionMode === "retrait"} onChange={() => setReceptionMode("retrait")} /><strong>Retrait en boutique</strong><small>Tu récupères la commande chez le vendeur avec ton code QR.</small></label><label className={receptionMode === "livraison" ? "is-active" : ""}><input type="radio" name="reception" value="livraison" checked={receptionMode === "livraison"} onChange={() => setReceptionMode("livraison")} /><strong>Me faire livrer</strong><small>Un livreur partenaire d’Orion t’apporte la commande à l’adresse indiquée.</small></label></fieldset>{receptionMode === "livraison" ? <div className="form-full checkout-delivery-map"><span className="checkout-field-label">Où livrer ?</span><MapPointPicker value={deliveryPoint} onChange={setDeliveryPoint} hint="Le livreur viendra à ce point exact." />{deliveryPoint ? <DeliveryQuoteBox quote={quote} /> : null}</div> : <label className="form-full">Ton adresse<LocationField required value={deliveryLocation} onChange={setDeliveryLocation} token={session?.token} /><small>Collez un lien Google Maps ou utilisez votre position actuelle.</small></label>}</div> : <p className="auth-error">{checkoutError || "Connecte-toi pour utiliser les informations de ton compte."}</p>}</section><section className="checkout-section"><div className="checkout-section-title"><span>02</span><div><h2>Paiement</h2><p>Tu seras redirigé vers la page sécurisée FedaPay pour valider la transaction.</p></div></div><div className="secure-note"><LockKeyhole size={14} /> Orion ne collecte aucune donnée bancaire.</div></section>{checkoutError && customer ? <p className="auth-error" role="alert">{checkoutError}</p> : null}<button type="submit" disabled={isSubmitting || profileLoading || !customer || cart.length === 0} className="public-primary-button checkout-submit">{isSubmitting ? "Redirection vers FedaPay…" : <>Payer {formatCfa(orderTotal)} <LockKeyhole size={16} /></>}</button></form><aside className="checkout-order-summary order-ticket"><h2>Votre ticket</h2>{cart.length === 0 ? <p className="empty-checkout">Votre panier est vide. <Link to="/marketplace">Retourner à la marketplace.</Link></p> : cart.map((line) => <div className="checkout-order-line" key={line.product.id}><img src={line.product.image} alt="" /><div><strong>{line.product.name}</strong><span>{line.quantity} × {formatCfa(getSellingPrice(line.product))}</span></div></div>)}{receptionMode === "livraison" ? <div className="cart-summary-row"><span>Livraison</span>{quote.data ? <strong>{formatCfa(quote.data.total)}</strong> : <span>{deliveryPoint ? "Calcul…" : "Placez l’épingle"}</span>}</div> : null}<div className="checkout-summary-total"><span>Total</span><strong>{formatCfa(orderTotal)}</strong></div><div className="secure-note"><LockKeyhole size={14} /> Paiement sécurisé par FedaPay</div></aside></div></main><PublicFooter /></>;
 }
 
 export function PurchasesPage() {

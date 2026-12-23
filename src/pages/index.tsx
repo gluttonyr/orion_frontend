@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { OrionBrand } from "../components/OrionBrand";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -8,7 +8,6 @@ import {
   Bell,
   Bookmark,
   BriefcaseBusiness,
-  Check,
   CheckCheck,
   ChevronDown,
   ChevronRight,
@@ -57,7 +56,9 @@ import { buildClientDashboardStats } from "../lib/client-dashboard-stats";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { getMyPurchases, type PurchaseRecord } from "../lib/order-service";
 import { getSellerAnalytics, type SellerAnalytics } from "../lib/analytics-service";
-import { getNotifications, markAllNotificationsRead, markNotificationRead, type OrionNotification } from "../lib/notification-service";
+import { menuBadge, menuTypes } from "../lib/notification-routing";
+import { useNotifications } from "../NotificationsContext";
+import { NotificationBell } from "../components/NotificationBell";
 import { getProductsByOwner } from "../lib/catalog-service";
 import { SellerHandoverWallet } from "../components/HandoverTools";
 import { ThemeModeButton } from "../ThemeMode";
@@ -94,7 +95,6 @@ type DashboardNavItem = {
   path: string;
   section: Section;
   icon: LucideIcon;
-  badge?: string;
 };
 
 type Opportunity = {
@@ -115,9 +115,9 @@ const merchantNavItems: DashboardNavItem[] = [
   { id: "marketplace", label: "Marketplace", path: "/dashboard/marketplace", section: "marketplace", icon: ShoppingBag },
   { id: "wallet", label: "Portefeuille", path: "/dashboard/wallet", section: "wallet", icon: WalletCards },
   { id: "analytics", label: "Analyses", path: "/dashboard/analytics", section: "analytics", icon: BarChart3 },
-  { id: "opportunities", label: "Opportunités", path: "/dashboard/opportunities", section: "opportunities", icon: BriefcaseBusiness, badge: "4" },
+  { id: "opportunities", label: "Opportunités", path: "/dashboard/opportunities", section: "opportunities", icon: BriefcaseBusiness },
   { id: "subscriptions", label: "Abonnements", path: "/dashboard/subscriptions", section: "wallet", icon: CreditCard },
-  { id: "messages", label: "Messages", path: "/dashboard/messages", section: "messages", icon: MessagesSquare, badge: "3" },
+  { id: "messages", label: "Messages", path: "/dashboard/messages", section: "messages", icon: MessagesSquare },
   { id: "profile", label: "Profil", path: "/dashboard/profile", section: "home", icon: UserRound },
 ];
 
@@ -256,11 +256,23 @@ function BrandMark() {
   return <img className="brand-logo-image" src="/orion.jpeg" alt="Logo Orion" />;
 }
 
+const isMenuActive = (item: DashboardNavItem, pathname: string): boolean => pathname === item.path || (item.path !== "/dashboard" && pathname.startsWith(item.path));
+
 function Sidebar({ pathname, role, onRoute }: { activeSection: Section; pathname: string; role: UserRole; onRoute: (path: string) => void }) {
   const { session, activeStoreId } = useOrion();
   const [activeStoreName, setActiveStoreName] = useState<string>("");
   const navItems: DashboardNavItem[] = role === "ADMIN" ? adminNavItems : role === "COMMERCANT" ? merchantNavItems : role === "GESTIONNAIRE_LIVRAISON" ? deliveryManagerNavItems : role === "LIVREUR" ? courierNavItems : entrepreneurNavItems;
+  const { unreadByType, unreadCount, loaded, markAllRead } = useNotifications();
   const displayName: string = session?.name ?? "Membre Orion";
+  // Ouvrir une page du menu vaut lecture de ses notifications. Celles qui arrivent ensuite restent signalées.
+  const readMenu = (item: DashboardNavItem | undefined): void => {
+    const types = item ? menuTypes(role, item.id) : [];
+    if (types.some((type) => unreadByType[type])) void markAllRead(types);
+  };
+  useEffect(() => {
+    if (loaded) readMenu(navItems.find((item) => isMenuActive(item, pathname)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, loaded]);
   const initials: string = displayName.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
 
   useEffect(() => {
@@ -282,77 +294,14 @@ function Sidebar({ pathname, role, onRoute }: { activeSection: Section; pathname
       </div>
       <div className="sidebar-profile"><Avatar initials={initials} avatarClass="avatar-burgundy" size="default" /><div className="min-w-0"><p className="sidebar-profile-name">{displayName}</p><p className="sidebar-profile-role">{roleLabel(role)} · Orion</p></div><ChevronDown size={15} strokeWidth={1.8} className="sidebar-chevron" /></div>
       {role === "COMMERCANT" ? <button type="button" className="sidebar-store-switcher" onClick={() => onRoute("/store-selection")}><span className="sidebar-store-icon"><Store size={14} /></span><span><small>Boutique active</small><strong>{activeStoreName || (activeStoreId ? "Chargement…" : "Sélectionner une boutique")}</strong></span><ChevronDown size={14} /></button> : null}
-      <nav className="sidebar-nav" aria-label="Navigation principale"><p className="sidebar-label">{role === "ADMIN" ? "Espace admin" : role === "COMMERCANT" ? "Espace commerce" : role === "GESTIONNAIRE_LIVRAISON" ? "Espace livraison" : role === "LIVREUR" ? "Espace livreur" : "Espace entrepreneur"}</p>{navItems.map((item) => { const Icon = item.icon; const isActive: boolean = pathname === item.path || (item.path !== "/dashboard" && pathname.startsWith(item.path)); return <button type="button" key={item.id} className={`sidebar-nav-item ${isActive ? "is-active" : ""}`} onClick={() => onRoute(item.path)}><Icon size={18} strokeWidth={isActive ? 2.2 : 1.8} /><span>{item.label}</span>{item.badge ? <span className={`sidebar-badge ${isActive ? "is-active" : ""}`}>{item.badge}</span> : null}</button>; })}</nav>
+      <nav className="sidebar-nav" aria-label="Navigation principale"><p className="sidebar-label">{role === "ADMIN" ? "Espace admin" : role === "COMMERCANT" ? "Espace commerce" : role === "GESTIONNAIRE_LIVRAISON" ? "Espace livraison" : role === "LIVREUR" ? "Espace livreur" : "Espace entrepreneur"}</p>{navItems.map((item) => { const Icon = item.icon; const isActive: boolean = isMenuActive(item, pathname); const badge: number = menuBadge(role, item.id, unreadByType, unreadCount); return <button type="button" key={item.id} className={`sidebar-nav-item ${isActive ? "is-active" : ""}`} onClick={() => { readMenu(item); onRoute(item.path); }}><Icon size={18} strokeWidth={isActive ? 2.2 : 1.8} /><span>{item.label}</span>{badge ? <span className="sidebar-badge" aria-label={`${badge} nouveauté${badge > 1 ? "s" : ""}`}>{badge > 99 ? "99+" : badge}</span> : null}</button>; })}</nav>
       <div className="sidebar-bottom"><div className="sidebar-version"><span className="version-dot" /> Orion 2.4.0 <span className="version-status">à jour</span></div></div>
     </aside>
   );
 }
 
-function notificationTime(value: string): string {
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return "Récemment";
-  const minutes = Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000));
-  if (minutes < 1) return "À l’instant";
-  if (minutes < 60) return `Il y a ${minutes} min`;
-  if (minutes < 1440) return `Il y a ${Math.floor(minutes / 60)} h`;
-  return date.toLocaleDateString("fr-FR");
-}
-
-function TopBar({ title, onNotificationToggle, notificationsOpen, session, onNavigate, onLogout }: { title: string; onNotificationToggle: () => void; notificationsOpen: boolean; session: OrionSession | null; onNavigate: (path: string) => void; onLogout: () => void }) {
+function TopBar({ title, session, onNavigate, onLogout }: { title: string; session: OrionSession | null; onNavigate: (path: string) => void; onLogout: () => void }) {
   const [accountMenuOpen, setAccountMenuOpen] = useState<boolean>(false);
-  const notificationWrapRef = useRef<HTMLDivElement>(null);
-  const [notifications, setNotifications] = useState<OrionNotification[]>([]);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const refreshNotifications = async () => {
-    if (!session?.token) { setNotifications([]); setUnreadCount(0); return; }
-    try {
-      const result = await getNotifications(session.token);
-      setNotifications(result.items);
-      setUnreadCount(result.unreadCount);
-    } catch {
-      setNotifications([]);
-      setUnreadCount(0);
-    }
-  };
-  useEffect(() => {
-    void refreshNotifications();
-    const timer = window.setInterval(() => void refreshNotifications(), 30000);
-    return () => window.clearInterval(timer);
-  }, [session?.token]);
-  useEffect(() => {
-    if (!notificationsOpen) return;
-    const closeOnOutsideClick = (event: PointerEvent) => {
-      if (event.target instanceof Node && !notificationWrapRef.current?.contains(event.target)) onNotificationToggle();
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onNotificationToggle();
-    };
-    document.addEventListener("pointerdown", closeOnOutsideClick);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOnOutsideClick);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [notificationsOpen, onNotificationToggle]);
-  const markAllRead = async () => {
-    if (!session?.token) return;
-    try {
-      const result = await markAllNotificationsRead(session.token);
-      setNotifications(result.items);
-      setUnreadCount(result.unreadCount);
-    } catch { /* L’état reste inchangé et pourra être relu au prochain rafraîchissement. */ }
-  };
-  const openNotification = async (item: OrionNotification) => {
-    if (session?.token && !item.readAt) {
-      try {
-        const result = await markNotificationRead(item.id, session.token);
-        setNotifications(result.items);
-        setUnreadCount(result.unreadCount);
-      } catch { /* L’ouverture de la page reste possible si la lecture échoue. */ }
-    }
-    onNavigate(item.type === "delivery_new" ? "/dashboard/livraisons?onglet=file" : item.type.startsWith("delivery_") ? "/dashboard/livraisons" : "/dashboard/orders");
-    if (notificationsOpen) onNotificationToggle();
-  };
   const initials = session?.name?.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase() || "OR";
   return (
     <header className="topbar">
@@ -365,15 +314,7 @@ function TopBar({ title, onNotificationToggle, notificationsOpen, session, onNav
       </div>
       <div className="topbar-actions">
         <ThemeModeButton />
-        <div className="notification-wrap" ref={notificationWrapRef}>
-          <button type="button" className={`topbar-icon-button ${notificationsOpen ? "is-active" : ""}`} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lues` : ""}`} onClick={onNotificationToggle}><Bell size={19} strokeWidth={1.75} />{unreadCount ? <span className="notification-dot" /> : null}</button>
-          {notificationsOpen ? (
-            <div className="notification-popover">
-              <div className="popover-heading"><span>Notifications {unreadCount ? `(${unreadCount})` : ""}</span><button type="button" onClick={() => void markAllRead()} disabled={!unreadCount}><Check size={15} /> Tout lire</button></div>
-              {notifications.length ? notifications.map((item) => <button type="button" className={`notification-item ${item.readAt ? "is-read" : ""}`} key={item.id} onClick={() => void openNotification(item)}><span className="notification-symbol symbol-coral"><ShoppingBag size={15} /></span><span><p>{item.title}</p><span>{item.message}</span><span>{notificationTime(item.createdAt)}</span></span></button>) : <div className="notification-empty">Aucune notification pour le moment.</div>}
-            </div>
-          ) : null}
-        </div>
+        <NotificationBell />
         <div className="topbar-divider" />
         <div className="topbar-account-wrap"><button type="button" className="topbar-user" aria-expanded={accountMenuOpen} aria-haspopup="menu" onClick={() => setAccountMenuOpen((current) => !current)}>{session?.image ? <img className="topbar-user-photo" src={getUploadUrl(session.image)} alt="" /> : <Avatar initials={initials} avatarClass="avatar-burgundy" size="small" />}<span>{session?.name ?? "Mon compte"}</span><ChevronDown size={15} /></button>{accountMenuOpen ? <div className="topbar-account-menu" role="menu"><div className="topbar-account-summary"><strong>{session?.name ?? "Mon compte"}</strong><span>{session?.email}</span></div><button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); onNavigate("/"); }}><Home size={15} /> Aller à la page d’accueil</button><button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); onNavigate("/dashboard/profile"); }}><UserRound size={15} /> Mon profil</button><button type="button" role="menuitem" className="account-logout" onClick={() => { setAccountMenuOpen(false); onLogout(); }}><LogOut size={15} /> Se déconnecter</button></div> : null}</div>
       </div>
@@ -623,11 +564,12 @@ function AppContent() {
   const navigate = useNavigate();
   const { session, logout } = useOrion();
   const [activeSection, setActiveSection] = useState<Section>(() => sectionFromPath(location.pathname));
-  const [notificationsOpen, setNotificationsOpen] = useState<boolean>(false);
   const [selectedConversationId, setSelectedConversationId] = useState<string>("marie");
   const [draft, setDraft] = useState<string>("");
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const role: UserRole = session?.role ?? "UTILISATEUR";
+  // Un message reçu relit les discussions, sans recharger la page.
+  const lastMessageNotice = useNotifications().items.find((item) => item.type === "message_new")?.id;
   const managementPage = getManagementPageCopy(location.pathname, role);
   const pageCopy = managementPage ?? (activeSection === "home" ? {
     eyebrow: new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (letter) => letter.toLocaleUpperCase("fr-FR")),
@@ -659,7 +601,7 @@ function AppContent() {
           preview: discussion.lastMessage ?? "Nouvelle discussion",
           time: discussion.lastMessageDate ? new Date(discussion.lastMessageDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "À l'instant",
           unread: 0,
-          online: index % 2 === 0,
+          online: false,
           messages: backendMessages
             .filter((message: MessageRecord) => message.discussionId === discussion.id)
             .sort((a, b) => new Date(a.createdAt ?? 0).getTime() - new Date(b.createdAt ?? 0).getTime())
@@ -676,7 +618,7 @@ function AppContent() {
       .catch(() => { if (isMounted) setConversations([]); });
 
     return () => { isMounted = false; };
-  }, [session?.token, session?.userId, location.search]);
+  }, [session?.token, session?.userId, location.search, lastMessageNotice]);
 
   useEffect(() => { setActiveSection(sectionFromPath(location.pathname)); }, [location.pathname]);
   useEffect(() => {
@@ -687,8 +629,8 @@ function AppContent() {
   }, [location.search, conversations]);
 
   const unreadCount: number = useMemo(() => conversations.reduce((total, conversation) => total + conversation.unread, 0), [conversations]);
-  const handleNavigate = (section: Section): void => { setNotificationsOpen(false); navigate(dashboardPathForSection(section)); };
-  const handleRoute = (path: string): void => { setNotificationsOpen(false); navigate(path); };
+  const handleNavigate = (section: Section): void => { navigate(dashboardPathForSection(section)); };
+  const handleRoute = (path: string): void => { navigate(path); };
   const handleOpenConversation = (id: string): void => { setSelectedConversationId(id); setConversations((current) => current.map((conversation) => conversation.id === id ? { ...conversation, unread: 0 } : conversation)); navigate("/dashboard/messages"); };
   const handleSendMessage = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
@@ -715,7 +657,7 @@ function AppContent() {
     }
   };
 
-  return <div className="app-frame"><Sidebar activeSection={activeSection} pathname={location.pathname} role={role} onRoute={handleRoute} /><main className="main-shell"><TopBar title={title} session={session} onNavigate={handleRoute} onLogout={() => { logout(); toast.success("Vous êtes déconnecté."); navigate("/", { replace: true }); }} onNotificationToggle={() => setNotificationsOpen((open) => !open)} notificationsOpen={notificationsOpen} /><div className="main-content">{managementPage ? null : <PageHeader section={activeSection} onSectionChange={handleNavigate} pageCopy={pageCopy} />}{managementPage ? <DashboardRouteView pathname={location.pathname} role={role} /> : null}{!managementPage && activeSection === "home" ? <HomeView conversations={conversations} onNavigate={handleNavigate} onOpenConversation={handleOpenConversation} role={role} session={session} /> : null}{!managementPage && activeSection === "marketplace" ? <MarketplaceView onNavigate={handleNavigate} /> : null}{!managementPage && activeSection === "opportunities" ? <OpportunitiesView onNavigate={handleNavigate} /> : null}{!managementPage && activeSection === "messages" ? <MessagesView conversations={conversations} selectedConversationId={selectedConversationId} onSelectConversation={(id) => { setSelectedConversationId(id); setConversations((current) => current.map((conversation) => conversation.id === id ? { ...conversation, unread: 0 } : conversation)); }} onSendMessage={handleSendMessage} draft={draft} onDraftChange={setDraft} /> : null}{!managementPage && activeSection === "wallet" ? <WalletView /> : null}{!managementPage && activeSection === "analytics" ? <AnalyticsView /> : null}</div><footer className="main-footer"><span>© 2026 Orion</span><span className="footer-center">Fait pour les personnes qui font avancer les choses.</span><span className="footer-links"><a href="#privacy">Confidentialité</a><a href="#terms">Conditions</a></span></footer></main>{unreadCount === 0 ? null : <span className="sr-only">{unreadCount} messages non lus</span>}</div>;
+  return <div className="app-frame"><Sidebar activeSection={activeSection} pathname={location.pathname} role={role} onRoute={handleRoute} /><main className="main-shell"><TopBar title={title} session={session} onNavigate={handleRoute} onLogout={() => { logout(); toast.success("Vous êtes déconnecté."); navigate("/", { replace: true }); }} /><div className="main-content">{managementPage ? null : <PageHeader section={activeSection} onSectionChange={handleNavigate} pageCopy={pageCopy} />}{managementPage ? <DashboardRouteView pathname={location.pathname} role={role} /> : null}{!managementPage && activeSection === "home" ? <HomeView conversations={conversations} onNavigate={handleNavigate} onOpenConversation={handleOpenConversation} role={role} session={session} /> : null}{!managementPage && activeSection === "marketplace" ? <MarketplaceView onNavigate={handleNavigate} /> : null}{!managementPage && activeSection === "opportunities" ? <OpportunitiesView onNavigate={handleNavigate} /> : null}{!managementPage && activeSection === "messages" ? <MessagesView conversations={conversations} selectedConversationId={selectedConversationId} onSelectConversation={(id) => { setSelectedConversationId(id); setConversations((current) => current.map((conversation) => conversation.id === id ? { ...conversation, unread: 0 } : conversation)); }} onSendMessage={handleSendMessage} draft={draft} onDraftChange={setDraft} /> : null}{!managementPage && activeSection === "wallet" ? <WalletView /> : null}{!managementPage && activeSection === "analytics" ? <AnalyticsView /> : null}</div><footer className="main-footer"><span>© 2026 Orion</span><span className="footer-center">Fait pour les personnes qui font avancer les choses.</span><span className="footer-links"><a href="#privacy">Confidentialité</a><a href="#terms">Conditions</a></span></footer></main>{unreadCount === 0 ? null : <span className="sr-only">{unreadCount} messages non lus</span>}</div>;
 }
 
 const Index = () => <AppContent />;
