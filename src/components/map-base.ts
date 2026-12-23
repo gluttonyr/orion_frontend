@@ -1,7 +1,8 @@
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-// Le dessin de la carte tourne dans un « worker » : Vite doit le servir comme fichier à part.
-import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+// Le dessin de la carte tourne dans un « worker ». « ?worker&url » le compile en fichier .js : nginx sert les .mjs
+// avec un type que les navigateurs refusent, et la carte ne se chargeait pas en ligne.
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
