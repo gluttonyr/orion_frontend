@@ -1,26 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import * as maplibregl from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
-// Le dessin de la carte tourne dans un « worker » : Vite doit le servir comme fichier à part.
-import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
+import type { MapLayerMouseEvent } from "maplibre-gl";
+import { createRasterMap, createVectorMap, hasWebGL } from "./map-base";
 import { LocateFixed, MapPin, Search, X } from "lucide-react";
 
 export type MapPoint = { latitude: number; longitude: number };
 
-maplibregl.setWorkerUrl(workerUrl);
-
 const LOME: MapPoint = { latitude: 6.1375, longitude: 1.2123 };
 
-/**
- * Carte vectorielle OpenFreeMap (données OpenStreetMap) : gratuite, sans clé ni carte bancaire, nette à tous les zooms.
- * Les lieux (pharmacies, hôtels, marchés…) sont cliquables : on lit leur nom directement dans la carte.
- */
-const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
+/** Lieux cliquables de la carte. */
 const POI_LAYERS = ["poi_r1", "poi_r7", "poi_r20", "poi_transit"];
-/** Calques masqués pour une carte plus épurée : numéros de route (« 35ADT ») et flèches de sens unique. */
-const HIDDEN_LAYERS = ["highway-shield-non-us", "highway-shield-us-interstate", "road_shield_us", "road_one_way_arrow", "road_one_way_arrow_opposite"];
 
 /** Recherche et nom des lieux (Photon, basé sur OpenStreetMap), limités au Ghana, au Togo et au Bénin. */
 const PHOTON = "https://photon.komoot.io";
@@ -71,83 +59,18 @@ type EngineEvents = {
 /** Ce que le composant attend d'une carte, qu'elle soit vectorielle (MapLibre) ou simple (Leaflet). */
 type Engine = { flyTo: (point: MapPoint, zoom: number) => void; jumpTo: (point: MapPoint, zoom: number) => void; resize: () => void; remove: () => void };
 
-function hasWebGL() {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
-/** Carte vectorielle : nette, noms en français, lieux cliquables. Demande WebGL (accélération graphique). */
+/** Carte vectorielle : nette, noms en français, lieux cliquables. */
 function createVectorEngine(node: HTMLDivElement, start: MapPoint, zoom: number, events: EngineEvents): Engine {
-  let loaded = false;
-  const instance = new maplibregl.Map({
-    container: node,
-    style: STYLE_URL,
-    center: [start.longitude, start.latitude],
-    zoom,
-    attributionControl: { compact: true },
-    dragRotate: false,
-    pitchWithRotate: false,
-    // Le glissement à la souris ou au doigt est géré plus bas : celui de MapLibre ne réagit pas dans certains Edge.
-    dragPan: false,
-    clickTolerance: 2,
-  });
-  instance.touchZoomRotate.disableRotation();
-  instance.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
-  instance.on("load", () => {
-    loaded = true;
-    for (const layer of HIDDEN_LAYERS) if (instance.getLayer(layer)) instance.setLayoutProperty(layer, "visibility", "none");
-    // Noms en français quand ils existent (sinon le nom local), au lieu des noms anglais du style par défaut.
-    for (const layer of instance.getStyle().layers) {
-      if (layer.type !== "symbol" || HIDDEN_LAYERS.includes(layer.id) || !layer.layout?.["text-field"]) continue;
-      instance.setLayoutProperty(layer.id, "text-field", ["coalesce", ["get", "name:fr"], ["get", "name"], ["get", "name:latin"]]);
-    }
-    // Mention des sources (obligatoire) repliée derrière le petit « i ».
-    node.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
-    events.onReady();
-  });
-  instance.on("error", () => { if (!loaded) events.onFail(); });
   const emitCenter = () => {
     const center = instance.getCenter();
     events.onMoveEnd({ latitude: round(center.lat), longitude: round(center.lng) });
   };
-  // Glissement maison (souris, stylet ou un doigt) : la carte suit le pointeur, le centre est envoyé au lâcher.
-  // À deux doigts, on laisse MapLibre gérer le pincement pour zoomer.
-  const canvas = instance.getCanvasContainer();
-  const pointers = new Map<number, { x: number; y: number }>();
-  let dragging = false;
-  let travelled = 0;
-  const onPointerDown = (event: PointerEvent) => {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (pointers.size === 1) { travelled = 0; canvas.setPointerCapture?.(event.pointerId); }
-  };
-  const onPointerMove = (event: PointerEvent) => {
-    const previous = pointers.get(event.pointerId);
-    if (!previous || pointers.size !== 1) { if (previous) pointers.set(event.pointerId, { x: event.clientX, y: event.clientY }); return; }
-    const dx = event.clientX - previous.x;
-    const dy = event.clientY - previous.y;
-    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    travelled += Math.abs(dx) + Math.abs(dy);
-    if (!dragging && travelled < 3) return;
-    if (!dragging) { dragging = true; canvas.style.cursor = "grabbing"; events.onDragStart(); }
-    instance.panBy([-dx, -dy], { duration: 0 });
-  };
-  const onPointerUp = (event: PointerEvent) => {
-    if (!pointers.delete(event.pointerId)) return;
-    if (pointers.size === 0 && dragging) { dragging = false; canvas.style.cursor = ""; emitCenter(); }
-  };
-  canvas.addEventListener("pointerdown", onPointerDown);
-  canvas.addEventListener("pointermove", onPointerMove);
-  canvas.addEventListener("pointerup", onPointerUp);
-  canvas.addEventListener("pointercancel", onPointerUp);
+  // Le centre est envoyé au lâcher, pas pendant le glissement.
+  const { instance, isDragging } = createVectorMap(node, [start.longitude, start.latitude], zoom, { ...events, onDragEnd: emitCenter });
   // Zoom, recherche, « Ma position », lieu touché : le centre est envoyé quand la carte s'arrête.
-  instance.on("moveend", () => { if (!dragging) emitCenter(); });
+  instance.on("moveend", () => { if (!isDragging()) emitCenter(); });
   for (const layer of POI_LAYERS) {
-    instance.on("click", layer, (event: maplibregl.MapLayerMouseEvent) => {
+    instance.on("click", layer, (event: MapLayerMouseEvent) => {
       const feature = event.features?.[0];
       if (!feature || feature.geometry.type !== "Point") return;
       const [lng, lat] = feature.geometry.coordinates as [number, number];
@@ -164,20 +87,9 @@ function createVectorEngine(node: HTMLDivElement, start: MapPoint, zoom: number,
   };
 }
 
-/** Carte de secours (images OpenStreetMap) quand le navigateur n'a pas WebGL : moins jolie, mais elle s'affiche partout. */
+/** Carte de secours quand le navigateur n'a pas WebGL. */
 function createRasterEngine(node: HTMLDivElement, start: MapPoint, zoom: number, events: EngineEvents): Engine {
-  const instance = L.map(node, { zoomControl: false, inertiaMaxSpeed: 600, inertiaDeceleration: 4000 }).setView([start.latitude, start.longitude], zoom);
-  L.control.zoom({ position: "bottomright" }).addTo(instance);
-  instance.attributionControl.setPrefix(false);
-  const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>',
-  });
-  let loaded = false;
-  tiles.once("load", () => { loaded = true; events.onReady(); });
-  tiles.on("tileerror", () => { if (!loaded) events.onFail(); });
-  tiles.addTo(instance);
-  instance.on("dragstart", events.onDragStart);
+  const instance = createRasterMap(node, [start.longitude, start.latitude], zoom, events);
   instance.on("moveend", () => {
     const center = instance.getCenter();
     events.onMoveEnd({ latitude: round(center.lat), longitude: round(center.lng) });

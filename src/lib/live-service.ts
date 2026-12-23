@@ -24,7 +24,7 @@ export async function createFedaPayPayment(payload: {
 }
 
 export async function checkFedaPayPayment(reference: string) {
-  return apiRequest<{ status?: string; purpose?: string; vente?: { statut?: string }; mission?: { id: number; statut?: string; publicationPayee?: boolean } }>(
+  return apiRequest<{ status?: string; purpose?: string; vente?: { id?: number; statut?: string }; mission?: { id: number; statut?: string; publicationPayee?: boolean } }>(
     `/paiement/fedapay/check/${encodeURIComponent(reference)}`,
   );
 }

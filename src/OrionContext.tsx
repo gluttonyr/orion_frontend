@@ -289,6 +289,8 @@ export function OrionProvider({ children }: { children: ReactNode }) {
   const cartRef = useRef(cart);
   const cartReadyTokenRef = useRef<string | null>(null);
   const pendingCartSaveRef = useRef<number | undefined>(undefined);
+  /** Panier vidé (commande payée) pendant le chargement de celui du serveur : l'ancien ne doit pas revenir. */
+  const cartClearedRef = useRef(false);
   cartRef.current = cart;
   const [liveAttribution, setLiveAttributionState] = useState<number | null>(readLiveAttribution);
 
@@ -369,10 +371,11 @@ export function OrionProvider({ children }: { children: ReactNode }) {
     }
     let isMounted = true;
     cartReadyTokenRef.current = null;
+    cartClearedRef.current = false;
     getMyCart(token)
       .then(async (serverCart) => {
         if (!isMounted) return;
-        const merged = new Map(serverCart.items.flatMap(({ product, quantity }) => {
+        const merged = new Map((cartClearedRef.current ? [] : serverCart.items).flatMap(({ product, quantity }) => {
           const mappedProduct = mapBackendProduct(product);
           const availableQuantity = Math.min(quantity, mappedProduct.stock);
           return availableQuantity > 0 ? [[mappedProduct.id, { product: mappedProduct, quantity: availableQuantity }] as const] : [];
@@ -510,7 +513,7 @@ export function OrionProvider({ children }: { children: ReactNode }) {
   };
 
   const removeFromCart = (productId: string): void => setCart((current) => current.filter((line) => line.product.id !== productId));
-  const clearCart = useCallback((): void => setCart([]), []);
+  const clearCart = useCallback((): void => { cartClearedRef.current = true; setCart([]); }, []);
   const setLiveAttribution = useCallback((liveSessionId: number | null): void => {
     setLiveAttributionState(liveSessionId);
     if (typeof window === "undefined") return;

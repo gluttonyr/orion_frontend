@@ -17,7 +17,6 @@ import { getMyStores } from "./lib/store-service";
 import {
   CartPage,
   AboutPage,
-  CheckoutPage,
   HomePage,
   MarketplacePage,
   OpportunityDetailPage,
@@ -29,6 +28,7 @@ import {
   StoreSelectionPage,
   StorefrontPage,
 } from "./pages/PublicPages";
+import { CheckoutPage } from "./pages/CheckoutPage";
 import { ConditionsPage, HelpPage } from "./pages/SupportPages";
 
 const queryClient = new QueryClient();
