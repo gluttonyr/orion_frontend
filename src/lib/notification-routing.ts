@@ -1,0 +1,58 @@
+import type { UserRole } from "../OrionContext";
+
+/**
+ * Types de notification rattachés à chaque entrée du menu, par rôle.
+ * Le chiffre affiché dans le menu est toujours un nombre de notifications non lues : sans entrée ici, pas de chiffre.
+ */
+const MENU_TYPES: Partial<Record<UserRole, Record<string, string[]>>> = {
+  UTILISATEUR: {
+    orders: ["order_paid", "order_refunded", "handover_confirmed", "delivery_on_way", "delivery_done"],
+    opportunities: ["mission_application_accepted", "mission_application_refused"],
+    messages: ["message_new"],
+  },
+  COMMERCANT: {
+    orders: ["order_received", "order_refunded", "handover_confirmed"],
+    opportunities: ["mission_application", "mission_published"],
+    wallet: ["withdrawal_sent", "withdrawal_failed"],
+    messages: ["message_new"],
+  },
+  ADMIN: {
+    orders: ["admin_order", "admin_refund"],
+    wallet: ["admin_mission", "admin_withdrawal_failed"],
+    reports: ["admin_report"],
+    overview: ["admin_store"],
+  },
+  GESTIONNAIRE_LIVRAISON: {
+    deliveries: ["delivery_new", "delivery_done"],
+    cash: ["withdrawal_sent", "withdrawal_failed"],
+  },
+};
+
+export const menuTypes = (role: UserRole, menuId: string): string[] => MENU_TYPES[role]?.[menuId] ?? [];
+
+export function menuBadge(role: UserRole, menuId: string, unreadByType: Record<string, number>, unreadCount: number): number {
+  // La page « Notifications » du gestionnaire les regroupe toutes.
+  if (role === "GESTIONNAIRE_LIVRAISON" && menuId === "notifications") return unreadCount;
+  return menuTypes(role, menuId).reduce((total, type) => total + (unreadByType[type] ?? 0), 0);
+}
+
+/** Page à ouvrir quand on touche une notification. */
+export function notificationPath(type: string, role: UserRole): string {
+  if (role === "GESTIONNAIRE_LIVRAISON") {
+    if (type === "delivery_new") return "/dashboard/livraisons?onglet=file";
+    return type.startsWith("withdrawal_") ? "/dashboard/caisse" : "/dashboard/livraisons";
+  }
+  if (role === "LIVREUR") return "/dashboard";
+  if (role === "ADMIN") {
+    if (type === "admin_report") return "/dashboard/reports";
+    if (type === "admin_store") return "/dashboard/overview";
+    if (type === "admin_mission" || type === "admin_withdrawal_failed") return "/dashboard/wallet";
+    return "/dashboard/orders";
+  }
+  if (type === "message_new") return "/dashboard/messages";
+  if (type.startsWith("mission_")) return "/dashboard/opportunities";
+  if (type.startsWith("withdrawal_")) return "/dashboard/wallet";
+  // Suivi de ses propres achats (le livreur, le code de remise) : la page des achats, y compris pour un commerçant qui achète.
+  if (type.startsWith("delivery_") || (type === "order_paid" && role === "COMMERCANT")) return "/purchases";
+  return "/dashboard/orders";
+}

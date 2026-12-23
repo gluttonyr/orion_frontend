@@ -13,6 +13,7 @@ import { AuthPage } from "./pages/AuthPages";
 import { ForgotPasswordPage, InitialPasswordPage, NewPasswordPage, PasswordResetDonePage, VerifyResetCodePage } from "./pages/PasswordResetPages";
 import "./password-reset.css";
 import { OrionProvider, useOrion } from "./OrionContext";
+import { NotificationsProvider } from "./NotificationsContext";
 import { getMyStores } from "./lib/store-service";
 import {
   CartPage,
@@ -102,7 +103,7 @@ function DashboardGate() {
 
 const App = () => (
   <ThemeModeProvider><QueryClientProvider client={queryClient}>
-    <OrionProvider>
+    <OrionProvider><NotificationsProvider>
       <TooltipProvider>
         <Toaster />
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
@@ -136,7 +137,7 @@ const App = () => (
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
-    </OrionProvider>
+    </NotificationsProvider></OrionProvider>
   </QueryClientProvider></ThemeModeProvider>
 );
 
