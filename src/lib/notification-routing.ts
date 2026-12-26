@@ -49,6 +49,19 @@ export const purchaseIdFromPath = (path: string, role?: UserRole): number | null
   return path.startsWith(base) && /^\d+$/.test(path.slice(base.length)) ? Number(path.slice(base.length)) : null;
 };
 
+const FOLLOW_TYPES = ["delivery_picked_up", "delivery_on_way"];
+type Notice = { id: number; type: string; referenceId: number | null };
+
+/**
+ * Où suivre la livraison annoncée par cette notification, ou null s'il n'y a plus rien à suivre.
+ * Seule la plus récente d'une livraison porte le bouton : une fois « Commande livrée » arrivée, il disparaît.
+ */
+export function followPath(item: Notice, items: Notice[], role?: UserRole): string | null {
+  if ((role !== "UTILISATEUR" && role !== "COMMERCANT") || !item.referenceId || !FOLLOW_TYPES.includes(item.type)) return null;
+  const newer = items.some((other) => other.id > item.id && other.referenceId === item.referenceId && (FOLLOW_TYPES.includes(other.type) || other.type === "delivery_done"));
+  return newer ? null : `${myOrdersPath(role)}?livraison=${item.referenceId}`;
+}
+
 /** Page à ouvrir quand on touche une notification. */
 export function notificationPath(type: string, role: UserRole): string {
   if (role === "GESTIONNAIRE_LIVRAISON") {

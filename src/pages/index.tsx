@@ -54,6 +54,7 @@ import { getSellerAnalytics, type SellerAnalytics } from "../lib/analytics-servi
 import { menuBadge, menuTypes, PURCHASES_PATH } from "../lib/notification-routing";
 import { useNotifications } from "../NotificationsContext";
 import { NotificationBell } from "../components/NotificationBell";
+import { OngoingDeliveries } from "../components/OngoingDeliveries";
 import { getProductsByOwner } from "../lib/catalog-service";
 import { SellerHandoverWallet } from "../components/HandoverTools";
 import { ThemeModeButton } from "../ThemeMode";
@@ -392,6 +393,7 @@ function ClientHomeView({ session, conversations, onNavigate, onOpenConversation
   const tooltipStyle = { border: "1px solid #eee5dd", borderRadius: 12, fontSize: 12 };
   const value = (amount: string | number) => loading ? "…" : amount;
   return <>
+    <OngoingDeliveries />
     <div className="admin-dashboard-kpis client-dashboard-kpis">
       <article><span><CircleDollarSign size={17} /> Total dépensé</span><strong>{value(formatCfa(stats.totalSpent))}</strong><small>Achats payés sur Orion</small></article>
       <article><span><ShoppingBag size={17} /> Commandes payées</span><strong>{value(stats.paidOrders)}</strong><button type="button" className="text-link" onClick={() => onNavigate("orders")}>Retrouver mes achats <ArrowUpRight size={13} /></button></article>
@@ -450,6 +452,7 @@ function SellerHomeView({ onNavigate, conversations, onOpenConversation, session
 
   const summary = analytics?.summary;
   return <div className="view-stack seller-home-view">
+    <OngoingDeliveries />
     <section className="seller-overview-grid">
       <article className="seller-overview-card seller-overview-primary"><span>Chiffre d’affaires · ce mois</span><strong>{loading ? "…" : formatCfa(summary?.revenue ?? 0)}</strong><p>{loading ? "Chargement des ventes…" : `${summary?.orderCount ?? 0} commande${summary?.orderCount === 1 ? "" : "s"} payée${summary?.orderCount === 1 ? "" : "s"} · ${summary?.unitsSold ?? 0} article${summary?.unitsSold === 1 ? "" : "s"} vendu${summary?.unitsSold === 1 ? "" : "s"}`}</p><button type="button" onClick={() => onNavigate("analytics")}>Voir les analyses <ArrowUpRight size={14} /></button></article>
       <article className="seller-overview-card"><span>Produits en catalogue</span><strong>{loading ? "…" : productCount}</strong><p>Produits associés à votre compte vendeur</p><button type="button" onClick={() => onNavigate("marketplace")}>Gérer mes produits <ArrowUpRight size={14} /></button></article>

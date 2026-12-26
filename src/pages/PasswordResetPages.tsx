@@ -1,9 +1,9 @@
 import { type ClipboardEvent, type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Eye, EyeOff, KeyRound, LockKeyhole, Mail, MailCheck, RotateCw, ShieldCheck, X } from "lucide-react";
 import { toast } from "../components/ui/sonner";
 import { useOrion } from "../OrionContext";
-import { setInitialPassword } from "../lib/auth-service";
+import { activateAccount, setInitialPassword } from "../lib/auth-service";
 import { OrionBrand } from "../components/OrionBrand";
 import {
   clearResetFlow,
@@ -307,10 +307,15 @@ export function PasswordResetDonePage() {
   </ResetLayout>;
 }
 
-/** Première connexion d'un gestionnaire de livraison : il remplace le mot de passe provisoire donné par l'administrateur. */
-export function InitialPasswordPage() {
+/**
+ * Première connexion d'un gestionnaire de livraison. « activation » : il arrive par son lien personnel et n'a jamais eu
+ * de mot de passe. Sinon : ancien compte dont il remplace le mot de passe provisoire.
+ */
+export function InitialPasswordPage({ activation = false }: { activation?: boolean }) {
+  // Le jeton est après « # » : il n'est jamais envoyé au serveur du site ni gardé dans ses journaux.
+  const jeton = useLocation().hash.slice(1);
   const navigate = useNavigate();
-  const { session, updateSession, logout } = useOrion();
+  const { session, updateSession, login, logout } = useOrion();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -320,8 +325,9 @@ export function InitialPasswordPage() {
   const strength = passwordStrength(password);
   const mismatch = confirm.length > 0 && confirm !== password;
 
-  if (!session) return <Navigate to="/login" replace />;
-  if (!session.mustSetPassword) return <Navigate to="/dashboard" replace />;
+  if (activation && !jeton) return <Navigate to="/login" replace />;
+  if (!activation && !session) return <Navigate to="/login" replace />;
+  if (!activation && !session?.mustSetPassword) return <Navigate to="/dashboard" replace />;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -330,8 +336,13 @@ export function InitialPasswordPage() {
     setSubmitting(true);
     setError("");
     try {
-      await setInitialPassword(session.token, password);
-      updateSession({ mustSetPassword: false });
+      if (activation) {
+        const { email } = await activateAccount(jeton, password);
+        await login(email, password, "GESTIONNAIRE_LIVRAISON");
+      } else if (session) {
+        await setInitialPassword(session.token, password);
+        updateSession({ mustSetPassword: false });
+      }
       toast.success("Mot de passe enregistré. Bienvenue dans votre espace livraison.");
       navigate("/dashboard", { replace: true });
     } catch (submitError) {
@@ -350,14 +361,14 @@ export function InitialPasswordPage() {
       <OrionBrand tone="light" />
       <span className="auth-visual-kicker">Première connexion</span>
       <h1>Bienvenue<br /><em>chez Orion.</em></h1>
-      <p>Votre compte de gestionnaire a été créé avec un mot de passe provisoire. Choisissez le vôtre : vous seul le connaîtrez.</p>
+      <p>{activation ? "Votre compte de gestionnaire est prêt. Choisissez votre mot de passe : vous seul le connaîtrez." : "Votre compte de gestionnaire a été créé avec un mot de passe provisoire. Choisissez le vôtre : vous seul le connaîtrez."}</p>
     </div>
     <div className="auth-form-side">
-      <header className="auth-form-header"><button type="button" className="auth-close" aria-label="Se déconnecter" onClick={() => { logout(); navigate("/login", { replace: true }); }}><X size={19} /></button></header>
+      <header className="auth-form-header"><button type="button" className="auth-close" aria-label={activation ? "Fermer" : "Se déconnecter"} onClick={() => { if (!activation) logout(); navigate("/login", { replace: true }); }}><X size={19} /></button></header>
       <div className="auth-form-wrap reset-form-wrap">
         <span className="public-kicker"><LockKeyhole size={14} /> Sécurité du compte</span>
         <h1>Définissez votre<br /><em>mot de passe.</em></h1>
-        <p>Il remplacera le mot de passe provisoire du compte <strong className="reset-email">{maskEmail(session.email)}</strong>.</p>
+        {activation ? <p>Il vous servira à chaque connexion, avec votre adresse e-mail.</p> : <p>Il remplacera le mot de passe provisoire du compte <strong className="reset-email">{maskEmail(session?.email ?? "")}</strong>.</p>}
         <form onSubmit={submit}>
           {field("Nouveau mot de passe", password, setPassword, showPassword, () => setShowPassword((value) => !value), true)}
           <div className="reset-strength" aria-live="polite">

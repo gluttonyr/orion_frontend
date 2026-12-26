@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, ChevronLeft, ChevronRight, Download, MapPin, Navigation, Phone, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { formatCfa, useOrion } from "../OrionContext";
@@ -49,7 +49,11 @@ function Thumb({ purchase }: { purchase: PurchaseRecord }) {
 export function PurchaseList({ base }: { base: string }) {
   const { purchases, loading, error } = usePurchases();
   const { deliveries } = useCustomerDeliveries();
+  // Depuis une notification, on connaît la livraison, pas la commande : on ouvre la bonne dès qu'elle est trouvée.
+  const [params] = useSearchParams();
+  const asked = deliveries.find((item) => item.id === Number(params.get("livraison")));
   const page = usePagination(purchases);
+  if (asked) return <Navigate replace to={`${base}/${asked.venteId}?suivi=1`} />;
   if (loading) return <OrionLoader label="Chargement de vos commandes…" />;
   if (error) return <p className="auth-error" role="alert">{error}</p>;
   if (!purchases.length) return <div className="store-list-empty"><ShoppingBag size={22} /><p>Vous n’avez pas encore de commande.</p><Link className="button button-dark" to="/marketplace">Découvrir les produits <ArrowRight size={15} /></Link></div>;

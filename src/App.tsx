@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { OrionLoader } from "./components/OrionLoader";
 
 import { Toaster } from "@/components/ui/sonner";
+import { NotificationToasts } from "./components/NotificationToasts";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 import Index from "./pages/index";
@@ -109,6 +110,7 @@ const App = () => (
         <Toaster />
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <ScrollToTop />
+          <NotificationToasts />
           <Routes>
             <Route element={<PublicLayout />}>
               <Route path="/" element={<HomePage />} />
@@ -128,6 +130,7 @@ const App = () => (
             <Route path="/login" element={<AuthPage />} />
             <Route path="/register" element={<AuthPage register />} />
             <Route path="/definir-mot-de-passe" element={<InitialPasswordPage />} />
+            <Route path="/activer-mon-compte" element={<InitialPasswordPage activation />} />
             <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
             <Route path="/mot-de-passe-oublie/code" element={<VerifyResetCodePage />} />
             <Route path="/mot-de-passe-oublie/nouveau" element={<NewPasswordPage />} />

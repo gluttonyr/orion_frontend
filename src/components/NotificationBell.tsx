@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, BriefcaseBusiness, Check, MessagesSquare, ShieldAlert, ShoppingBag, Store, Truck, WalletCards, type LucideIcon } from "lucide-react";
+import { Bell, BriefcaseBusiness, Check, MessagesSquare, Navigation, ShieldAlert, ShoppingBag, Store, Truck, WalletCards, type LucideIcon } from "lucide-react";
 import { useNotifications } from "../NotificationsContext";
 import { useOrion } from "../OrionContext";
-import { notificationPath } from "../lib/notification-routing";
+import { followPath, notificationPath } from "../lib/notification-routing";
 import type { OrionNotification } from "../lib/notification-service";
+import "../notifications.css";
 
 function iconFor(type: string): LucideIcon {
   if (type === "message_new") return MessagesSquare;
@@ -14,6 +15,11 @@ function iconFor(type: string): LucideIcon {
   if (type.includes("withdrawal")) return WalletCards;
   if (type.startsWith("delivery_")) return Truck;
   return ShoppingBag;
+}
+
+export function NotificationIcon({ type }: { type: string }) {
+  const Icon = iconFor(type);
+  return <span className="notif-icon"><Icon size={18} aria-hidden="true" /></span>;
 }
 
 function timeAgo(value: string): string {
@@ -49,23 +55,37 @@ export function NotificationBell({ className = "" }: { className?: string }) {
   }, [open]);
 
   if (!session) return null;
-  const openItem = (item: OrionNotification) => {
+  const go = (item: OrionNotification, path: string) => {
     if (!item.readAt) void markRead(item.id);
     setOpen(false);
-    navigate(notificationPath(item.type, session.role));
+    navigate(path);
   };
+  const row = (item: OrionNotification) => {
+    const follow = followPath(item, items, session.role);
+    return <div className={`notif ${item.readAt ? "" : "is-unread"}`} key={item.id}>
+      <button type="button" className="notif-main" onClick={() => go(item, notificationPath(item.type, session.role))}>
+        <NotificationIcon type={item.type} />
+        <span><b>{item.title}</b><span>{item.message}</span><small>{timeAgo(item.createdAt)}</small></span>
+        {item.readAt ? null : <span className="notif-new">Nouveau</span>}
+      </button>
+      {follow ? <button type="button" className="notif-follow" onClick={() => go(item, follow)}><Navigation size={15} /> Suivre la livraison</button> : null}
+    </div>;
+  };
+  const unread = items.filter((item) => !item.readAt);
+  const read = items.filter((item) => item.readAt);
 
   return <div className={`notification-wrap ${className}`} ref={wrapRef}>
-    <button type="button" className={`topbar-icon-button ${open ? "is-active" : ""}`} aria-expanded={open} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lues` : ""}`} onClick={() => setOpen((current) => !current)}>
+    <button type="button" className={`topbar-icon-button ${open ? "is-active" : ""} ${unreadCount ? "has-unread" : ""}`} aria-expanded={open} aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lues` : ""}`} onClick={() => setOpen((current) => !current)}>
       <Bell size={19} strokeWidth={1.75} />
-      {unreadCount ? <span className="notification-count">{unreadCount > 99 ? "99+" : unreadCount}</span> : null}
+      {unreadCount ? <span key={unreadCount} className="notification-count is-new">{unreadCount > 99 ? "99+" : unreadCount}</span> : null}
     </button>
     {open ? <div className="notification-popover">
-      <div className="popover-heading"><span>Notifications {unreadCount ? `(${unreadCount})` : ""}</span><button type="button" onClick={() => void markAllRead()} disabled={!unreadCount}><Check size={15} /> Tout lire</button></div>
-      <div className="notification-scroll">{items.length ? items.map((item) => {
-        const Icon = iconFor(item.type);
-        return <button type="button" className={`notification-item ${item.readAt ? "is-read" : ""}`} key={item.id} onClick={() => openItem(item)}><span className="notification-symbol symbol-coral"><Icon size={15} /></span><span><p>{item.title}</p><span>{item.message}</span><span>{timeAgo(item.createdAt)}</span></span></button>;
-      }) : <div className="notification-empty">Aucune notification pour le moment.</div>}</div>
+      <div className="popover-heading"><span>Notifications</span><button type="button" onClick={() => void markAllRead()} disabled={!unreadCount}><Check size={15} /> Tout marquer comme lu</button></div>
+      <div className="notification-scroll">
+        {unread.length ? <><h3 className="notif-group">Non lues ({unreadCount})</h3>{unread.map(row)}</> : null}
+        {read.length ? <><h3 className="notif-group">Déjà lues</h3>{read.map(row)}</> : null}
+        {items.length ? null : <div className="notification-empty">Aucune notification pour le moment.</div>}
+      </div>
     </div> : null}
   </div>;
 }

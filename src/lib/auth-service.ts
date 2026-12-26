@@ -39,6 +39,11 @@ export async function setInitialPassword(token: string, motDePasse: string) {
   });
 }
 
+/** Lien personnel d'un nouveau gestionnaire : il choisit son mot de passe. */
+export async function activateAccount(jeton: string, motDePasse: string) {
+  return apiRequest<{ email: string }>("/utilisateur/activation", { method: "POST", body: JSON.stringify({ jeton, motDePasse }) });
+}
+
 export async function registerUser(payload: Record<string, unknown>) {
   return apiRequest<AuthResponse>("/utilisateur/register", {
     method: "POST",
