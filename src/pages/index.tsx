@@ -12,20 +12,16 @@ import {
   ChevronDown,
   ChevronRight,
   CircleDollarSign,
-  Command,
   CreditCard,
   Download,
   Filter,
   Home,
-  Info,
   LayoutDashboard,
   LifeBuoy,
   LogOut,
   MapPin,
   MessagesSquare,
   PackageOpen,
-  Paperclip,
-  Phone,
   Plus,
   Search,
   Send,
@@ -33,16 +29,15 @@ import {
   Settings2,
   ShoppingBag,
   ShoppingCart,
-  Smile,
   Store,
   UserRound,
   Tags,
   TrendingUp,
   UsersRound,
-  Video,
   WalletCards,
   Truck,
   Bike,
+  ReceiptText,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { getManagementPageCopy, DashboardRouteView } from "./DashboardManagementView";
@@ -56,7 +51,7 @@ import { buildClientDashboardStats } from "../lib/client-dashboard-stats";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { getMyPurchases, type PurchaseRecord } from "../lib/order-service";
 import { getSellerAnalytics, type SellerAnalytics } from "../lib/analytics-service";
-import { menuBadge, menuTypes } from "../lib/notification-routing";
+import { menuBadge, menuTypes, PURCHASES_PATH } from "../lib/notification-routing";
 import { useNotifications } from "../NotificationsContext";
 import { NotificationBell } from "../components/NotificationBell";
 import { getProductsByOwner } from "../lib/catalog-service";
@@ -112,6 +107,7 @@ const merchantNavItems: DashboardNavItem[] = [
   { id: "stores", label: "Mes boutiques", path: "/dashboard/stores", section: "home", icon: Store },
   { id: "products", label: "Mes produits", path: "/dashboard/products", section: "marketplace", icon: PackageOpen },
   { id: "orders", label: "Commandes reçues", path: "/dashboard/orders", section: "orders", icon: ShoppingCart },
+  { id: "purchases", label: "Mes achats", path: PURCHASES_PATH, section: "orders", icon: ReceiptText },
   { id: "marketplace", label: "Marketplace", path: "/dashboard/marketplace", section: "marketplace", icon: ShoppingBag },
   { id: "wallet", label: "Portefeuille", path: "/dashboard/wallet", section: "wallet", icon: WalletCards },
   { id: "analytics", label: "Analyses", path: "/dashboard/analytics", section: "analytics", icon: BarChart3 },
@@ -149,7 +145,7 @@ const deliveryManagerNavItems: DashboardNavItem[] = [
   { id: "couriers", label: "Livreurs", path: "/dashboard/livreurs", section: "home", icon: Bike },
   { id: "notifications", label: "Notifications", path: "/dashboard/notifications", section: "home", icon: Bell },
   { id: "stats", label: "Statistiques", path: "/dashboard/statistiques", section: "home", icon: BarChart3 },
-  { id: "cash", label: "Caisse", path: "/dashboard/caisse", section: "home", icon: WalletCards },
+  { id: "cash", label: "Portefeuille", path: "/dashboard/caisse", section: "home", icon: WalletCards },
 ];
 
 const courierNavItems: DashboardNavItem[] = [
@@ -307,11 +303,6 @@ function TopBar({ title, session, onNavigate, onLogout }: { title: string; sessi
     <header className="topbar">
       <OrionBrand compact className="topbar-brand" />
       <div className="topbar-mobile-title">{title}</div>
-      <div className="search-field">
-        <Search size={18} strokeWidth={1.8} />
-        <input aria-label="Rechercher" placeholder="Rechercher dans Orion..." />
-        <span className="search-shortcut"><Command size={12} /> K</span>
-      </div>
       <div className="topbar-actions">
         <ThemeModeButton />
         <NotificationBell />
@@ -482,12 +473,21 @@ function OpportunitiesView({ onNavigate }: { onNavigate: (section: Section) => v
   );
 }
 
+const messageTime = (value: string | Date): string => {
+  const date = new Date(value);
+  const time = date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  return date.toDateString() === new Date().toDateString() ? time : `${date.toLocaleDateString("fr-FR", { day: "2-digit", month: "short" })} ${time}`;
+};
+
 function MessagesView({ conversations, selectedConversationId, onSelectConversation, onSendMessage, draft, onDraftChange }: { conversations: Conversation[]; selectedConversationId: string; onSelectConversation: (id: string) => void; onSendMessage: (event: FormEvent<HTMLFormElement>) => void; draft: string; onDraftChange: (value: string) => void }) {
-  const conversationsPage = usePagination(conversations);
+  const [query, setQuery] = useState<string>("");
+  const wanted = query.trim().toLowerCase();
+  const found = wanted ? conversations.filter((conversation) => `${conversation.name} ${conversation.messages.map((message) => message.text).join(" ")}`.toLowerCase().includes(wanted)) : conversations;
+  const conversationsPage = usePagination(found);
   const selectedConversation = conversations.find((conversation) => conversation.id === selectedConversationId) ?? conversations[0];
-  if (!selectedConversation) return <div className="messages-shell"><aside className="messages-sidebar"><div className="messages-sidebar-heading"><div><p className="eyebrow">Messagerie</p><h2>Discussions</h2></div></div><div className="message-search"><Search size={15} /><input placeholder="Rechercher" aria-label="Rechercher une discussion" /></div><div className="message-filters"><button type="button" className="message-filter is-active">Toutes <span>0</span></button><button type="button" className="message-filter">Non lues <span>0</span></button></div><div className="messages-list"><div className="messages-empty"><MessagesSquare size={19} /><span>Aucune discussion.</span></div></div></aside><section className="chat-panel"><div className="chat-empty-state"><MessagesSquare size={28} /><p>Aucune discussion. Une nouvelle discussion s’affichera lorsque vous entrerez en contact avec un utilisateur.</p></div></section></div>;
+  if (!selectedConversation) return <div className="messages-shell"><aside className="messages-sidebar"><div className="messages-sidebar-heading"><div><p className="eyebrow">Messagerie</p><h2>Discussions</h2></div></div><div className="messages-list"><div className="messages-empty"><MessagesSquare size={19} /><span>Aucune discussion.</span></div></div></aside><section className="chat-panel"><div className="chat-empty-state"><MessagesSquare size={28} /><p>Aucune discussion. Une nouvelle discussion s’affichera lorsque vous entrerez en contact avec un utilisateur.</p></div></section></div>;
   return (
-    <div className="messages-shell"><aside className="messages-sidebar"><div className="messages-sidebar-heading"><div><p className="eyebrow">Messagerie</p><h2>Discussions</h2></div></div><div className="message-search"><Search size={15} /><input placeholder="Rechercher" aria-label="Rechercher une discussion" /></div><div className="message-filters"><button type="button" className="message-filter is-active">Toutes <span>4</span></button><button type="button" className="message-filter">Non lues <span>3</span></button></div><div className="messages-list">{conversationsPage.pageItems.map((conversation) => <button type="button" key={conversation.id} className={`message-list-item ${conversation.id === selectedConversation.id ? "is-selected" : ""}`} onClick={() => onSelectConversation(conversation.id)}><Avatar initials={conversation.initials} avatarClass={conversation.avatarClass} online={conversation.online} size="default" /><span className="message-list-copy"><span className="message-list-top"><strong>{conversation.name}</strong><small>{conversation.time}</small></span><span className="message-list-bottom"><span>{conversation.preview}</span>{conversation.unread > 0 ? <b>{conversation.unread}</b> : null}</span></span></button>)}<ListPagination {...conversationsPage} /></div></aside><section className="chat-panel"><div className="chat-header"><div className="chat-contact"><Avatar initials={selectedConversation.initials} avatarClass={selectedConversation.avatarClass} online={selectedConversation.online} size="default" /><div><h2>{selectedConversation.name}</h2><p>{selectedConversation.online ? "En ligne" : selectedConversation.role}</p></div></div><div className="chat-actions"><button type="button" className="topbar-icon-button" aria-label="Appel audio"><Phone size={17} /></button><button type="button" className="topbar-icon-button" aria-label="Appel vidéo"><Video size={17} /></button><button type="button" className="topbar-icon-button" aria-label="Informations"><Info size={17} /></button></div></div><div className="chat-context"><div className="context-icon"><BriefcaseBusiness size={15} /></div><div><span>Conversation liée à</span><strong>Projet identité · Studio Serein</strong></div><ChevronRight size={16} /></div><div className="chat-messages"><div className="chat-day"><span>Aujourd'hui</span></div>{selectedConversation.messages.map((message) => <div className={`chat-message-row ${message.sender === "me" ? "is-me" : ""}`} key={message.id}>{message.sender === "them" ? <Avatar initials={selectedConversation.initials} avatarClass={selectedConversation.avatarClass} size="small" /> : null}<div className={`chat-bubble ${message.sender === "me" ? "bubble-me" : "bubble-them"}`}><p>{message.text}</p><span>{message.time} {message.sender === "me" ? <CheckCheck size={13} /> : null}</span></div></div>)}</div><form className="chat-composer" onSubmit={onSendMessage}><button type="button" className="composer-tool" aria-label="Joindre un fichier"><Paperclip size={18} /></button><input value={draft} onChange={(event) => onDraftChange(event.target.value)} placeholder="Écrire un message..." aria-label="Écrire un message" /><button type="button" className="composer-tool" aria-label="Ajouter un emoji"><Smile size={18} /></button><button type="submit" className="send-button" aria-label="Envoyer" disabled={!draft.trim()}><Send size={17} /></button></form></section></div>
+    <div className="messages-shell"><aside className="messages-sidebar"><div className="messages-sidebar-heading"><div><p className="eyebrow">Messagerie</p><h2>Discussions</h2></div></div><div className="message-search"><Search size={15} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rechercher" aria-label="Rechercher une discussion" /></div><div className="messages-list">{conversationsPage.pageItems.map((conversation) => <button type="button" key={conversation.id} className={`message-list-item ${conversation.id === selectedConversation.id ? "is-selected" : ""}`} onClick={() => onSelectConversation(conversation.id)}><Avatar initials={conversation.initials} avatarClass={conversation.avatarClass} online={conversation.online} size="default" /><span className="message-list-copy"><span className="message-list-top"><strong>{conversation.name}</strong><small>{conversation.time}</small></span><span className="message-list-bottom"><span>{conversation.preview}</span>{conversation.unread > 0 ? <b>{conversation.unread}</b> : null}</span></span></button>)}{found.length ? null : <div className="messages-empty"><span>Aucune discussion ne correspond.</span></div>}<ListPagination {...conversationsPage} /></div></aside><section className="chat-panel"><div className="chat-header"><div className="chat-contact"><Avatar initials={selectedConversation.initials} avatarClass={selectedConversation.avatarClass} online={selectedConversation.online} size="default" /><div><h2>{selectedConversation.name}</h2></div></div></div><div className="chat-messages">{selectedConversation.messages.map((message) => <div className={`chat-message-row ${message.sender === "me" ? "is-me" : ""}`} key={message.id}>{message.sender === "them" ? <Avatar initials={selectedConversation.initials} avatarClass={selectedConversation.avatarClass} size="small" /> : null}<div className={`chat-bubble ${message.sender === "me" ? "bubble-me" : "bubble-them"}`}><p>{message.text}</p><span>{message.time} {message.sender === "me" ? <CheckCheck size={13} /> : null}</span></div></div>)}</div><form className="chat-composer" onSubmit={onSendMessage}><input value={draft} onChange={(event) => onDraftChange(event.target.value)} placeholder="Écrire un message..." aria-label="Écrire un message" /><button type="submit" className="send-button" aria-label="Envoyer" disabled={!draft.trim()}><Send size={17} /></button></form></section></div>
   );
 }
 
@@ -599,7 +599,7 @@ function AppContent() {
           initials: displayName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase(),
           avatarClass: ["avatar-rose", "avatar-sand", "avatar-lilac", "avatar-blue"][index % 4],
           preview: discussion.lastMessage ?? "Nouvelle discussion",
-          time: discussion.lastMessageDate ? new Date(discussion.lastMessageDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "À l'instant",
+          time: discussion.lastMessageDate ? messageTime(discussion.lastMessageDate) : "À l'instant",
           unread: 0,
           online: false,
           messages: backendMessages
@@ -608,7 +608,7 @@ function AppContent() {
             .map((message): ChatMessage => ({
               id: String(message.id),
               text: message.deleted ? "Message supprimé" : message.contenu,
-              time: message.createdAt ? new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "",
+              time: message.createdAt ? messageTime(message.createdAt) : "",
               sender: message.senderId === session.userId ? "me" : "them",
             })),
         }; });
@@ -653,7 +653,8 @@ function AppContent() {
       setConversations((current) => current.map((conversation) => conversation.id === selectedConversationId ? { ...conversation, preview: sentMessage.text, time: sentMessage.time, messages: [...conversation.messages, sentMessage] } : conversation));
       setDraft("");
     } catch {
-      // Preserve the draft when the backend rejects the message.
+      // Le texte reste dans le champ pour être renvoyé.
+      toast.error("Message non envoyé. Vérifiez votre connexion puis réessayez.");
     }
   };
 

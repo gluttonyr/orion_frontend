@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { menuBadge, notificationPath } from "../lib/notification-routing";
+import { menuBadge, notificationPath, purchaseIdFromPath } from "../lib/notification-routing";
 
 describe("notifications et menu", () => {
   it("n’affiche aucun chiffre sans notification non lue", () => {
@@ -15,6 +15,15 @@ describe("notifications et menu", () => {
   it("n’envoie jamais un client vers les pages du gestionnaire", () => {
     expect(notificationPath("delivery_on_way", "UTILISATEUR")).toBe("/purchases");
     expect(notificationPath("delivery_new", "GESTIONNAIRE_LIVRAISON")).toBe("/dashboard/livraisons?onglet=file");
+    expect(notificationPath("delivery_on_way", "COMMERCANT")).toBe("/dashboard/achats");
+    expect(notificationPath("order_received", "COMMERCANT")).toBe("/dashboard/orders");
     expect(notificationPath("message_new", "COMMERCANT")).toBe("/dashboard/messages");
+  });
+
+  it("reconnaît la page d’un achat selon le rôle", () => {
+    expect(purchaseIdFromPath("/dashboard/achats/18", "COMMERCANT")).toBe(18);
+    expect(purchaseIdFromPath("/dashboard/orders/18", "COMMERCANT")).toBeNull();
+    expect(purchaseIdFromPath("/dashboard/orders/18", "UTILISATEUR")).toBe(18);
+    expect(purchaseIdFromPath("/dashboard/orders/18x", "UTILISATEUR")).toBeNull();
   });
 });

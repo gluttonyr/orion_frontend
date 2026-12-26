@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { PurchaseDetail, PurchaseList } from "../components/Purchases";
 import { OrionBrand } from "../components/OrionBrand";
 import { NotificationBell } from "../components/NotificationBell";
 import { AboutTeam } from "../components/AboutTeam";
@@ -24,6 +25,7 @@ import {
   Menu,
   Minus,
   Package,
+  Pencil,
   Plus,
   Search,
   ShieldCheck,
@@ -47,13 +49,12 @@ import {
   type UserRole,
 } from "../OrionContext";
 import { getProductById, getProductReviews, searchProductSuggestions, setProductLike, type ProductRecord, type ProductReviews } from "../lib/catalog-service";
-import { mapBackendProduct } from "../OrionContext";
+import { isOwnProduct, mapBackendProduct } from "../OrionContext";
 import { getUploadUrl } from "../lib/api";
 import { applyToMission, formatMissionRemuneration, getMissionById, getMissions, getMyMissionApplication, type MissionRecord } from "../lib/mission-service";
 import { recordLiveProductVisit } from "../lib/live-service";
 import { getMyStores, getStoreById, getStores, type StoreRecord } from "../lib/store-service";
 import { getAboutTeam, getSiteSettings, type AboutTeamMember } from "../lib/admin-service";
-import { getMyPurchases, purchaseStatusLabel, type PurchaseRecord } from "../lib/order-service";
 import { ThemeModeButton } from "../ThemeMode";
 import { toast } from "../components/ui/sonner";
 import { ContactEmail } from "../components/ContactEmail";
@@ -159,7 +160,8 @@ function useFavoriteProduct(productId?: string) {
 }
 
 function ProductCard({ product, onAdd, marketplace = false, list = false }: { product: Product; onAdd?: (product: Product) => void; marketplace?: boolean; list?: boolean }) {
-  const { addToCart } = useOrion();
+  const { addToCart, session } = useOrion();
+  const own = isOwnProduct(product, session);
   const navigate = useNavigate();
   const { isFavorite, toggleFavorite } = useFavoriteProduct(product.id);
   const handleAdd = (event: import("react").MouseEvent<HTMLButtonElement>): void => {
@@ -171,7 +173,7 @@ function ProductCard({ product, onAdd, marketplace = false, list = false }: { pr
   return <article className={`public-product-card ${marketplace ? `marketplace-product-card ${list ? "is-list" : ""}` : ""}`} role="link" tabIndex={0} onClick={() => navigate(`/product/${product.id}`)} onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); navigate(`/product/${product.id}`); } }}>
     <div className="public-product-image"><Link to={`/product/${product.id}`} className="public-product-image-link"><img src={product.image} alt={product.name} />{getSellingPrice(product) < product.price ? <span className="product-discount-badge">Promo</span> : null}{product.featured ? <span className="product-featured">Sélection</span> : null}</Link><button type="button" className={`product-save ${isFavorite ? "is-favorite" : ""}`} aria-label={isFavorite ? `Retirer ${product.name} des favoris` : `Ajouter ${product.name} aux favoris`} aria-pressed={isFavorite} onClick={handleFavorite}><Heart size={16} fill={isFavorite ? "currentColor" : "none"} /></button></div>
     <div className="public-product-info"><div><p className="public-product-category">{product.category}</p><Link to={`/product/${product.id}`}><h3>{product.name}</h3></Link>{marketplace && product.country ? <p className="public-product-store marketplace-product-country"><MapPin size={11} /> {product.country}</p> : <p className="public-product-store">{product.store}</p>}</div><ProductPrice product={product} className="public-product-price" /></div>
-    <button type="button" className={`product-add-button ${marketplace ? "marketplace-add-button" : ""}`} onClick={handleAdd} aria-label={`Ajouter ${product.name} au panier`}><ShoppingCart size={15} />{marketplace ? null : " Ajouter au panier"}</button>
+    {own ? <Link to={`/dashboard/products/edit/${product.id}`} className={`product-add-button is-own ${marketplace ? "marketplace-add-button" : ""}`} onClick={(event) => event.stopPropagation()} aria-label={`${product.name} est votre produit : le modifier`} title="Votre produit"><Pencil size={15} />{marketplace ? null : " Votre produit"}</Link> : <button type="button" className={`product-add-button ${marketplace ? "marketplace-add-button" : ""}`} onClick={handleAdd} aria-label={`Ajouter ${product.name} au panier`}><ShoppingCart size={15} />{marketplace ? null : " Ajouter au panier"}</button>}
   </article>;
 }
 
@@ -672,7 +674,7 @@ export function ProductPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { addToCart, products, setLiveAttribution } = useOrion();
+  const { addToCart, products, session, setLiveAttribution } = useOrion();
   const [product, setProduct] = useState<Product | null>(() => products.find((item) => item.id === id) ?? null);
   const [productLoading, setProductLoading] = useState<boolean>(true);
   const productsRef = useRef(products);
@@ -743,7 +745,7 @@ export function ProductPage() {
   const fromStall = others.filter((item) => (product.ownerId != null && item.ownerId === product.ownerId) || (product.storeId != null && item.storeId === product.storeId));
   const related = fromStall.length >= 2 ? { sameStall: true, items: fromStall.slice(0, 4) } : { sameStall: false, items: [...others.filter((item) => item.category === product.category), ...others.filter((item) => item.category !== product.category)].slice(0, 4) };
   const addProduct = (): void => { addToCart(product, quantity); setAdded(true); toast.success(`${quantity} × ${product.name} ajouté${quantity > 1 ? 's' : ''} au panier.`); };
-  return <><main className="public-page product-detail-page"><button type="button" className="back-link" onClick={() => navigate(-1)}><ChevronLeft size={16} /> Retour à la marketplace</button><div className="product-detail-grid"><div className="product-detail-gallery"><div className="product-detail-main-image"><img src={selectedImage || product.image} alt={product.name} /><button type="button" className={`product-save product-detail-save ${isFavorite ? "is-favorite" : ""}`} aria-label={isFavorite ? `Retirer ${product.name} des favoris` : `Ajouter ${product.name} aux favoris`} aria-pressed={isFavorite} onClick={toggleFavorite}><Heart size={17} fill={isFavorite ? "currentColor" : "none"} /></button><span className="product-gallery-label">{product.category}</span></div><div className="product-detail-thumb-row">{productImages.map((image, index) => <button type="button" key={`${image}-${index}`} className={`product-thumb ${(selectedImage || product.image) === image ? "is-active" : ""}`} onClick={() => setSelectedImage(image)} aria-label={`Afficher l’image ${index + 1} de ${product.name}`}><img src={image} alt="" /></button>)}</div></div><div className="product-detail-copy"><div className="product-detail-brand"><span className="company-avatar">{(sellerStoreName || product.store).slice(0, 1)}</span>{sellerStoreId ? <Link to={`/store/${sellerStoreId}`} className="storefront-product-link">{sellerStoreName || product.store}</Link> : <span>{sellerStoreName || product.store}</span>}<BadgeCheck size={15} />{sellerStoreId ? <Link to={`/store/${sellerStoreId}`} className="product-store-visit"><Store size={13} /> Voir la boutique</Link> : null}</div><span className="public-kicker">{product.category}</span><h1>{product.name}</h1><p className="product-detail-description">{product.description}</p><ProductPrice product={product} className="product-detail-price" /><div className={`product-stock ${product.stock > 0 ? "" : "is-out"}`}><span className="stock-dot" /> {product.stock > 0 ? `En stock · ${product.stock} disponible${product.stock > 1 ? "s" : ""}` : "Rupture de stock"}</div><div className="product-purchase-row"><div className="quantity-control"><button type="button" onClick={() => setQuantity((current) => Math.max(1, current - 1))} aria-label="Diminuer la quantité"><Minus size={15} /></button><span>{quantity}</span><button type="button" onClick={() => setQuantity((current) => Math.min(product.stock, current + 1))} aria-label="Augmenter la quantité"><Plus size={15} /></button></div><button type="button" className="public-primary-button product-buy-button" onClick={addProduct}><ShoppingCart size={17} /> {added ? "Ajouté au panier" : "Ajouter au panier"}</button></div><ul className="product-trust"><li><ShieldCheck size={18} aria-hidden="true" /><span><b>Argent protégé</b> jusqu’à la remise</span></li><li><Truck size={18} aria-hidden="true" /><span><b>Remise par code QR</b> au vendeur</span></li><li><Headphones size={18} aria-hidden="true" /><span><b>Service client</b> 7j/7</span></li></ul></div></div>{related.items.length ? <section className="product-related"><div className="public-section-heading"><div><h2>{related.sameStall ? "Sur le même étal" : "Vous aimerez aussi"}</h2><p>{related.sameStall ? `D’autres produits de ${sellerStoreName || product.store}.` : `D’autres produits de la catégorie ${product.category}.`}</p></div>{sellerStoreId && related.sameStall ? <Link to={`/store/${sellerStoreId}`} className="public-text-link">Visiter la boutique</Link> : <Link to="/marketplace" className="public-text-link">Tout le marché</Link>}</div><div className="public-products-grid home-products-grid">{related.items.map((item) => <ProductCard product={item} key={item.id} />)}</div></section> : null}</main><PublicFooter /></>;
+  return <><main className="public-page product-detail-page"><button type="button" className="back-link" onClick={() => navigate(-1)}><ChevronLeft size={16} /> Retour à la marketplace</button><div className="product-detail-grid"><div className="product-detail-gallery"><div className="product-detail-main-image"><img src={selectedImage || product.image} alt={product.name} /><button type="button" className={`product-save product-detail-save ${isFavorite ? "is-favorite" : ""}`} aria-label={isFavorite ? `Retirer ${product.name} des favoris` : `Ajouter ${product.name} aux favoris`} aria-pressed={isFavorite} onClick={toggleFavorite}><Heart size={17} fill={isFavorite ? "currentColor" : "none"} /></button><span className="product-gallery-label">{product.category}</span></div><div className="product-detail-thumb-row">{productImages.map((image, index) => <button type="button" key={`${image}-${index}`} className={`product-thumb ${(selectedImage || product.image) === image ? "is-active" : ""}`} onClick={() => setSelectedImage(image)} aria-label={`Afficher l’image ${index + 1} de ${product.name}`}><img src={image} alt="" /></button>)}</div></div><div className="product-detail-copy"><div className="product-detail-brand"><span className="company-avatar">{(sellerStoreName || product.store).slice(0, 1)}</span>{sellerStoreId ? <Link to={`/store/${sellerStoreId}`} className="storefront-product-link">{sellerStoreName || product.store}</Link> : <span>{sellerStoreName || product.store}</span>}<BadgeCheck size={15} />{sellerStoreId ? <Link to={`/store/${sellerStoreId}`} className="product-store-visit"><Store size={13} /> Voir la boutique</Link> : null}</div><span className="public-kicker">{product.category}</span><h1>{product.name}</h1><p className="product-detail-description">{product.description}</p><ProductPrice product={product} className="product-detail-price" /><div className={`product-stock ${product.stock > 0 ? "" : "is-out"}`}><span className="stock-dot" /> {product.stock > 0 ? `En stock · ${product.stock} disponible${product.stock > 1 ? "s" : ""}` : "Rupture de stock"}</div>{isOwnProduct(product, session) ? <div className="product-own"><p>C’est votre produit : vous ne pouvez pas l’acheter.</p><Link to={`/dashboard/products/edit/${product.id}`} className="public-primary-button"><Pencil size={17} /> Modifier mon produit</Link></div> : <div className="product-purchase-row"><div className="quantity-control"><button type="button" onClick={() => setQuantity((current) => Math.max(1, current - 1))} aria-label="Diminuer la quantité"><Minus size={15} /></button><span>{quantity}</span><button type="button" onClick={() => setQuantity((current) => Math.min(product.stock, current + 1))} aria-label="Augmenter la quantité"><Plus size={15} /></button></div><button type="button" className="public-primary-button product-buy-button" onClick={addProduct}><ShoppingCart size={17} /> {added ? "Ajouté au panier" : "Ajouter au panier"}</button></div>}<ul className="product-trust"><li><ShieldCheck size={18} aria-hidden="true" /><span><b>Argent protégé</b> jusqu’à la remise</span></li><li><Truck size={18} aria-hidden="true" /><span><b>Remise par code QR</b> au vendeur</span></li><li><Headphones size={18} aria-hidden="true" /><span><b>Service client</b> 7j/7</span></li></ul></div></div>{related.items.length ? <section className="product-related"><div className="public-section-heading"><div><h2>{related.sameStall ? "Sur le même étal" : "Vous aimerez aussi"}</h2><p>{related.sameStall ? `D’autres produits de ${sellerStoreName || product.store}.` : `D’autres produits de la catégorie ${product.category}.`}</p></div>{sellerStoreId && related.sameStall ? <Link to={`/store/${sellerStoreId}`} className="public-text-link">Visiter la boutique</Link> : <Link to="/marketplace" className="public-text-link">Tout le marché</Link>}</div><div className="public-products-grid home-products-grid">{related.items.map((item) => <ProductCard product={item} key={item.id} />)}</div></section> : null}</main><PublicFooter /></>;
 }
 
 export function OpportunitiesPage() {
@@ -862,11 +864,8 @@ export function CartPage() {
 export function PurchasesPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { id } = useParams();
   const { session } = useOrion();
-  const [purchases, setPurchases] = useState<PurchaseRecord[]>([]);
-  const purchasesPage = usePagination(purchases);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -876,21 +875,8 @@ export function PurchasesPage() {
     navigate("/purchases", { replace: true });
   }, [location.search, navigate]);
 
-  useEffect(() => {
-    if (!session?.token) {
-      navigate("/login", { replace: true, state: { from: "/purchases" } });
-      setLoading(false);
-      return;
-    }
-    let isMounted = true;
-    getMyPurchases(session.token)
-      .then((records) => { if (isMounted) setPurchases(records); })
-      .catch((loadError) => { if (isMounted) setError(loadError instanceof Error ? loadError.message : "Impossible de charger tes achats."); })
-      .finally(() => { if (isMounted) setLoading(false); });
-    return () => { isMounted = false; };
-  }, [session?.token, navigate]);
-
-  return <><main className="public-page"><div className="public-page-heading compact"><div><h1>Mes achats</h1><p>Retrouve ici les commandes associées à ton compte Orion, avec leur statut.</p></div>{purchases.length ? <strong className="market-tag heading-tag">{purchases.length} commande{purchases.length > 1 ? "s" : ""}</strong> : null}</div>{loading ? <OrionLoader label="Chargement de tes achats…" /> : error ? <p className="auth-error" role="alert">{error}</p> : purchases.length === 0 ? <EmptyState title="Aucun achat pour le moment" copy="Tes commandes payées apparaîtront ici." action="Découvrir la marketplace" onAction={() => navigate("/marketplace")} icon={<ShoppingBag size={30} />} /> : <div className="purchase-list">{purchasesPage.pageItems.map((purchase) => <article className="purchase-card" key={purchase.id}><div><span className="purchase-ref">{purchase.reference || `Commande n° ${purchase.id}`}</span><h2>{purchase.produits?.map((product) => product.nom).join(", ") || "Commande Orion"}</h2><p>{new Date(purchase.date_achat).toLocaleDateString("fr-FR")}</p></div><div><strong>{formatCfa(purchase.prix_total)}</strong><span className="purchase-status">{purchaseStatusLabel(purchase.statut)}</span></div></article>)}<ListPagination {...purchasesPage} /></div>}</main><PublicFooter /></>;
+  if (!session?.token) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  return <><main className="public-page">{id ? <PurchaseDetail key={id} base="/purchases" id={Number(id)} backLabel="Mes achats" /> : <><div className="public-page-heading compact"><div><h1>Mes achats</h1><p>Touchez une commande pour voir ses détails, sa facture et sa livraison.</p></div></div><PurchaseList base="/purchases" /></>}</main><PublicFooter /></>;
 }
 
 

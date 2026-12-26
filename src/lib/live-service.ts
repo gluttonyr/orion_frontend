@@ -13,6 +13,8 @@ export async function createFedaPayPayment(payload: {
   platform: 'web';
   adresseLivraison?: string;
   modeLivraison?: 'retrait' | 'livraison';
+  /** Livraison : dans combien de jours au plus tard (0 à 5). */
+  delaiJours?: number;
   latitude?: number;
   longitude?: number;
   liveSessionId?: number;

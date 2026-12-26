@@ -1,4 +1,4 @@
-import { apiRequest } from './api';
+import { apiDownload, apiRequest } from './api';
 
 export type PurchaseRecord = {
   id: number;
@@ -6,10 +6,13 @@ export type PurchaseRecord = {
   date_achat: string;
   prix_total: number;
   statut: string;
-  produits?: { id: number; nom: string }[];
+  produits?: { id: number; nom: string; image?: string | null }[];
   modeLivraison?: 'retrait' | 'livraison';
+  fraisLivraison?: number;
+  distanceKm?: number | null;
+  livraisonSouhaitee?: string | null;
   remises?: Array<{
-    id: number; commercantId: number; montant: number; statut: string; articles: Array<{ nom: string; quantite: number }>; dateRemise?: string | null;
+    id: number; commercantId: number; montant: number; statut: string; articles: Array<{ produitId?: number; nom: string; quantite: number; prixUnitaire?: number }>; dateRemise?: string | null;
     /** Boutique où récupérer les articles de ce vendeur (adresse + point sur la carte). */
     boutique?: { id: number; nom: string; address: string | null; latitude: number | null; longitude: number | null } | null;
   }>;
@@ -28,3 +31,7 @@ export function getMyPurchases(token: string) {
     headers: { Authorization: `Bearer ${token}` },
   });
 }
+
+/** Facture PDF de sa propre commande, enregistrée dans les téléchargements. */
+export const downloadInvoice = (token: string, purchase: PurchaseRecord) =>
+  apiDownload(`/vente/mes-achats/${purchase.id}/facture`, `facture-${purchase.reference}.pdf`, token);

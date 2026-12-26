@@ -1333,12 +1333,6 @@ html[data-theme="dark"] .app-frame textarea { background-color: #20232b; border-
 .cart-summary-total strong { color: var(--bordeaux); font-family: var(--font-display); font-size: 24px; font-weight: 500; }
 .checkout-button { width: 100%; margin-top: 8px; }
 .secure-note { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 15px 0 0; color: #848a9f; font-size: 11.5px; }
-.pickup-place { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 14px; border-radius: 16px; background: #f8eef1; }
-.pickup-place-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: var(--bordeaux); flex: none; }
-.pickup-place-text { display: grid; gap: 2px; flex: 1 1 200px; min-width: 0; }
-.pickup-place-text small { color: var(--muted); font-size: 12px; }
-.pickup-place-text span { color: var(--muted); font-size: 13px; }
-.pickup-place-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .payment-result { display: grid; justify-items: center; gap: 12px; max-width: 560px; margin: 56px auto 24px; padding: 44px 32px; border-radius: 28px; border: 1px solid var(--line, #eadfd8); background: #fff; text-align: center; box-shadow: 0 18px 50px rgb(58 8 23 / 0.08); }
 .payment-result h1 { margin: 0; font-size: clamp(30px, 5vw, 42px); line-height: 1.08; }
 .payment-result p { margin: 0; max-width: 440px; color: var(--muted); line-height: 1.55; }
@@ -2713,10 +2707,8 @@ button.dl-kpi:active { transform: scale(.98); }
 .dl-card footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #f1e8eb; padding-top: 12px; }
 .dl-card-courier { display: inline-flex; align-items: center; gap: 6px; color: #3d404e; font-size: 13px; font-weight: 700; }
 .dl-card-courier.is-empty { color: #9a8f94; font-weight: 600; }
-.dl-assign { display: flex; flex-wrap: wrap; gap: 8px; }
-.dl-assign select, .dl-recent select { min-height: 40px; min-width: 240px; border: 1px solid #d9dae0; border-radius: 9px; background: var(--surface); color: #3d404e; padding: 0 10px; font-size: 13px; }
 .dl-recent { display: grid; }
-.dl-recent-row { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr auto; align-items: center; gap: 12px; border-bottom: 1px solid #f1e8eb; padding: 11px 0; font-size: 13px; color: #555866; }
+.dl-recent-row { display: grid; grid-template-columns: 1fr 1fr 1fr 1.5fr auto; align-items: center; gap: 12px; border-bottom: 1px solid #f1e8eb; padding: 11px 0; font-size: 13px; color: #555866; }
 .dl-recent-row:last-child { border-bottom: 0; }
 .dl-recent-row strong { color: #24262e; }
 .dl-form { display: flex; flex-direction: column; gap: 6px; }
@@ -2789,32 +2781,14 @@ button.dl-kpi:active { transform: scale(.98); }
   .dl-courier-stats { display: none; }
   .dl-courier-actions { grid-column: 1 / -1; }
   .dl-recent-row { grid-template-columns: 1fr auto; }
-  .dl-recent-row > span:not(.dl-status) { display: none; }
+  .dl-recent-row > span:not(.dl-status, .delai) { display: none; }
   .dl-service-form { grid-template-columns: 1fr; }
-  .dl-assign select { min-width: 0; flex: 1; }
 }
 html[data-theme="dark"] .app-frame :is(.dl-kpi, .dl-card, .dl-courier, .dl-notification, .dl-tabs button:not(.is-active)) { border-color: #2f2a2c; }
 html[data-theme="dark"] .app-frame :is(.dl-card-route > div, .dl-top li, .dl-managers li, .dl-manager-form, .dl-empty) { background: #241f21; color: #d8cfd3; }
 html[data-theme="dark"] .app-frame :is(.dl-kpi > strong, .dl-card header strong, .dl-courier-main strong, .dl-service header strong, .dl-notification strong, .dl-service-banner h2) { color: #f3eef0; }
 
 /* Suivi de livraison côté client (Mes commandes) */
-.dl-customer { display: grid; gap: 10px; }
-.dl-customer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.dl-customer p { margin: 0; color: #5b4a50; font-size: 13.5px; }
-.dl-customer-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
-.dl-customer-steps li { border-top: 5px solid #ecdde2; padding-top: 6px; color: #8b7a80; font-size: 11.5px; font-weight: 700; }
-.dl-customer-steps li.is-done { border-top-color: #8a1538; color: #8a1538; }
-.dl-customer-code { display: flex; align-items: center; gap: 16px; border: 2px solid #e8a93a; border-radius: 16px; background: #fff; padding: 14px; }
-.dl-customer-code img { flex: none; border-radius: 8px; }
-.dl-customer-code strong { color: #8a1538; font-size: 15px; }
-.dl-customer-code p { margin: 4px 0 8px; }
-.dl-customer-digits { color: #1e1418; font-size: 30px; font-weight: 800; letter-spacing: 6px; font-variant-numeric: tabular-nums; }
-@media (max-width: 560px) { .dl-customer-code { flex-direction: column; text-align: center; } .dl-customer-steps li { font-size: 0; } }
-/* Le bloc livraison est le dernier enfant de .purchase-card : on annule le style prévu pour le prix. */
-.purchase-card > div.dl-customer:last-child { display: grid; align-items: stretch; align-self: stretch; width: 100%; box-sizing: border-box; white-space: normal; min-width: 0; }
-.purchase-card > div.dl-customer:last-child strong { color: #3a3d4a; font-family: inherit; font-size: 14px; font-weight: 800; }
-.purchase-card > div.dl-customer:last-child .dl-customer-code strong { color: #8a1538; font-size: 15px; }
-.dl-customer-code > div { min-width: 0; }
 
 /* ---- Choix d'un point sur la carte (livraison, boutique) */
 .form-hint { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; font-weight: 400; }

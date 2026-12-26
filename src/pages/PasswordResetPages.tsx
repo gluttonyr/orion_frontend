@@ -270,7 +270,7 @@ export function NewPasswordPage() {
   };
 
   const field = (label: string, value: string, onChange: (value: string) => void, visible: boolean, toggle: () => void, autoFocus = false) => (
-    <label>{label}<span className="auth-password-control"><input required type={visible ? "text" : "password"} autoComplete="new-password" autoFocus={autoFocus} value={value} onChange={(event) => { onChange(event.target.value); if (error) setError(""); }} placeholder="••••••••" /><button type="button" aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"} onClick={toggle}>{visible ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>
+    <label>{label}<span className="auth-password-control"><input required type={visible ? "text" : "password"} autoComplete="new-password" autoFocus={autoFocus} value={value} onChange={(event) => { onChange(event.target.value); if (error) setError(""); }} placeholder={label.startsWith("Confirmer") ? "Retapez le mot de passe" : "8 caractères minimum"} /><button type="button" aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"} onClick={toggle}>{visible ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>
   );
 
   return <ResetLayout step={2}>
@@ -342,7 +342,7 @@ export function InitialPasswordPage() {
   };
 
   const field = (label: string, value: string, onChange: (value: string) => void, visible: boolean, toggle: () => void, autoFocus = false) => (
-    <label>{label}<span className="auth-password-control"><input required type={visible ? "text" : "password"} autoComplete="new-password" autoFocus={autoFocus} value={value} onChange={(event) => { onChange(event.target.value); if (error) setError(""); }} placeholder="••••••••" /><button type="button" aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"} onClick={toggle}>{visible ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>
+    <label>{label}<span className="auth-password-control"><input required type={visible ? "text" : "password"} autoComplete="new-password" autoFocus={autoFocus} value={value} onChange={(event) => { onChange(event.target.value); if (error) setError(""); }} placeholder={label.startsWith("Confirmer") ? "Retapez le mot de passe" : "8 caractères minimum"} /><button type="button" aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"} onClick={toggle}>{visible ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>
   );
 
   return <main className="auth-shell reset-shell">

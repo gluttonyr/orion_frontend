@@ -1123,13 +1123,111 @@
 }
 
 .auth-form-wrap :is(input, select, textarea) {
+  height: 50px;
   border: 1.5px solid var(--line);
   border-radius: 12px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.auth-form-wrap input::placeholder {
+  color: var(--muted);
+  font-weight: 500;
+  opacity: 1;
+}
+
+/* Urbanist dessine des points minuscules : le mot de passe masqué utilise une police système. */
+.auth-form-wrap input[type="password"]:not(:placeholder-shown) {
+  font-family: Verdana, Arial, sans-serif;
+  letter-spacing: 0.08em;
+}
+
+.auth-form-wrap .auth-phone-country {
+  width: 104px;
+  min-width: 104px;
+}
+
+.auth-form-wrap .auth-phone-country-display {
+  height: 50px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.auth-form-wrap .auth-country-options button {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.auth-form-wrap :is(.auth-switch, .auth-forgot, .auth-back-button) {
+  font-size: 15px;
+}
+
+.auth-form-wrap :is(.auth-switch, .auth-legal) {
+  color: var(--muted);
+}
+
+.auth-form-wrap .auth-switch > a:not(.auth-switch-button) {
+  color: var(--bordeaux);
+  font-weight: 700;
+}
+
+.auth-form-wrap .auth-switch-button {
+  font-size: 16px;
+}
+
+.auth-form-wrap .auth-legal {
+  font-size: 13.5px;
 }
 
 .auth-form-wrap :is(input, select, textarea):focus {
   border-color: var(--bordeaux);
   outline: none;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 28px;
+  padding: 4px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+}
+
+.auth-tabs a {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.auth-tabs a[aria-current="page"] {
+  background: var(--bordeaux);
+  color: #fff;
+}
+
+.auth-form-wrap input[aria-invalid="true"] {
+  border-color: #a04b4f;
+}
+
+.auth-field-error {
+  color: #a04b4f;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+html[data-theme="dark"] .auth-field-error {
+  color: #f3b4b8;
 }
 
 .auth-form-wrap label {
@@ -4489,3 +4587,26 @@ html[data-theme="dark"] .notification-item > span:last-child > span { color: #b6
   .app-frame .sidebar-nav-item { position: relative; }
   .app-frame .sidebar-nav-item .sidebar-badge { position: absolute; top: 3px; right: 4px; display: inline-flex; min-width: 17px; height: 17px; margin: 0; padding: 0 4px; font-size: 10.5px; }
 }
+
+/* Pages de gestion qui dépassaient l'écran d'un téléphone. */
+.app-frame .topbar-actions { margin-left: auto; }
+.app-frame .dl-services { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
+.app-frame .withdrawal > * { min-width: 0; }
+.app-frame .withdrawal-amount input { width: 100%; }
+@media (max-width: 760px) {
+  .app-frame .withdrawal { grid-template-columns: minmax(0, 1fr); }
+  .app-frame .admin-team-panel, .app-frame .admin-team-panel > *, .app-frame .admin-team-form > * { min-width: 0; }
+  .app-frame .admin-team-panel :is(input, textarea, select) { width: 100%; min-width: 0; box-sizing: border-box; }
+  .app-frame .admin-team-panel, .app-frame .admin-team-list, .app-frame .admin-team-form { grid-template-columns: minmax(0, 1fr); }
+  .app-frame .admin-team-row { flex-wrap: wrap; }
+  .app-frame .admin-team-panel .panel-heading { flex-wrap: wrap; }
+  .app-frame .seller-order-card { flex-wrap: wrap; }
+  .app-frame .seller-order-card-main { flex-basis: 100%; }
+  .app-frame .seller-order-card-total { width: 100%; flex-wrap: wrap; }
+}
+
+/* Son propre produit : pas d'achat, on propose de le modifier. */
+.seller-orders-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.product-own { display: grid; justify-items: start; gap: 12px; margin-top: 22px; }
+.product-own p { margin: 0; }
+.product-add-button.is-own { text-decoration: none; }
