@@ -65,13 +65,10 @@ export type DeliveryWallet = { soldes: WalletBalances; retraits: DeliveryWithdra
 export type DeliveryServiceRecord = {
   id: number; nom: string; logo: string | null; telephone: string | null; email: string | null; adresse: string | null;
   statut: "actif" | "suspendu"; createdAt: string;
-  gestionnaires: Array<{ id: number; prenom: string; nom: string; email: string; telephone: string; /** N'a pas encore choisi son mot de passe. */ enAttente?: boolean }>;
+  gestionnaires: Array<{ id: number; prenom: string; nom: string; email: string; telephone: string }>;
   livreurs: number; livraisonsTerminees: number;
 };
 
-export type ManagerForm = { prenom: string; nom: string; email: string; telephone: string };
-/** Gestionnaire à qui remettre son lien de première connexion. */
-export type ManagerInvite = ManagerForm & { id: number; jeton: string };
 export type AccountForm = { prenom: string; nom: string; email: string; telephone: string; motDePasse: string };
 export type CourierForm = AccountForm & { vehicule: string; immatriculation: string };
 
@@ -135,8 +132,8 @@ export function saveDeliveryService(token: string, fields: { nom: string; teleph
 }
 export const setDeliveryServiceStatus = (token: string, service: DeliveryServiceRecord, statut: "actif" | "suspendu") =>
   saveDeliveryService(token, { nom: service.nom, telephone: service.telephone ?? "", email: service.email ?? "", adresse: service.adresse ?? "", statut }, null, service.id);
-export const createDeliveryManager = (token: string, serviceId: number, body: ManagerForm) => apiRequest<ManagerInvite>(`/admin/services-livraison/${serviceId}/gestionnaires`, json(token, "POST", body));
-export const getManagerLink = (token: string, id: number) => apiRequest<ManagerInvite>(`/admin/gestionnaires-livraison/${id}/lien`, json(token, "POST", {}));
+export const setManagerPassword = (token: string, id: number, motDePasse: string) => apiRequest<{ ok: boolean }>(`/admin/gestionnaires-livraison/${id}/mot-de-passe`, json(token, "PATCH", { motDePasse }));
+export const createDeliveryManager = (token: string, serviceId: number, body: AccountForm) => apiRequest<{ id: number }>(`/admin/services-livraison/${serviceId}/gestionnaires`, json(token, "POST", body));
 
 /** Prix d'une livraison affiché avant paiement (le paiement le recalcule côté serveur). */
 export type DeliveryQuote = { distanceKm: number; nuit: boolean; fraisService: number; fraisOrion: number; total: number; grilleProvisoire: boolean; /** Dans l'ordre de passage du livreur. */ boutiques: PickupShop[] };

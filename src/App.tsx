@@ -11,7 +11,7 @@ import Index from "./pages/index";
 import { ThemeModeProvider } from "./ThemeMode";
 import NotFound from "./pages/NotFound";
 import { AuthPage } from "./pages/AuthPages";
-import { ForgotPasswordPage, InitialPasswordPage, NewPasswordPage, PasswordResetDonePage, VerifyResetCodePage } from "./pages/PasswordResetPages";
+import { ForgotPasswordPage, NewPasswordPage, PasswordResetDonePage, VerifyResetCodePage } from "./pages/PasswordResetPages";
 import "./password-reset.css";
 import { OrionProvider, useOrion } from "./OrionContext";
 import { NotificationsProvider } from "./NotificationsContext";
@@ -80,7 +80,6 @@ function DashboardGate() {
 
   if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   // Première connexion d'un gestionnaire de livraison : il choisit son mot de passe avant tout.
-  if (session.mustSetPassword) return <Navigate to="/definir-mot-de-passe" replace />;
   const adminOnlyPath = /^\/dashboard\/(overview|users|reports|settings|delivery-services|store-categories|product-categories|mission-types|help)(\/|$)/.test(location.pathname);
   if (session.role === "ADMIN" && (location.pathname === "/dashboard" || location.pathname === "/dashboard/")) return <Navigate to="/dashboard/overview" replace />;
   // Comptes de livraison : uniquement leurs pages (le livreur travaille sur le site ou dans l'app).
@@ -129,8 +128,6 @@ const App = () => (
             </Route>
             <Route path="/login" element={<AuthPage />} />
             <Route path="/register" element={<AuthPage register />} />
-            <Route path="/definir-mot-de-passe" element={<InitialPasswordPage />} />
-            <Route path="/activer-mon-compte" element={<InitialPasswordPage activation />} />
             <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
             <Route path="/mot-de-passe-oublie/code" element={<VerifyResetCodePage />} />
             <Route path="/mot-de-passe-oublie/nouveau" element={<NewPasswordPage />} />
