@@ -54,7 +54,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { OrionLoader } from "../components/OrionLoader";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ListPagination, usePagination } from "../components/ListPagination";
-import { AdminDeliveryServicesView, CouriersView, DeliveriesView, DeliveryManagerHome, DeliveryNotificationsView } from "./DeliveryViews";
+import { AdminAddManagerView, AdminDeliveryServiceDetail, AdminDeliveryServicesView } from "./AdminDeliveryServices";
+import { CouriersView, DeliveriesView, DeliveryManagerHome, DeliveryNotificationsView } from "./DeliveryViews";
 import { DeliveryStatsView } from "./DeliveryStatsView";
 import { DeliveryWalletView } from "./DeliveryWalletView";
 import { CourierView } from "./CourierView";
@@ -1493,6 +1494,8 @@ export function DashboardRouteView({ pathname, role }: ManagementProps) {
     if (normalized === "/dashboard/reports") return <AdminReportsView />;
     if (normalized === "/dashboard/settings") return <AdminSettingsView />;
     if (normalized === "/dashboard/delivery-services") return <AdminDeliveryServicesView />;
+    const service = /^\/dashboard\/delivery-services\/(\d+)(\/gestionnaires\/ajouter)?$/.exec(normalized);
+    if (service) return service[2] ? <AdminAddManagerView id={Number(service[1])} /> : <AdminDeliveryServiceDetail id={Number(service[1])} />;
     return null;
   }
   if (role === "GESTIONNAIRE_LIVRAISON") {
@@ -1549,7 +1552,7 @@ export function getManagementPageCopy(pathname: string, role: UserRole = "COMMER
     if (normalized === "/dashboard/wallet") return { eyebrow: "ADMINISTRATION", title: "Portefeuille plateforme", description: "Consultez les commissions et le solde global d’Orion." };
     if (normalized === "/dashboard/reports") return { eyebrow: "MODÉRATION", title: "Signalements de boutiques", description: "Passez en revue les boutiques signalées et réglez les problèmes sans supprimer les données." };
     if (normalized === "/dashboard/settings") return { eyebrow: "ADMINISTRATION", title: "Réglages du site", description: "Gérez les images affichées sur la page d’accueil." };
-    if (normalized === "/dashboard/delivery-services") return { eyebrow: "LIVRAISON", title: "Services de livraison", description: "Gérez les entreprises de livraison partenaires." };
+    if (normalized.startsWith("/dashboard/delivery-services")) return { eyebrow: "LIVRAISON", title: "Services de livraison", description: "Gérez les entreprises de livraison partenaires." };
     return null;
   }
   if (role === "GESTIONNAIRE_LIVRAISON") {
