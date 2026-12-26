@@ -132,6 +132,7 @@ export function saveDeliveryService(token: string, fields: { nom: string; teleph
 }
 export const setDeliveryServiceStatus = (token: string, service: DeliveryServiceRecord, statut: "actif" | "suspendu") =>
   saveDeliveryService(token, { nom: service.nom, telephone: service.telephone ?? "", email: service.email ?? "", adresse: service.adresse ?? "", statut }, null, service.id);
+export const setManagerPassword = (token: string, id: number, motDePasse: string) => apiRequest<{ ok: boolean }>(`/admin/gestionnaires-livraison/${id}/mot-de-passe`, json(token, "PATCH", { motDePasse }));
 export const createDeliveryManager = (token: string, serviceId: number, body: AccountForm) => apiRequest<{ id: number }>(`/admin/services-livraison/${serviceId}/gestionnaires`, json(token, "POST", body));
 
 /** Prix d'une livraison affiché avant paiement (le paiement le recalcule côté serveur). */

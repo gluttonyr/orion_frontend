@@ -14,8 +14,6 @@ export type AuthUser = {
   adresse?: string;
   date_naissance?: string;
   image?: string;
-  /** Gestionnaire de livraison créé par l'administrateur : mot de passe provisoire à remplacer. */
-  doitChangerMotDePasse?: boolean;
 };
 
 export type AuthResponse = {
@@ -27,15 +25,6 @@ export async function loginUser(email: string, password: string) {
   return apiRequest<AuthResponse>("/utilisateur/login", {
     method: "POST",
     body: JSON.stringify({ email, password }),
-  });
-}
-
-/** Première connexion : remplace le mot de passe provisoire par celui choisi par la personne. */
-export async function setInitialPassword(token: string, motDePasse: string) {
-  return apiRequest<{ ok: boolean }>("/utilisateur/mot-de-passe-initial", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ motDePasse }),
   });
 }
 

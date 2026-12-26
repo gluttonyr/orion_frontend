@@ -121,3 +121,9 @@ html[data-theme="dark"] .dl-progress p { background: #3f3114; color: #f3cf86 !im
 html[data-theme="dark"] .dl-progress p.is-started { background: #173a26; color: #a3dfb8 !important; }
 html[data-theme="dark"] .dl-dialog .button-dark { background: #8A1538; color: #fff; }
 html[data-theme="dark"] .dl-dialog .button-quiet { border-color: #4a4246; color: #f3eef0; }
+.dl-managers .text-link { align-self: flex-start; margin-top: 4px; padding: 6px 0; }
+.dl-password-form { display: grid; gap: 10px; margin-top: 10px; }
+.dl-password-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.dl-password-form input { min-height: 44px; border: 1px solid #e6dade; border-radius: 10px; background: #fff; padding: 0 12px; color: #24262e; font: inherit; font-weight: 400; }
+.dl-password-form > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+html[data-theme="dark"] .dl-password-form input { border-color: #453a3f; background: #1a1618; color: #f1e8eb; }
