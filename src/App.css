@@ -2762,12 +2762,6 @@ button.dl-kpi:active { transform: scale(.98); }
 .dl-service header small { display: block; overflow: hidden; color: #7d8194; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
 .dl-service-figures { display: flex; flex-wrap: wrap; gap: 12px; color: #555866; font-size: 12.5px; font-weight: 700; }
 .dl-service-figures span { display: inline-flex; align-items: center; gap: 5px; }
-.dl-managers { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.dl-managers li { display: flex; flex-direction: column; border-radius: 10px; background: #faf6f7; padding: 8px 10px; }
-.dl-managers strong { color: #3d404e; font-size: 13px; }
-.dl-managers small { color: #7d8194; font-size: 12px; }
-.dl-service footer { display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid #f1e8eb; padding-top: 12px; }
-.dl-manager-form { border-radius: 12px; background: #faf6f7; padding: 4px 12px 12px; }
 .dl-service-form { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: start; gap: 16px; }
 .dl-logo-picker { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 22px; cursor: pointer; }
 .dl-logo-picker img, .dl-logo-picker > span { display: grid; width: 112px; height: 112px; place-items: center; border: 1px dashed #d7b3c0; border-radius: 18px; background: #FAF0F3; color: var(--bordeaux); object-fit: cover; }
@@ -2785,7 +2779,7 @@ button.dl-kpi:active { transform: scale(.98); }
   .dl-service-form { grid-template-columns: 1fr; }
 }
 html[data-theme="dark"] .app-frame :is(.dl-kpi, .dl-card, .dl-courier, .dl-notification, .dl-tabs button:not(.is-active)) { border-color: #2f2a2c; }
-html[data-theme="dark"] .app-frame :is(.dl-card-route > div, .dl-top li, .dl-managers li, .dl-manager-form, .dl-empty) { background: #241f21; color: #d8cfd3; }
+html[data-theme="dark"] .app-frame :is(.dl-card-route > div, .dl-top li, .dl-empty) { background: #241f21; color: #d8cfd3; }
 html[data-theme="dark"] .app-frame :is(.dl-kpi > strong, .dl-card header strong, .dl-courier-main strong, .dl-service header strong, .dl-notification strong, .dl-service-banner h2) { color: #f3eef0; }
 
 /* Suivi de livraison côté client (Mes commandes) */

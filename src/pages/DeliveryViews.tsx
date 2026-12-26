@@ -1,11 +1,10 @@
 import { Suspense, lazy, useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, Bike, Building2, Check, ImagePlus, Inbox, MapPin, Navigation, PackageCheck, Phone, Plus, RefreshCw, Store, Truck, UserPlus, UsersRound, WalletCards, X } from "lucide-react";
+import { Bell, Bike, Check, ImagePlus, Inbox, MapPin, Navigation, Phone, Plus, RefreshCw, Store, Truck, WalletCards, X } from "lucide-react";
 import { formatCfa } from "../OrionContext";
 import { getUploadUrl } from "../lib/api";
 import { OrionLoader } from "../components/OrionLoader";
 import { DeadlineTag } from "../components/DeadlineTag";
-import { ManagerPasswordForm } from "../components/ManagerPasswordForm";
 import { CourierDialog } from "../components/CourierDialog";
 import { DeliveryProgress } from "../components/DeliveryProgress";
 import { CourierPhoto, Heading, dateTime, errorText, phoneChars, useLive } from "../components/DeliveryUi";
@@ -14,11 +13,9 @@ import type { OrionNotification } from "../lib/notification-service";
 import { notificationPath } from "../lib/notification-routing";
 import { useNotifications } from "../NotificationsContext";
 import {
-  DELIVERY_STATUS_LABEL, assignDelivery, claimDelivery, createCourier, createDeliveryManager, getCouriers, getDeliveries, getDeliveryOverview,
-  getDeliveryServices, saveDeliveryService, setManagerPassword,
-  setDeliveryServiceStatus, updateCourier,
-  type AccountForm, type CourierForm, type CourierRecord, type DeliveryFilter, type DeliveryOverview, type DeliveryRecord,
-  type DeliveryServiceRecord,
+  DELIVERY_STATUS_LABEL, assignDelivery, claimDelivery, createCourier, getCouriers, getDeliveries, getDeliveryOverview,
+  updateCourier,
+  type CourierForm, type CourierRecord, type DeliveryFilter, type DeliveryOverview, type DeliveryRecord,
   type DeliveryGrid, getDeliveryGrid, saveDeliveryGrid,
 } from "../lib/delivery-service";
 
@@ -235,107 +232,10 @@ export function DeliveryNotificationsView() {
 
 // ------------------------------------------------------------------ administration Orion : services de livraison
 
-const emptyService = { nom: "", telephone: "", email: "", adresse: "" };
-const emptyManager: AccountForm = { prenom: "", nom: "", email: "", telephone: "", motDePasse: "" };
-
-export function AdminDeliveryServicesView() {
-  const { data, setData, error, reload, token } = useLive<DeliveryServiceRecord[]>(getDeliveryServices, [], 0);
-  const [form, setForm] = useState(emptyService);
-  const [logo, setLogo] = useState<File | null>(null);
-  const [logoPreview, setLogoPreview] = useState("");
-  const [editing, setEditing] = useState<DeliveryServiceRecord | null>(null);
-  const [open, setOpen] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState("");
-  const [managerFor, setManagerFor] = useState<number | null>(null);
-  const [manager, setManager] = useState<AccountForm>(emptyManager);
-  const [managerError, setManagerError] = useState("");
-  const [passwordFor, setPasswordFor] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (!logo) { setLogoPreview(""); return; }
-    const url = URL.createObjectURL(logo);
-    setLogoPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [logo]);
-
-  const startCreate = () => { setEditing(null); setForm(emptyService); setLogo(null); setFormError(""); setOpen(true); };
-  const startEdit = (service: DeliveryServiceRecord) => { setEditing(service); setForm({ nom: service.nom, telephone: service.telephone ?? "", email: service.email ?? "", adresse: service.adresse ?? "" }); setLogo(null); setFormError(""); setOpen(true); };
-
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!token) return;
-    setSaving(true); setFormError("");
-    try {
-      await saveDeliveryService(token, form, logo, editing?.id);
-      toast.success(editing ? "Service de livraison modifié." : "Service de livraison ajouté. Créez maintenant son gestionnaire.");
-      setOpen(false); void reload();
-    } catch (reason) { setFormError(errorText(reason, "Enregistrement impossible.")); }
-    finally { setSaving(false); }
-  };
-  const toggle = async (service: DeliveryServiceRecord) => {
-    if (!token) return;
-    try {
-      const saved = await setDeliveryServiceStatus(token, service, service.statut === "actif" ? "suspendu" : "actif");
-      setData((items) => items?.map((item) => item.id === saved.id ? { ...item, statut: saved.statut } : item) ?? items);
-      toast.success(saved.statut === "actif" ? "Service réactivé." : "Service suspendu : ses comptes ne peuvent plus se connecter.");
-    } catch (reason) { toast.error(errorText(reason, "Changement impossible.")); }
-  };
-  const submitManager = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!token || managerFor === null) return;
-    setManagerError("");
-    try {
-      await createDeliveryManager(token, managerFor, manager);
-      toast.success(`Gestionnaire créé. Communiquez-lui son e-mail (${manager.email}) et son mot de passe.`);
-      setManagerFor(null); setManager(emptyManager); void reload();
-    } catch (reason) { setManagerError(errorText(reason, "Création impossible.")); }
-  };
-
-  return <div className="management-view admin-management-view dl-view">
-    <Heading eyebrow="Livraison" title="Services de livraison" description="Ajoutez les entreprises de livraison partenaires d’Orion, avec leur logo, puis créez le compte de leur gestionnaire." action={<button type="button" className="button button-dark" onClick={startCreate}><Plus size={15} /> Ajouter un service</button>} />
-    {open ? <form className="panel dl-form" onSubmit={submit}>
-      <div className="panel-heading"><div><span className="public-kicker">{editing ? "Modifier" : "Nouveau service"}</span><h2>{editing ? editing.nom : "Service de livraison"}</h2></div><button type="button" className="dl-icon-button" aria-label="Fermer" onClick={() => setOpen(false)}><X size={17} /></button></div>
-      <div className="dl-service-form">
-        <label className="dl-logo-picker">{logoPreview || editing?.logo ? <img src={logoPreview || getUploadUrl(editing?.logo ?? "")} alt="Aperçu du logo" /> : <span><ImagePlus size={22} /><small>Logo</small></span>}<input type="file" accept="image/*" onChange={(event) => { const file = event.currentTarget.files?.[0] ?? null; event.currentTarget.value = ""; if (file) setLogo(file); }} /><em>{logo ? logo.name : editing?.logo ? "Changer le logo" : "Choisir un logo"}</em></label>
-        <div className="form-grid">
-          <label>Nom du service<input required value={form.nom} onChange={(event) => setForm({ ...form, nom: event.target.value })} placeholder="Ex. Lomé Express" maxLength={120} /></label>
-          <label>Téléphone<input type="tel" value={form.telephone} onChange={(event) => setForm({ ...form, telephone: phoneChars(event.target.value) })} placeholder="+228 …" maxLength={30} /></label>
-          <label>E-mail<input type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} maxLength={160} /></label>
-          <label>Adresse<input value={form.adresse} onChange={(event) => setForm({ ...form, adresse: event.target.value })} placeholder="Quartier, ville" maxLength={255} /></label>
-        </div>
-      </div>
-      {formError ? <p className="auth-error" role="alert">{formError}</p> : null}
-      <div className="management-form-actions"><button type="button" className="button button-quiet" onClick={() => setOpen(false)}>Annuler</button><button type="submit" className="button button-dark" disabled={saving}>{saving ? "Enregistrement…" : editing ? "Enregistrer" : "Ajouter le service"} <Check size={15} /></button></div>
-    </form> : null}
-    {error ? <p className="auth-error" role="alert">{error}</p> : null}
-    {!data && !error ? <OrionLoader label="Chargement des services…" /> : null}
-    {data && !data.length && !open ? <p className="dl-empty">Aucun service de livraison. Ajoutez le premier partenaire pour que les clients puissent se faire livrer.</p> : null}
-    {data?.length ? <div className="dl-services">{data.map((service) => <article key={service.id} className={`panel dl-service ${service.statut === "suspendu" ? "is-suspended" : ""}`}>
-      <header>{service.logo ? <img src={getUploadUrl(service.logo)} alt="" /> : <span className="dl-service-mark"><Building2 size={20} /></span>}<div><strong>{service.nom}</strong><small>{[service.telephone, service.email, service.adresse].filter(Boolean).join(" · ") || "Coordonnées non renseignées"}</small></div><span className={`dl-availability ${service.statut === "actif" ? "is-on" : "is-off"}`}>{service.statut === "actif" ? "Actif" : "Suspendu"}</span></header>
-      <div className="dl-service-figures"><span><UsersRound size={14} /> {service.gestionnaires.length} gestionnaire{service.gestionnaires.length > 1 ? "s" : ""}</span><span><Bike size={14} /> {service.livreurs} livreur{service.livreurs > 1 ? "s" : ""}</span><span><PackageCheck size={14} /> {service.livraisonsTerminees} livrée{service.livraisonsTerminees > 1 ? "s" : ""}</span></div>
-      {service.gestionnaires.length ? <ul className="dl-managers">{service.gestionnaires.map((item) => <li key={item.id}><strong>{item.prenom} {item.nom}</strong><small>{item.email}{item.telephone ? ` · ${item.telephone}` : ""}</small>{passwordFor === item.id ? <ManagerPasswordForm name={item.prenom} onSave={(value) => setManagerPassword(token ?? "", item.id, value)} onClose={() => setPasswordFor(null)} /> : <button type="button" className="text-link" onClick={() => setPasswordFor(item.id)}>Changer le mot de passe</button>}</li>)}</ul> : <p className="dl-hint">Aucun gestionnaire : ce service ne peut pas encore recevoir de commandes.</p>}
-      {managerFor === service.id ? <form className="dl-manager-form" onSubmit={submitManager}>
-        <div className="form-grid">
-          <label>Prénom<input required value={manager.prenom} onChange={(event) => setManager({ ...manager, prenom: event.target.value })} /></label>
-          <label>Nom<input required value={manager.nom} onChange={(event) => setManager({ ...manager, nom: event.target.value })} /></label>
-          <label>E-mail de connexion<input type="email" required value={manager.email} onChange={(event) => setManager({ ...manager, email: event.target.value })} /></label>
-          <label>Téléphone<input type="tel" required value={manager.telephone} onChange={(event) => setManager({ ...manager, telephone: phoneChars(event.target.value) })} /></label>
-          <label className="form-full">Mot de passe<input type="text" autoComplete="new-password" required minLength={8} value={manager.motDePasse} onChange={(event) => setManager({ ...manager, motDePasse: event.target.value })} placeholder="8 caractères minimum" /><small className="form-hint">Notez-le pour le donner au gestionnaire. Vous pourrez le changer plus tard. Un service peut avoir plusieurs gestionnaires.</small></label>
-        </div>
-        {managerError ? <p className="auth-error" role="alert">{managerError}</p> : null}
-        <div className="management-form-actions"><button type="button" className="button button-quiet" onClick={() => setManagerFor(null)}>Annuler</button><button type="submit" className="button button-dark">Créer le gestionnaire</button></div>
-      </form> : null}
-      <footer><button type="button" className="button button-secondary" onClick={() => { setManagerFor(service.id); setManager(emptyManager); setManagerError(""); }}><UserPlus size={15} /> Ajouter un gestionnaire</button><button type="button" className="button button-secondary" onClick={() => startEdit(service)}>Modifier</button><button type="button" className="button button-secondary" onClick={() => void toggle(service)}>{service.statut === "actif" ? "Suspendre" : "Réactiver"}</button></footer>
-    </article>)}</div> : null}
-    <DeliveryGridPanel />
-  </div>;
-}
-
 const num = (value: string) => (value.trim() === "" ? NaN : Number(value.replace(",", ".")));
 
 /** Grille de prix des services de livraison + part Orion, réglées par l'administration. */
-function DeliveryGridPanel() {
+export function DeliveryGridPanel() {
   const { data, setData, error, token } = useLive<DeliveryGrid>(getDeliveryGrid, [], 0);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
