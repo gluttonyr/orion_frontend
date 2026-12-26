@@ -1,0 +1,19 @@
+/* Suivi du livreur en direct (Mes commandes, Mes achats). */
+.live-tracking { display: grid; gap: 8px; min-width: 0; }
+.live-tracking > *, .live-waiting > * { min-width: 0; }
+.live-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.live-status { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; font-weight: 800; }
+.live-status::before { width: 10px; height: 10px; border-radius: 50%; background: #9a9294; content: ""; }
+.live-status.is-live::before { background: #1f9d55; }
+.live-arrival { color: var(--bordeaux); font-size: 17px; font-weight: 800; }
+.live-waiting { border-radius: 14px; background: var(--rose); padding: 14px; }
+.live-waiting b { color: var(--ink); font-size: 14px; font-weight: 800; }
+.map-picker-frame.live-map { height: clamp(300px, 46vh, 440px); }
+.live-customer { pointer-events: none; }
+.live-customer svg { display: block; fill: #8a1538; stroke: #fff; stroke-width: 3; filter: drop-shadow(0 6px 6px rgb(58 8 23 / 0.3)); }
+.live-customer circle { fill: #fff; stroke: none; }
+.live-courier { display: grid; width: 44px; height: 44px; box-sizing: border-box; place-items: center; border: 3px solid #fff; border-radius: 50%; background: #e8a93a; color: #3a0817; box-shadow: 0 4px 14px rgb(20 20 20 / 0.35); }
+.live-courier.is-stale { background: #b9b3b5; }
+.live-holder { position: absolute; width: max-content; transform: translate(-50%, -50%); }
+.live-holder.is-bottom { transform: translate(-50%, -100%); }
+.live-center { position: absolute; z-index: 2; top: 12px; right: 12px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 4px 12px rgb(20 20 20 / 0.2); color: #8a1538; font-size: 14px; font-weight: 700; cursor: pointer; }

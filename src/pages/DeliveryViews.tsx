@@ -1,57 +1,28 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import {
-  Bell, Bike, Building2, Check, CircleDollarSign, Clock3, ImagePlus, Inbox, MapPin, PackageCheck, Phone, Plus, RefreshCw,
-  Smartphone, Store, Timer, Truck, UserPlus, UsersRound, WalletCards, X,
-} from "lucide-react";
-import { formatCfa, useOrion } from "../OrionContext";
+import { Bell, Bike, Building2, Check, ImagePlus, Inbox, MapPin, Navigation, PackageCheck, Phone, Plus, RefreshCw, Store, Truck, UserPlus, UsersRound, WalletCards, X } from "lucide-react";
+import { formatCfa } from "../OrionContext";
 import { getUploadUrl } from "../lib/api";
 import { OrionLoader } from "../components/OrionLoader";
+import { DeadlineTag } from "../components/DeadlineTag";
+import { CourierDialog } from "../components/CourierDialog";
+import { DeliveryProgress } from "../components/DeliveryProgress";
+import { CourierPhoto, Heading, dateTime, errorText, phoneChars, useLive } from "../components/DeliveryUi";
 import { toast } from "../components/ui/sonner";
 import type { OrionNotification } from "../lib/notification-service";
 import { notificationPath } from "../lib/notification-routing";
 import { useNotifications } from "../NotificationsContext";
 import {
   DELIVERY_STATUS_LABEL, assignDelivery, claimDelivery, createCourier, createDeliveryManager, getCouriers, getDeliveries, getDeliveryOverview,
-  getDeliveryServices, getDeliveryStats, getDeliveryWallet, refreshDeliveryWithdrawal, requestDeliveryWithdrawal, saveDeliveryService,
+  getDeliveryServices, saveDeliveryService,
   setDeliveryServiceStatus, updateCourier,
-  type AccountForm, type CourierForm, type CourierRecord, type DeliveryFilter, type DeliveryOverview, type DeliveryPeriod, type DeliveryRecord,
-  type DeliveryServiceRecord, type DeliveryStats, type DeliveryWallet,
-  type CustomerDelivery,
-  type DeliveryStatus,
+  type AccountForm, type CourierForm, type CourierRecord, type DeliveryFilter, type DeliveryOverview, type DeliveryRecord,
+  type DeliveryServiceRecord,
   type DeliveryGrid, getDeliveryGrid, saveDeliveryGrid,
 } from "../lib/delivery-service";
 
-const errorText = (reason: unknown, fallback: string) => reason instanceof Error && reason.message ? reason.message : fallback;
-const dateTime = (value: string | null) => value ? new Date(value).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
+const CourierTracking = lazy(() => import("../components/CourierTracking").then((module) => ({ default: module.CourierTracking })));
 const isMapsLink = (value: string | null) => Boolean(value && /^https:\/\//.test(value));
-
-function Heading({ eyebrow, title, description, action }: { eyebrow: string; title: string; description: string; action?: ReactNode }) {
-  return <div className="management-heading"><div><span className="public-kicker">{eyebrow}</span><h2>{title}</h2><p>{description}</p></div>{action}</div>;
-}
-
-/** Charge une ressource liée au jeton, avec relecture toutes les 30 s pour voir arriver les nouvelles commandes. */
-function useLive<T>(load: ((token: string) => Promise<T>) | null, deps: unknown[], refreshMs = 30_000) {
-  const { session } = useOrion();
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState("");
-  const token = session?.token;
-  const reload = useCallback(async () => {
-    if (!token || !load) return;
-    try { setData(await load(token)); setError(""); }
-    catch (reason) { setError(errorText(reason, "Impossible de charger les données.")); }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, ...deps]);
-  useEffect(() => {
-    setData(null);
-    void reload();
-    if (!refreshMs) return;
-    const timer = window.setInterval(() => void reload(), refreshMs);
-    return () => window.clearInterval(timer);
-  }, [reload, refreshMs]);
-  return { data, setData, error, reload, token };
-}
 
 function StatusPill({ status }: { status: DeliveryRecord["statut"] }) {
   return <span className={`dl-status dl-status-${status}`}>{DELIVERY_STATUS_LABEL[status]}</span>;
@@ -71,15 +42,14 @@ export function DeliveryManagerHome() {
       <div><span className="public-kicker">Service de livraison</span><h2>{data.service.nom}</h2></div>
     </div>
     <div className="dl-kpis">
-      <button type="button" className={`dl-kpi ${compteurs.file ? "is-alert" : ""}`} onClick={() => navigate("/dashboard/livraisons?onglet=file")}><span><Inbox size={17} /> Nouvelles commandes</span><strong>{compteurs.file}</strong><small>En attente d’un service</small></button>
-      <button type="button" className={`dl-kpi ${compteurs.aAttribuer ? "is-alert" : ""}`} onClick={() => navigate("/dashboard/livraisons?onglet=a_attribuer")}><span><UserPlus size={17} /> À attribuer</span><strong>{compteurs.aAttribuer}</strong><small>Prises en charge, sans livreur</small></button>
+      <button type="button" className={`dl-kpi ${compteurs.file ? "is-alert" : ""}`} onClick={() => navigate("/dashboard/livraisons?onglet=file")}><span><Inbox size={17} /> Nouvelles commandes</span><strong>{compteurs.file}</strong><small>En attente d’un livreur</small></button>
       <button type="button" className="dl-kpi" onClick={() => navigate("/dashboard/livraisons?onglet=en_cours")}><span><Truck size={17} /> En cours</span><strong>{compteurs.enCours}</strong><small>{compteurs.livreesAujourdhui} livrée{compteurs.livreesAujourdhui > 1 ? "s" : ""} aujourd’hui</small></button>
       <button type="button" className="dl-kpi" onClick={() => navigate("/dashboard/livreurs")}><span><Bike size={17} /> Livreurs disponibles</span><strong>{compteurs.livreursDisponibles}<em>/{compteurs.livreurs}</em></strong><small>Livreurs actifs</small></button>
-      <button type="button" className="dl-kpi" onClick={() => navigate("/dashboard/caisse")}><span><WalletCards size={17} /> Solde retirable</span><strong>{formatCfa(data.soldeDisponible)}</strong><small>Voir la caisse</small></button>
+      <button type="button" className="dl-kpi" onClick={() => navigate("/dashboard/caisse")}><span><WalletCards size={17} /> Solde retirable</span><strong>{formatCfa(data.soldeDisponible)}</strong><small>Voir le portefeuille</small></button>
     </div>
     <section className="panel dl-panel">
       <div className="panel-heading"><div><span className="public-kicker">Activité</span><h2>Dernières livraisons</h2></div><button type="button" className="button button-secondary" onClick={() => navigate("/dashboard/livraisons")}>Toutes les livraisons</button></div>
-      {data.recentes.length ? <div className="dl-recent">{data.recentes.map((delivery) => <div className="dl-recent-row" key={delivery.id}><strong>{delivery.commande.reference}</strong><span>{delivery.client.nom || "Client"}</span><span>{delivery.livreur?.nom ?? "Sans livreur"}</span><StatusPill status={delivery.statut} /></div>)}</div>
+      {data.recentes.length ? <div className="dl-recent">{data.recentes.map((delivery) => <div className="dl-recent-row" key={delivery.id}><strong>{delivery.commande.reference}</strong><span>{delivery.client.nom || "Client"}</span><span>{delivery.livreur?.nom ?? "Sans livreur"}</span><DeadlineTag delivery={delivery} /><StatusPill status={delivery.statut} /></div>)}</div>
         : <p className="dl-empty">Aucune livraison pour le moment. Les commandes payées avec l’option « Me faire livrer » arrivent dans « Nouvelles commandes », et vous êtes prévenu par notification et par e-mail.</p>}
     </section>
   </div>;
@@ -89,7 +59,6 @@ export function DeliveryManagerHome() {
 
 const TABS: Array<{ id: DeliveryFilter; label: string }> = [
   { id: "file", label: "Nouvelles commandes" },
-  { id: "a_attribuer", label: "À attribuer" },
   { id: "en_cours", label: "En cours" },
   { id: "livrees", label: "Livrées" },
   { id: "toutes", label: "Toutes" },
@@ -100,62 +69,64 @@ export function DeliveriesView() {
   const initial = new URLSearchParams(window.location.search).get("onglet") as DeliveryFilter | null;
   const [tab, setTab] = useState<DeliveryFilter>(TABS.some((item) => item.id === initial) ? initial! : "file");
   const { data, setData, error, reload, token } = useLive<DeliveryRecord[]>((value) => getDeliveries(value, tab), [tab]);
-  const [couriers, setCouriers] = useState<CourierRecord[]>([]);
+  const [couriers, setCouriers] = useState<CourierRecord[] | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
-  const [choice, setChoice] = useState<Record<number, string>>({});
+  const [choosing, setChoosing] = useState<DeliveryRecord | null>(null);
+  /** Livraison suivie sur la carte : une seule à la fois. */
+  const [followed, setFollowed] = useState<number | null>(null);
 
-  useEffect(() => { if (token) getCouriers(token).then(setCouriers).catch(() => setCouriers([])); }, [token]);
-  const activeCouriers = couriers.filter((courier) => courier.statut === "actif");
+  // Relus avec la liste : disponibilité et courses en cours restent à jour au moment de choisir.
+  useEffect(() => { if (token) getCouriers(token).then(setCouriers).catch(() => undefined); }, [token, data]);
+  const activeCouriers = (couriers ?? []).filter((courier) => courier.statut === "actif").sort((a, b) => Number(b.disponible) - Number(a.disponible));
 
   const changeTab = (next: DeliveryFilter) => { setTab(next); navigate(`/dashboard/livraisons?onglet=${next}`, { replace: true }); };
-  const claim = async (delivery: DeliveryRecord) => {
-    if (!token) return;
-    setBusy(delivery.id);
-    try { await claimDelivery(token, delivery.id); toast.success(`Commande ${delivery.commande.reference} prise en charge. Attribuez-la maintenant à un livreur.`); setData((items) => items?.filter((item) => item.id !== delivery.id) ?? items); }
-    catch (reason) { toast.error(errorText(reason, "Prise en charge impossible.")); void reload(); }
-    finally { setBusy(null); }
+  // Les nombres de commandes par livreur sont relus à l'ouverture : un collègue a pu en attribuer entre-temps.
+  const openChoice = (delivery: DeliveryRecord) => {
+    setChoosing(delivery);
+    if (token) getCouriers(token).then(setCouriers).catch(() => undefined);
   };
-  const assign = async (delivery: DeliveryRecord) => {
-    const livreurId = Number(choice[delivery.id] ?? delivery.livreur?.id ?? 0);
-    if (!token || !livreurId) { toast.error("Choisissez d’abord un livreur."); return; }
+  /** Nouvelle commande : la prendre et la confier au livreur se font ensemble. Ensuite, on peut seulement changer de livreur. */
+  const assign = async (delivery: DeliveryRecord, courier: CourierRecord) => {
+    if (!token) return;
+    const isNew = delivery.statut === "a_attribuer";
     setBusy(delivery.id);
     try {
-      const updated = await assignDelivery(token, delivery.id, livreurId);
+      const updated = await (isNew ? claimDelivery : assignDelivery)(token, delivery.id, courier.id);
       toast.success(`${updated.livreur?.nom ?? "Le livreur"} a reçu la course ${updated.commande.reference}.`);
-      setData((items) => tab === "a_attribuer" ? items?.filter((item) => item.id !== delivery.id) ?? items : items?.map((item) => item.id === delivery.id ? updated : item) ?? items);
-    } catch (reason) { toast.error(errorText(reason, "Attribution impossible.")); }
-    finally { setBusy(null); }
+      setData((items) => tab === "file" ? items?.filter((item) => item.id !== delivery.id) ?? items : items?.map((item) => item.id === delivery.id ? updated : item) ?? items);
+    } catch (reason) { toast.error(errorText(reason, isNew ? "Prise en charge impossible." : "Changement impossible.")); void reload(); }
+    finally { setBusy(null); setChoosing(null); }
   };
 
   return <div className="management-view dl-view">
-    <Heading eyebrow="Livraisons" title="Commandes à livrer" description="Prenez en charge les nouvelles commandes, puis attribuez chacune à un de vos livreurs." action={<button type="button" className="button button-secondary" onClick={() => void reload()}><RefreshCw size={15} /> Actualiser</button>} />
+    <Heading eyebrow="Livraisons" title="Commandes à livrer" description="Confiez chaque nouvelle commande à un livreur, puis suivez où il en est." action={<button type="button" className="button button-secondary" onClick={() => void reload()}><RefreshCw size={15} /> Actualiser</button>} />
     <div className="dl-tabs" role="tablist">{TABS.map((item) => <button type="button" role="tab" aria-selected={tab === item.id} key={item.id} className={tab === item.id ? "is-active" : ""} onClick={() => changeTab(item.id)}>{item.label}</button>)}</div>
-    {tab === "file" ? <p className="dl-hint">Ces commandes sont visibles par tous les services de livraison. La première équipe qui clique sur « Prendre en charge » la récupère. Le téléphone du client s’affiche après la prise en charge.</p> : null}
+    {tab === "file" ? <p className="dl-hint">Ces commandes sont visibles par tous les services de livraison. Cliquez sur « Prendre en charge » puis choisissez le livreur : la première équipe à le faire obtient la commande. Vous la retrouvez ensuite dans « En cours », avec le téléphone du client.</p> : null}
     {error ? <p className="auth-error" role="alert">{error}</p> : null}
     {!data && !error ? <OrionLoader label="Chargement des livraisons…" /> : null}
     {data && !data.length ? <p className="dl-empty">{tab === "file" ? "Aucune nouvelle commande à livrer pour l’instant. Cette liste se met à jour toute seule." : "Aucune livraison dans cette liste."}</p> : null}
     {data?.length ? <div className="dl-list">{data.map((delivery) => {
-      const canAssign = delivery.serviceLivraisonId && (delivery.statut === "a_attribuer" || delivery.statut === "attribuee");
+      const isNew = delivery.statut === "a_attribuer";
+      const followable = delivery.statut === "recuperee" || delivery.statut === "en_route";
+      const canAssign = isNew || delivery.statut === "attribuee";
       return <article className="dl-card" key={delivery.id}>
         <header><div><strong>{delivery.commande.reference}</strong><small>Payée le {dateTime(delivery.dates.creee)} · {formatCfa(delivery.commande.montant)}</small></div><StatusPill status={delivery.statut} /></header>
+        <DeadlineTag delivery={delivery} />
         <div className="dl-card-route">
           <div><span><Store size={15} /> Récupérer chez</span>{delivery.boutiques.length ? delivery.boutiques.map((shop) => <p key={shop.id}><strong>{shop.nom}</strong>{shop.adresse ? ` — ${shop.adresse}` : ""}{isMapsLink(shop.localisation) ? <> · <a href={shop.localisation!} target="_blank" rel="noreferrer">Voir sur la carte</a></> : null}</p>) : <p>Boutique non renseignée</p>}</div>
           <div><span><MapPin size={15} /> Livrer à</span><p><strong>{delivery.client.nom || "Client"}</strong>{delivery.client.telephone ? <> · <a href={`tel:${delivery.client.telephone.replace(/\s/g, "")}`}>{delivery.client.telephone}</a></> : null}</p><p>{isMapsLink(delivery.adresse) ? <a href={delivery.adresse!} target="_blank" rel="noreferrer">Ouvrir la position du client</a> : delivery.adresse || "Adresse non renseignée"}</p></div>
         </div>
         {delivery.commande.articles.length ? <p className="dl-card-items">{delivery.commande.articles.join(", ")}</p> : null}
+        <DeliveryProgress delivery={delivery} />
+        {followable && followed === delivery.id ? <div className="dl-follow"><Suspense fallback={<p>Chargement de la carte…</p>}><CourierTracking manager delivery={delivery} onChange={() => void reload()} /></Suspense></div> : null}
         <footer>
-          {delivery.livreur ? <span className="dl-card-courier"><Bike size={15} /> {delivery.livreur.nom}{delivery.livreur.telephone ? ` · ${delivery.livreur.telephone}` : ""}</span> : <span className="dl-card-courier is-empty">Aucun livreur</span>}
-          {!delivery.serviceLivraisonId ? <button type="button" className="button button-dark" disabled={busy === delivery.id} onClick={() => void claim(delivery)}><Check size={15} /> {busy === delivery.id ? "Prise en charge…" : "Prendre en charge"}</button> : null}
-          {canAssign ? <div className="dl-assign">
-            <select aria-label={`Livreur pour ${delivery.commande.reference}`} value={choice[delivery.id] ?? String(delivery.livreur?.id ?? "")} onChange={(event) => setChoice((current) => ({ ...current, [delivery.id]: event.target.value }))}>
-              <option value="">{activeCouriers.length ? "Choisir un livreur" : "Ajoutez d’abord un livreur"}</option>
-              {activeCouriers.map((courier) => <option key={courier.id} value={courier.id}>{courier.prenom} {courier.nom} — {courier.disponible ? "disponible" : "indisponible"}{courier.livraisonsEnCours ? `, ${courier.livraisonsEnCours} en cours` : ""}</option>)}
-            </select>
-            <button type="button" className="button button-dark" disabled={busy === delivery.id || !activeCouriers.length} onClick={() => void assign(delivery)}>{delivery.livreur ? "Changer" : "Attribuer"}</button>
-          </div> : null}
+          {delivery.livreur ? <span className="dl-card-courier"><CourierPhoto name={delivery.livreur.nom} image={delivery.livreur.image} /> <span>{delivery.livreur.nom}{delivery.livreur.telephone ? <a href={`tel:${delivery.livreur.telephone.replace(/\s/g, "")}`}>{delivery.livreur.telephone}</a> : null}</span></span> : <span className="dl-card-courier is-empty">Aucun livreur</span>}
+          {followable ? <button type="button" className="button button-dark" aria-expanded={followed === delivery.id} onClick={() => setFollowed(followed === delivery.id ? null : delivery.id)}><Navigation size={15} /> {followed === delivery.id ? "Masquer la carte" : "Suivre le livreur"}</button> : null}
+          {canAssign ? <button type="button" className={`button ${isNew ? "button-dark" : "button-secondary"}`} disabled={busy === delivery.id || !couriers} onClick={() => openChoice(delivery)}>{isNew ? <><Check size={15} /> Prendre en charge</> : "Changer de livreur"}</button> : null}
         </footer>
       </article>;
     })}</div> : null}
+    {choosing ? <CourierDialog key={choosing.id} delivery={choosing} couriers={activeCouriers} busy={busy === choosing.id} onChoose={(courier) => void assign(choosing, courier)} onAddCourier={() => navigate("/dashboard/livreurs?ajouter=1")} onClose={() => setChoosing(null)} /> : null}
   </div>;
 }
 
@@ -167,12 +138,20 @@ export function CouriersView() {
   const { data, setData, error, token } = useLive<CourierRecord[]>(getCouriers, [], 0);
   const [form, setForm] = useState<CourierForm>(emptyCourier);
   const [editing, setEditing] = useState<CourierRecord | null>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(() => new URLSearchParams(window.location.search).has("ajouter"));
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState("");
+  useEffect(() => {
+    if (!photo) { setPhotoPreview(""); return; }
+    const url = URL.createObjectURL(photo);
+    setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
 
-  const startCreate = () => { setEditing(null); setForm(emptyCourier); setFormError(""); setOpen(true); };
-  const startEdit = (courier: CourierRecord) => { setEditing(courier); setForm({ prenom: courier.prenom, nom: courier.nom, email: courier.email, telephone: courier.telephone, motDePasse: "", vehicule: courier.vehicule, immatriculation: courier.immatriculation ?? "" }); setFormError(""); setOpen(true); };
+  const startCreate = () => { setEditing(null); setPhoto(null); setForm(emptyCourier); setFormError(""); setOpen(true); };
+  const startEdit = (courier: CourierRecord) => { setEditing(courier); setPhoto(null); setForm({ prenom: courier.prenom, nom: courier.nom, email: courier.email, telephone: courier.telephone, motDePasse: "", vehicule: courier.vehicule, immatriculation: courier.immatriculation ?? "" }); setFormError(""); setOpen(true); };
   const update = (key: keyof CourierForm, value: string) => setForm((current) => ({ ...current, [key]: value }));
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -182,13 +161,13 @@ export function CouriersView() {
     try {
       if (editing) {
         const { email: _email, ...changes } = form;
-        const saved = await updateCourier(token, editing.id, changes);
-        setData((items) => items?.map((item) => item.id === saved.id ? { ...item, ...saved } : item) ?? items);
+        const saved = await updateCourier(token, editing.id, changes, photo);
+        setData((items) => items?.map((item) => item.id === saved.id ? { ...saved, livraisonsEnCours: item.livraisonsEnCours, livraisonsCommencees: item.livraisonsCommencees, livraisonsTerminees: item.livraisonsTerminees } : item) ?? items);
         toast.success(form.motDePasse ? "Livreur modifié. Communiquez-lui son nouveau mot de passe." : "Livreur modifié.");
       } else {
-        const saved = await createCourier(token, form);
+        const saved = await createCourier(token, form, photo);
         setData((items) => [saved, ...(items ?? [])]);
-        toast.success(`Compte créé. ${saved.prenom} se connecte dans l’app Orion avec ${saved.email} et le mot de passe choisi.`);
+        toast.success(`Compte créé. ${saved.prenom} se connecte sur le site ou dans l’app Orion avec ${saved.email} et le mot de passe choisi.`);
       }
       setOpen(false);
     } catch (reason) { setFormError(errorText(reason, "Enregistrement impossible.")); }
@@ -198,23 +177,26 @@ export function CouriersView() {
     if (!token) return;
     try {
       const saved = await updateCourier(token, courier.id, { statut: courier.statut === "actif" ? "suspendu" : "actif" });
-      setData((items) => items?.map((item) => item.id === saved.id ? { ...item, ...saved } : item) ?? items);
+      setData((items) => items?.map((item) => item.id === saved.id ? { ...saved, livraisonsEnCours: item.livraisonsEnCours, livraisonsCommencees: item.livraisonsCommencees, livraisonsTerminees: item.livraisonsTerminees } : item) ?? items);
       toast.success(saved.statut === "actif" ? "Livreur réactivé." : "Livreur suspendu : il ne peut plus se connecter.");
     } catch (reason) { toast.error(errorText(reason, "Changement impossible.")); }
   };
 
   return <div className="management-view dl-view">
-    <Heading eyebrow="Équipe" title="Livreurs" description="Créez les comptes de vos livreurs avec leur mot de passe : ils se connectent dans l’app Orion et n’ont plus qu’à livrer." action={<button type="button" className="button button-dark" onClick={startCreate}><Plus size={15} /> Ajouter un livreur</button>} />
+    <Heading eyebrow="Équipe" title="Livreurs" description="Créez les comptes de vos livreurs avec leur mot de passe : ils se connectent sur le site ou dans l’app Orion et n’ont plus qu’à livrer." action={<button type="button" className="button button-dark" onClick={startCreate}><Plus size={15} /> Ajouter un livreur</button>} />
     {open ? <form className="panel dl-form" onSubmit={submit}>
       <div className="panel-heading"><div><span className="public-kicker">{editing ? "Modifier" : "Nouveau livreur"}</span><h2>{editing ? `${editing.prenom} ${editing.nom}` : "Compte livreur"}</h2></div><button type="button" className="dl-icon-button" aria-label="Fermer" onClick={() => setOpen(false)}><X size={17} /></button></div>
-      <div className="form-grid">
-        <label>Prénom<input required value={form.prenom} onChange={(event) => update("prenom", event.target.value)} maxLength={80} /></label>
-        <label>Nom<input required value={form.nom} onChange={(event) => update("nom", event.target.value)} maxLength={80} /></label>
-        <label>E-mail de connexion<input type="email" required={!editing} disabled={Boolean(editing)} value={form.email} onChange={(event) => update("email", event.target.value)} placeholder="prenom.nom@exemple.com" /></label>
-        <label>Téléphone<input type="tel" required value={form.telephone} onChange={(event) => update("telephone", event.target.value)} placeholder="+228 90 00 00 00" maxLength={30} /></label>
-        <label>Véhicule<select value={form.vehicule} onChange={(event) => update("vehicule", event.target.value)}><option value="moto">Moto</option><option value="voiture">Voiture</option><option value="velo">Vélo</option><option value="tricycle">Tricycle</option></select></label>
-        <label>Immatriculation<input value={form.immatriculation} onChange={(event) => update("immatriculation", event.target.value)} placeholder="Facultatif" maxLength={30} /></label>
-        <label className="form-full">{editing ? "Nouveau mot de passe (laisser vide pour le garder)" : "Mot de passe"}<input type="text" autoComplete="new-password" required={!editing} minLength={editing ? undefined : 8} value={form.motDePasse} onChange={(event) => update("motDePasse", event.target.value)} placeholder="8 caractères minimum" /></label>
+      <div className="dl-service-form">
+        <label className="dl-logo-picker is-round">{photoPreview || editing?.image ? <img src={photoPreview || getUploadUrl(editing?.image ?? "")} alt="Photo du livreur" /> : <span><ImagePlus size={22} /><small>Photo</small></span>}<input type="file" aria-label="Photo du livreur" accept="image/jpeg,image/png,image/webp" onChange={(event) => { const file = event.currentTarget.files?.[0] ?? null; event.currentTarget.value = ""; if (file) setPhoto(file); }} /><em>{photoPreview || editing?.image ? "Changer la photo" : "Ajouter une photo"}</em></label>
+        <div className="form-grid">
+          <label>Prénom<input required value={form.prenom} onChange={(event) => update("prenom", event.target.value)} maxLength={80} /></label>
+          <label>Nom<input required value={form.nom} onChange={(event) => update("nom", event.target.value)} maxLength={80} /></label>
+          <label>E-mail de connexion<input type="email" required={!editing} disabled={Boolean(editing)} value={form.email} onChange={(event) => update("email", event.target.value)} placeholder="prenom.nom@exemple.com" /></label>
+          <label>Téléphone<input type="tel" required value={form.telephone} onChange={(event) => update("telephone", phoneChars(event.target.value))} placeholder="+228 90 00 00 00" maxLength={30} /></label>
+          <label>Véhicule<select value={form.vehicule} onChange={(event) => update("vehicule", event.target.value)}><option value="moto">Moto</option><option value="voiture">Voiture</option><option value="velo">Vélo</option><option value="tricycle">Tricycle</option></select></label>
+          <label>Immatriculation<input value={form.immatriculation} onChange={(event) => update("immatriculation", event.target.value)} placeholder="Facultatif" maxLength={30} /></label>
+          <label className="form-full">{editing ? "Nouveau mot de passe (laisser vide pour le garder)" : "Mot de passe"}<input type="text" autoComplete="new-password" required={!editing} minLength={editing ? undefined : 8} value={form.motDePasse} onChange={(event) => update("motDePasse", event.target.value)} placeholder="8 caractères minimum" /></label>
+        </div>
       </div>
       {formError ? <p className="auth-error" role="alert">{formError}</p> : null}
       <div className="management-form-actions"><button type="button" className="button button-quiet" onClick={() => setOpen(false)}>Annuler</button><button type="submit" className="button button-dark" disabled={saving}>{saving ? "Enregistrement…" : editing ? "Enregistrer" : "Créer le compte"} <Check size={15} /></button></div>
@@ -223,108 +205,12 @@ export function CouriersView() {
     {!data && !error ? <OrionLoader label="Chargement des livreurs…" /> : null}
     {data && !data.length && !open ? <p className="dl-empty">Aucun livreur pour l’instant. Ajoutez votre premier livreur pour pouvoir lui attribuer des commandes.</p> : null}
     {data?.length ? <div className="dl-couriers">{data.map((courier) => <article key={courier.id} className={`dl-courier ${courier.statut === "suspendu" ? "is-suspended" : ""}`}>
-      <span className="dl-courier-avatar">{`${courier.prenom[0] ?? ""}${courier.nom[0] ?? ""}`.toUpperCase()}</span>
-      <div className="dl-courier-main"><strong>{courier.prenom} {courier.nom}</strong><small><Phone size={12} /> {courier.telephone} · {courier.email}</small><small><Bike size={12} /> {courier.vehicule}{courier.immatriculation ? ` · ${courier.immatriculation}` : ""}</small></div>
-      <div className="dl-courier-stats"><span>{courier.livraisonsEnCours} en cours</span><span>{courier.livraisonsTerminees} livrée{courier.livraisonsTerminees > 1 ? "s" : ""}</span></div>
+      <CourierPhoto name={`${courier.prenom} ${courier.nom}`} image={courier.image} />
+      <div className="dl-courier-main"><strong>{courier.prenom} {courier.nom}</strong><small><Phone size={12} /> {courier.telephone} · {courier.email}</small><small><Bike size={12} /> {courier.vehicule.charAt(0).toUpperCase() + courier.vehicule.slice(1)}{courier.immatriculation ? ` · ${courier.immatriculation}` : ""}</small></div>
+      <div className="dl-courier-stats"><span>{courier.livraisonsEnCours} en cours{courier.livraisonsEnCours ? `, ${courier.livraisonsCommencees} commencée${courier.livraisonsCommencees > 1 ? "s" : ""}` : ""}</span><span>{courier.livraisonsTerminees} livrée{courier.livraisonsTerminees > 1 ? "s" : ""}</span></div>
       <span className={`dl-availability ${courier.statut === "suspendu" ? "is-off" : courier.disponible ? "is-on" : ""}`}>{courier.statut === "suspendu" ? "Suspendu" : courier.disponible ? "Disponible" : "Indisponible"}</span>
       <div className="dl-courier-actions"><button type="button" className="button button-secondary" onClick={() => startEdit(courier)}>Modifier</button><button type="button" className="button button-secondary" onClick={() => void toggle(courier)}>{courier.statut === "actif" ? "Suspendre" : "Réactiver"}</button></div>
     </article>)}</div> : null}
-  </div>;
-}
-
-// ------------------------------------------------------------------ statistiques
-
-const PERIODS: Array<{ id: DeliveryPeriod; label: string }> = [{ id: "semaine", label: "7 jours" }, { id: "mois", label: "30 jours" }, { id: "annee", label: "12 mois" }];
-const bucketLabel = (key: string, period: DeliveryPeriod) => {
-  const [year, month, day] = key.split("-").map(Number);
-  const date = new Date(year, month - 1, day || 1);
-  return period === "annee" ? date.toLocaleDateString("fr-FR", { month: "short" }) : period === "semaine" ? date.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" }) : date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-};
-
-export function DeliveryStatsView() {
-  const [period, setPeriod] = useState<DeliveryPeriod>("semaine");
-  const { data, error } = useLive<DeliveryStats>((token) => getDeliveryStats(token, period), [period], 0);
-  const duration = data?.totaux.dureeMoyenneMinutes;
-  return <div className="management-view dl-view">
-    <Heading eyebrow="Statistiques" title="Bilan des livraisons" description="Ce que votre service a livré sur la période choisie." action={<div className="dl-tabs dl-tabs-compact" role="tablist">{PERIODS.map((item) => <button type="button" role="tab" aria-selected={period === item.id} key={item.id} className={period === item.id ? "is-active" : ""} onClick={() => setPeriod(item.id)}>{item.label}</button>)}</div>} />
-    {error ? <p className="auth-error" role="alert">{error}</p> : null}
-    {!data && !error ? <OrionLoader label="Calcul des statistiques…" /> : null}
-    {data ? <>
-      <div className="dl-kpis">
-        <div className="dl-kpi"><span><Inbox size={17} /> Prises en charge</span><strong>{data.totaux.recues}</strong><small>{data.totaux.enCours} encore en cours</small></div>
-        <div className="dl-kpi"><span><PackageCheck size={17} /> Livrées</span><strong>{data.totaux.livrees}</strong><small>{data.totaux.recues ? Math.round((data.totaux.livrees / data.totaux.recues) * 100) : 0} % des prises en charge</small></div>
-        <div className="dl-kpi"><span><Timer size={17} /> Durée moyenne</span><strong>{duration === null || duration === undefined ? "—" : duration >= 60 ? `${Math.floor(duration / 60)} h ${duration % 60} min` : `${duration} min`}</strong><small>De la prise en charge à la remise</small></div>
-        <div className="dl-kpi"><span><CircleDollarSign size={17} /> Frais encaissés</span><strong>{formatCfa(data.totaux.frais)}</strong><small>{data.totaux.annulees} annulée{data.totaux.annulees > 1 ? "s" : ""}</small></div>
-      </div>
-      <div className="dl-stats-grid">
-        <section className="panel dl-panel"><div className="panel-heading"><div><span className="public-kicker">Évolution</span><h2>Livraisons par {data.periode === "annee" ? "mois" : "jour"}</h2></div><span className="dl-legend"><i className="is-done" /> Livrées <i /> Prises en charge</span></div>
-          <div className="dl-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={data.serie.map((row) => ({ ...row, label: bucketLabel(row.periode, data.periode) }))} margin={{ top: 12, right: 8, left: -22, bottom: 0 }}><CartesianGrid stroke="#eee5e8" vertical={false} /><XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={11} interval="preserveStartEnd" /><YAxis allowDecimals={false} tickLine={false} axisLine={false} fontSize={11} /><Tooltip cursor={{ fill: "rgba(138,21,56,.05)" }} formatter={(value, name) => [value, name === "livrees" ? "Livrées" : "Prises en charge"]} /><Bar dataKey="recues" fill="#E8A93A" radius={[4, 4, 0, 0]} /><Bar dataKey="livrees" fill="#8A1538" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
-        </section>
-        <section className="panel dl-panel"><div className="panel-heading"><div><span className="public-kicker">Équipe</span><h2>Livreurs les plus actifs</h2></div></div>
-          {data.meilleursLivreurs.length ? <ol className="dl-top">{data.meilleursLivreurs.map((courier) => <li key={courier.id}><span>{courier.nom}</span><strong>{courier.livrees}</strong></li>)}</ol> : <p className="dl-empty">Aucune livraison terminée sur cette période.</p>}
-        </section>
-      </div>
-    </> : null}
-  </div>;
-}
-
-// ------------------------------------------------------------------ caisse
-
-const WITHDRAWAL_LABEL = { en_cours: "En cours", envoye: "Envoyé", echoue: "Échoué" } as const;
-
-export function DeliveryWalletView() {
-  const { data, error, reload, token } = useLive<DeliveryWallet>(getDeliveryWallet, [], 0);
-  const [amount, setAmount] = useState("");
-  const [mode, setMode] = useState("");
-  const [phone, setPhone] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState("");
-  useEffect(() => { if (data && !mode) setMode(data.options.modes[0]?.mode ?? ""); }, [data, mode]);
-
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!token) return;
-    setSaving(true); setFormError("");
-    try {
-      const withdrawal = await requestDeliveryWithdrawal(token, { montant: Number(amount), mode, telephone: phone });
-      toast.success(withdrawal.statut === "envoye" ? "Retrait envoyé sur le compte Mobile Money." : "Retrait lancé. Il sera confirmé dans quelques minutes.");
-      setAmount(""); void reload();
-    } catch (reason) { setFormError(errorText(reason, "Le retrait n’a pas pu être lancé.")); }
-    finally { setSaving(false); }
-  };
-  const refresh = async (id: number) => {
-    if (!token) return;
-    try { await refreshDeliveryWithdrawal(token, id); void reload(); }
-    catch (reason) { toast.error(errorText(reason, "Actualisation impossible.")); }
-  };
-
-  return <div className="management-view dl-view">
-    <Heading eyebrow="Caisse" title="Frais de livraison encaissés" description="Les frais payés par les clients pour vos livraisons terminées. Retirez-les sur un compte Mobile Money." />
-    {error ? <p className="auth-error" role="alert">{error}</p> : null}
-    {!data && !error ? <OrionLoader label="Chargement de la caisse…" /> : null}
-    {data ? <>
-      <div className="dl-kpis">
-        <div className="dl-kpi is-primary"><span><WalletCards size={17} /> Retirable maintenant</span><strong>{formatCfa(data.soldes.disponible)}</strong><small>Minimum {formatCfa(data.options.minimum)} par retrait</small></div>
-        <div className="dl-kpi"><span><Clock3 size={17} /> Disponible bientôt</span><strong>{formatCfa(data.soldes.enAttenteDelai)}</strong><small>{data.soldes.prochaineDisponibilite ? `Retirable dès le ${dateTime(data.soldes.prochaineDisponibilite)}` : `Délai de ${data.options.delaiHeures} h après chaque livraison`}</small></div>
-        <div className="dl-kpi"><span><CircleDollarSign size={17} /> Total encaissé</span><strong>{formatCfa(data.soldes.libere)}</strong><small>Depuis l’ouverture du service</small></div>
-        <div className="dl-kpi"><span><Check size={17} /> Déjà retiré</span><strong>{formatCfa(data.soldes.retire)}</strong><small>{data.soldes.enCours ? `${formatCfa(data.soldes.enCours)} en cours d’envoi` : "Aucun retrait en attente"}</small></div>
-      </div>
-      <div className="dl-stats-grid">
-        <form className="panel dl-panel" onSubmit={submit}>
-          <div className="panel-heading"><div><span className="public-kicker">Retrait FedaPay</span><h2>Retirer vers Mobile Money</h2></div></div>
-          <div className="form-grid">
-            <label>Montant (FCFA)<input type="number" inputMode="numeric" required min={data.options.minimum} max={Math.min(data.options.maximum, data.soldes.disponible) || undefined} value={amount} onChange={(event) => setAmount(event.target.value)} placeholder={String(data.options.minimum)} /></label>
-            <label>Opérateur<select required value={mode} onChange={(event) => setMode(event.target.value)}>{data.options.modes.map((item) => <option key={item.mode} value={item.mode}>{item.label}</option>)}</select></label>
-            <label className="form-full">Numéro Mobile Money ({data.options.indicatif}){" "}<input type="tel" required value={phone} onChange={(event) => setPhone(event.target.value)} placeholder={data.options.longueurNumero ? `${data.options.longueurNumero} chiffres, sans l’indicatif` : "Numéro"} /></label>
-          </div>
-          {formError ? <p className="auth-error" role="alert">{formError}</p> : null}
-          <div className="management-form-actions"><button type="submit" className="button button-dark" disabled={saving || data.soldes.disponible < data.options.minimum}>{saving ? "Envoi…" : "Retirer"}</button></div>
-        </form>
-        <section className="panel dl-panel"><div className="panel-heading"><div><span className="public-kicker">Historique</span><h2>Retraits</h2></div></div>
-          {data.retraits.length ? <div className="dl-withdrawals">{data.retraits.map((item) => <div key={item.id} className="dl-withdrawal"><div><strong>{formatCfa(item.montant)}</strong><small>{dateTime(item.createdAt)} · {item.telephone}</small>{item.erreur && item.statut === "echoue" ? <small className="dl-withdrawal-error">{item.erreur}</small> : null}</div><span className={`dl-withdrawal-status is-${item.statut}`}>{WITHDRAWAL_LABEL[item.statut]}</span>{item.statut === "en_cours" ? <button type="button" className="dl-icon-button" aria-label="Vérifier le statut" onClick={() => void refresh(item.id)}><RefreshCw size={15} /></button> : null}</div>)}</div> : <p className="dl-empty">Aucun retrait pour l’instant.</p>}
-        </section>
-      </div>
-    </> : null}
   </div>;
 }
 
@@ -342,14 +228,8 @@ export function DeliveryNotificationsView() {
     {error ? <p className="auth-error" role="alert">Impossible d’actualiser les notifications pour le moment.</p> : null}
     {!loaded && !error ? <OrionLoader label="Chargement des notifications…" /> : null}
     {loaded && !items.length ? <p className="dl-empty">Aucune notification pour le moment.</p> : null}
-    {items.length ? <div className="dl-notifications">{items.map((item) => <button type="button" key={item.id} className={`dl-notification ${item.readAt ? "" : "is-unread"}`} onClick={() => open(item)}><span className="dl-notification-icon">{item.type === "delivery_new" ? <Inbox size={17} /> : <Bell size={17} />}</span><span><strong>{item.title}</strong><small>{item.message}</small></span><time>{dateTime(item.createdAt)}</time></button>)}</div> : null}
+    {items.length ? <div className="dl-notifications">{items.map((item) => <button type="button" key={item.id} className={`dl-notification ${item.readAt ? "" : "is-unread"}`} onClick={() => open(item)}><span className="dl-notification-icon">{item.type === "delivery_new" ? <Inbox size={17} /> : item.type === "delivery_started" ? <Truck size={17} /> : <Bell size={17} />}</span><span><strong>{item.title}</strong><small>{item.message}</small></span><time>{dateTime(item.createdAt)}</time></button>)}</div> : null}
   </div>;
-}
-
-// ------------------------------------------------------------------ livreur sur le web
-
-export function CourierWebNotice() {
-  return <div className="management-view dl-view"><section className="panel dl-courier-notice"><Smartphone size={30} /><h2>Votre espace livreur est dans l’app Orion</h2><p>Connectez-vous dans l’application mobile Orion avec cette même adresse e-mail et ce mot de passe pour voir vos courses, indiquer que vous avez récupéré un colis et partir livrer.</p></section></div>;
 }
 
 // ------------------------------------------------------------------ administration Orion : services de livraison
@@ -418,7 +298,7 @@ export function AdminDeliveryServicesView() {
         <label className="dl-logo-picker">{logoPreview || editing?.logo ? <img src={logoPreview || getUploadUrl(editing?.logo ?? "")} alt="Aperçu du logo" /> : <span><ImagePlus size={22} /><small>Logo</small></span>}<input type="file" accept="image/*" onChange={(event) => { const file = event.currentTarget.files?.[0] ?? null; event.currentTarget.value = ""; if (file) setLogo(file); }} /><em>{logo ? logo.name : editing?.logo ? "Changer le logo" : "Choisir un logo"}</em></label>
         <div className="form-grid">
           <label>Nom du service<input required value={form.nom} onChange={(event) => setForm({ ...form, nom: event.target.value })} placeholder="Ex. Lomé Express" maxLength={120} /></label>
-          <label>Téléphone<input type="tel" value={form.telephone} onChange={(event) => setForm({ ...form, telephone: event.target.value })} placeholder="+228 …" maxLength={30} /></label>
+          <label>Téléphone<input type="tel" value={form.telephone} onChange={(event) => setForm({ ...form, telephone: phoneChars(event.target.value) })} placeholder="+228 …" maxLength={30} /></label>
           <label>E-mail<input type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} maxLength={160} /></label>
           <label>Adresse<input value={form.adresse} onChange={(event) => setForm({ ...form, adresse: event.target.value })} placeholder="Quartier, ville" maxLength={255} /></label>
         </div>
@@ -438,7 +318,7 @@ export function AdminDeliveryServicesView() {
           <label>Prénom<input required value={manager.prenom} onChange={(event) => setManager({ ...manager, prenom: event.target.value })} /></label>
           <label>Nom<input required value={manager.nom} onChange={(event) => setManager({ ...manager, nom: event.target.value })} /></label>
           <label>E-mail de connexion<input type="email" required value={manager.email} onChange={(event) => setManager({ ...manager, email: event.target.value })} /></label>
-          <label>Téléphone<input type="tel" required value={manager.telephone} onChange={(event) => setManager({ ...manager, telephone: event.target.value })} /></label>
+          <label>Téléphone<input type="tel" required value={manager.telephone} onChange={(event) => setManager({ ...manager, telephone: phoneChars(event.target.value) })} /></label>
           <label className="form-full">Mot de passe provisoire<input type="text" autoComplete="new-password" required minLength={8} value={manager.motDePasse} onChange={(event) => setManager({ ...manager, motDePasse: event.target.value })} placeholder="8 caractères minimum" /><small className="form-hint">Le gestionnaire choisira son propre mot de passe à sa première connexion.</small></label>
         </div>
         {managerError ? <p className="auth-error" role="alert">{managerError}</p> : null}
@@ -505,27 +385,4 @@ function DeliveryGridPanel() {
     {formError ? <p className="auth-error" role="alert">{formError}</p> : null}
     <div className="management-form-actions"><button type="submit" className="button button-dark" disabled={saving}>{saving ? "Enregistrement…" : "Enregistrer la grille"} <Check size={15} /></button></div>
   </form>;
-}
-
-const CUSTOMER_STEPS: Array<{ statut: DeliveryStatus; label: string }> = [
-  { statut: "a_attribuer", label: "Commande reçue" },
-  { statut: "attribuee", label: "Livreur choisi" },
-  { statut: "recuperee", label: "Colis récupéré" },
-  { statut: "en_route", label: "En route" },
-  { statut: "livree", label: "Livrée" },
-];
-
-/** Suivi d'une livraison dans « Mes commandes » : le client montre ce QR (ou ces 6 chiffres) au livreur, qui le scanne. */
-export function CustomerDeliveryBlock({ delivery, onRefresh }: { delivery: CustomerDelivery; onRefresh: () => void }) {
-  const reached = CUSTOMER_STEPS.findIndex((step) => step.statut === delivery.statut);
-  return <div className="purchase-remise dl-customer">
-    <div className="dl-customer-head"><strong>Livraison · {CUSTOMER_STEPS[reached]?.label ?? "En préparation"}</strong>{delivery.statut !== "livree" ? <button type="button" className="button button-quiet" onClick={onRefresh}>Actualiser</button> : null}</div>
-    <ol className="dl-customer-steps" aria-label="Étapes de la livraison">{CUSTOMER_STEPS.map((step, index) => <li key={step.statut} className={index <= reached ? "is-done" : ""}>{step.label}</li>)}</ol>
-    <p>{delivery.livreur ? <>Livreur : <strong>{delivery.livreur.nom}</strong>{delivery.service ? ` · ${delivery.service.nom}` : ""}{delivery.livreur.telephone && delivery.statut !== "livree" ? <> · <a href={`tel:${delivery.livreur.telephone.replace(/\s/g, "")}`}>{delivery.livreur.telephone}</a></> : null}</> : "Un service de livraison va prendre votre commande en charge."}</p>
-    {delivery.codeRemise ? <div className="dl-customer-code">
-      {delivery.qrDataUrl ? <img src={delivery.qrDataUrl} alt="QR de remise de la commande" width={168} height={168} /> : null}
-      <div><strong>Votre code de remise</strong><p>À l’arrivée du livreur, montrez-lui ce QR ou dictez-lui ces chiffres. Ne le donnez qu’une fois le colis entre vos mains.</p><span className="dl-customer-digits">{delivery.codeRemise.slice(0, 3)} {delivery.codeRemise.slice(3)}</span></div>
-    </div> : null}
-    {delivery.statut === "livree" ? <span className="purchase-status">Livrée{delivery.dates.livree ? ` le ${new Date(delivery.dates.livree).toLocaleDateString("fr-FR")}` : ""}</span> : null}
-  </div>;
 }

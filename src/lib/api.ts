@@ -66,3 +66,17 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
 
   return (await response.text()) as unknown as T;
 }
+
+/** Télécharge un fichier protégé par la connexion : un simple lien ne pourrait pas envoyer le jeton. */
+export async function apiDownload(path: string, fileName: string, token: string): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}${path}`, { credentials: "omit", headers: { Authorization: `Bearer ${token}` } });
+  if (!response.ok) throw new Error(await readErrorMessage(response));
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}

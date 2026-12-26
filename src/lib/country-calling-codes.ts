@@ -65,6 +65,8 @@ const isoByDialCode: Record<string, string> = {
   '+266': 'LS', '+267': 'BW', '+268': 'SZ', '+269': 'KM', '+27': 'ZA', '+291': 'ER',
 };
 
+export const countryIso = (dialCode: string): string | undefined => isoByDialCode[dialCode];
+
 export function countryFlagImageUrl(dialCode: string): string | undefined {
   const iso = isoByDialCode[dialCode];
   return iso ? `https://flagcdn.com/w40/${iso.toLowerCase()}.png` : undefined;

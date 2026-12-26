@@ -1,0 +1,65 @@
+/* Espace du livreur sur le site : pensé d'abord pour un écran de téléphone. */
+.cr-view { display: grid; gap: 16px; max-width: 760px; }
+.cr-view p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.45; }
+.cr-view strong { color: var(--ink); }
+.cr-title { margin: 8px 0 0; color: var(--ink); font-size: 19px; }
+.cr-availability, .cr-share { display: flex; align-items: center; gap: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 16px; }
+.cr-availability > div, .cr-share > div { flex: 1; min-width: 0; }
+.cr-switch { flex: none; width: 58px; height: 34px; border: 0; border-radius: 999px; background: #9a9294; padding: 4px; cursor: pointer; transition: background-color 160ms ease-out; }
+.cr-switch span { display: block; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform 160ms ease-out; }
+.cr-switch[aria-checked="true"] { background: #1f7a45; }
+.cr-switch[aria-checked="true"] span { transform: translateX(24px); }
+.cr-switch:disabled { opacity: 0.6; }
+.cr-share { flex-wrap: wrap; }
+.cr-share.is-live { border-color: #1f9d55; }
+.cr-share.is-error { border-color: var(--bordeaux); }
+.cr-dot { flex: none; width: 11px; height: 11px; border-radius: 50%; background: #e8a93a; }
+.is-live .cr-dot { background: #1f9d55; }
+.cr-list, .cr-actions, .cr-handover { display: grid; gap: 12px; min-width: 0; }
+.cr-back { display: inline-flex; align-items: center; justify-self: start; gap: 8px; min-height: 44px; border: 0; background: none; padding: 0; color: var(--bordeaux); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.cr-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; width: 100%; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 14px; color: var(--ink-2); font: inherit; text-align: left; cursor: pointer; }
+.cr-row:hover, .cr-row.is-current { border-color: var(--bordeaux); }
+.cr-row-main { display: grid; gap: 3px; min-width: 0; font-size: 14.5px; }
+.cr-row-main strong { font-size: 17px; overflow-wrap: anywhere; }
+.cr-row-main small { color: var(--ink-2); font-size: 13px; }
+.cr-thumb { display: grid; flex: none; width: 52px; height: 52px; overflow: hidden; place-items: center; border-radius: 12px; background: var(--rose); color: var(--bordeaux); }
+.cr-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.cr-detail { display: grid; gap: 16px; min-width: 0; }
+.cr-detail > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.cr-detail h1 { margin: 0 0 4px; color: var(--ink); font-size: 24px; line-height: 1.2; text-wrap: balance; }
+.cr-detail small { color: var(--ink-2); font-size: 13px; }
+.cr-detail .map-picker-frame.live-map { height: clamp(320px, 54vh, 540px); }
+.cr-view .cr-arrival { color: var(--ink); font-size: 17px; }
+.cr-arrival strong { margin-right: 6px; color: var(--bordeaux); font-size: 26px; font-weight: 820; }
+.cr-block { display: grid; gap: 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 16px; }
+.cr-block h2 { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--bordeaux); font-size: 14px; font-weight: 750; }
+.cr-place { display: grid; justify-items: start; gap: 6px; }
+.cr-place > strong { font-size: 17px; }
+.cr-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.cr-place .button { min-height: 44px; margin-top: 4px; }
+.cr-lines { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.cr-lines li { display: flex; align-items: center; gap: 12px; color: var(--ink-2); font-size: 15px; }
+.cr-lines li strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .cr-row { grid-template-columns: auto minmax(0, 1fr) auto; } .cr-row .dl-status { grid-row: 2; grid-column: 2; justify-self: start; } .cr-row > svg { grid-row: 1; grid-column: 3; } }
+.cr-main { width: 100%; min-height: 52px; justify-content: center; font-size: 16px; }
+.cr-view .button.cr-gold { border-color: #e8a93a; background: #e8a93a; color: #3a0817; }
+.cr-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-radius: 14px; background: var(--rose); padding: 14px; }
+.cr-confirm strong { flex: 1 0 100%; }
+.cr-confirm .button { flex: 1; min-height: 48px; justify-content: center; }
+.cr-handover { border: 2px solid #e8a93a; border-radius: 16px; padding: 14px; }
+.cr-handover header { display: flex; align-items: center; justify-content: space-between; }
+.cr-handover header button { display: grid; width: 40px; height: 40px; place-items: center; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.cr-handover label { display: grid; gap: 8px; color: var(--ink); font-size: 14px; font-weight: 700; }
+.cr-handover input { width: 100%; min-height: 64px; box-sizing: border-box; border: 2px solid var(--bordeaux); border-radius: 14px; background: var(--surface); color: var(--ink); font: 800 30px/1 var(--font-body); letter-spacing: 8px; text-align: center; font-variant-numeric: tabular-nums; }
+.cr-handover video { width: 100%; max-height: 360px; border-radius: 14px; background: #000; object-fit: cover; }
+.cr-handover-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.cr-handover-actions .button { flex: 1 1 200px; min-height: 48px; justify-content: center; }
+.cr-empty { display: grid; justify-items: center; gap: 8px; border: 1px dashed var(--line); border-radius: 18px; background: var(--surface); padding: 32px 20px; color: var(--bordeaux); text-align: center; }
+.cr-done { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cr-done li { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 12px 14px; }
+.cr-done svg { flex: none; color: #1f9d55; }
+.cr-done strong, .cr-done small { display: block; }
+.cr-done small { color: var(--ink-2); font-size: 13px; }
+/* En mode sombre, le bordeaux devient rose : le bouton et le zoom de la carte gardent des couleurs lisibles. */
+html[data-theme="dark"] .app-frame .cr-detail .button.button-dark { border-color: #8A1538; background: #8A1538 !important; }
+.cr-detail .live-map .leaflet-bar a, .cr-detail .live-map .leaflet-bar a span { color: #1c1517 !important; }

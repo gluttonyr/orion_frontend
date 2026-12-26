@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { BrowserQRCodeReader, type IScannerControls } from '@zxing/browser';
 import { CheckCircle2, Download, Info, Lock, QrCode, RefreshCw, RotateCcw, ScanLine, Search, ShoppingBag, Wallet } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import '../wallet.css';
+import { PURCHASES_PATH } from '../lib/notification-routing';
 import { WithdrawalPanel } from './WithdrawalPanel';
 import { useOrion } from '../OrionContext';
 import { confirmHandover, createHandoverQr, getSellerRemises, getSellerWallet, type SellerOrderRemise, type SellerWallet } from '../lib/wallet-service';
@@ -123,7 +125,7 @@ export function SellerOrdersView() {
   return <div className="view-stack seller-orders-view">
     <section className="seller-order-summary"><article><span>Commandes</span><strong>{loading ? '…' : orders.length}</strong></article><article><span>Ventes payées</span><strong>{loading ? '…' : money(paidTotal)}</strong></article><article><span>Remises à confirmer</span><strong>{loading ? '…' : waitingCount}</strong></article></section>
     {qr ? <section className="panel handover-qr-panel"><div><p className="eyebrow">COMMANDE #{qr.venteId}</p><h2>QR de remise</h2><p>Le client le scanne depuis son compte Orion pour confirmer la remise.</p><img src={qr.qrDataUrl} alt={`QR de remise pour la commande ${qr.venteId}`} width="220" height="220" /><a className="button button-dark" href={qr.qrDataUrl} download={`orion-commande-${qr.venteId}-qr.png`}><Download size={15} /> Télécharger le QR</a></div></section> : null}
-    <section className="panel seller-order-list-panel"><div className="panel-heading"><div><p className="eyebrow">Ventes de votre boutique</p><h2>Commandes reçues</h2></div><button type="button" className="button button-quiet" onClick={() => void refresh()} disabled={loading}><RefreshCw size={15} /> Actualiser</button></div>
+    <section className="panel seller-order-list-panel"><div className="panel-heading"><div><p className="eyebrow">Ventes de votre boutique</p><h2>Commandes reçues</h2></div><div className="seller-orders-actions"><Link className="button button-quiet" to={PURCHASES_PATH}><ShoppingBag size={15} /> Voir mes achats</Link><button type="button" className="button button-quiet" onClick={() => void refresh()} disabled={loading}><RefreshCw size={15} /> Actualiser</button></div></div>
       <div className="seller-order-toolbar"><div className="public-search"><Search size={16} /><input aria-label="Rechercher une commande" placeholder="Référence, numéro ou produit" value={query} onChange={(event) => setQuery(event.target.value)} /></div><div className="seller-order-filters"><button type="button" className={filter === 'all' ? 'is-active' : ''} onClick={() => setFilter('all')}>Toutes</button><button type="button" className={filter === 'bloquee' ? 'is-active' : ''} onClick={() => setFilter('bloquee')}>À remettre</button><button type="button" className={filter === 'liberee' ? 'is-active' : ''} onClick={() => setFilter('liberee')}>Remises</button><button type="button" className={filter === 'remboursee' ? 'is-active' : ''} onClick={() => setFilter('remboursee')}>Remboursées</button></div></div>
       {error ? <p className="auth-error" role="alert">{error}</p> : null}
       {loading ? <OrionLoader label="Chargement des commandes…" /> : filteredOrders.length === 0 ? <div className="seller-orders-empty"><ShoppingBag size={24} /><p>{orders.length ? 'Aucune commande ne correspond à ces filtres.' : 'Vous n’avez pas encore reçu de commande.'}</p></div> : <div className="seller-orders-list">{filteredOrdersPage.pageItems.map((order) => {

@@ -82,16 +82,17 @@ function DashboardGate() {
   if (session.mustSetPassword) return <Navigate to="/definir-mot-de-passe" replace />;
   const adminOnlyPath = /^\/dashboard\/(overview|users|reports|settings|delivery-services|store-categories|product-categories|mission-types|help)(\/|$)/.test(location.pathname);
   if (session.role === "ADMIN" && (location.pathname === "/dashboard" || location.pathname === "/dashboard/")) return <Navigate to="/dashboard/overview" replace />;
-  // Comptes de livraison : uniquement leurs pages (le livreur travaille dans l'app mobile).
+  // Comptes de livraison : uniquement leurs pages (le livreur travaille sur le site ou dans l'app).
   const deliveryPath = /^\/dashboard(\/(livraisons|livreurs|notifications|statistiques|caisse))?\/?$/.test(location.pathname);
   if (session.role === "GESTIONNAIRE_LIVRAISON" && !deliveryPath) return <Navigate to="/dashboard" replace />;
-  if (session.role === "LIVREUR" && !/^\/dashboard\/?$/.test(location.pathname)) return <Navigate to="/dashboard" replace />;
+  if (session.role === "LIVREUR" && !/^\/dashboard(\/courses\/\d+)?\/?$/.test(location.pathname)) return <Navigate to="/dashboard" replace />;
   if (session.role !== "ADMIN" && adminOnlyPath) return <Navigate to="/dashboard" replace />;
   const merchantOnlyPath: boolean = /^\/dashboard\/(stores|products|marketplace|subscriptions|wallet|withdrawal-methods|analytics)(\/|$)/.test(location.pathname);
   if (merchantOnlyPath && session.role !== "COMMERCANT" && session.role !== "ADMIN") return <Navigate to="/dashboard" replace />;
   // Store management must remain reachable so a merchant can create/select their first store.
-  const isStoreManagementPath = /^\/dashboard\/stores(\/|$)/.test(location.pathname);
-  if (session.role === "COMMERCANT" && !isStoreManagementPath) {
+  // Ses achats personnels ne dépendent pas non plus d'une boutique.
+  const needsNoStore = /^\/dashboard\/(stores|achats)(\/|$)/.test(location.pathname);
+  if (session.role === "COMMERCANT" && !needsNoStore) {
     if (storeLoadError) return <div className="dashboard-gate-loading" role="alert"><p>Impossible de vérifier vos boutiques : {storeLoadError}</p><button type="button" className="button button-dark" onClick={() => setStoreRetry((current) => current + 1)}>Réessayer</button></div>;
     if (ownedStoreIds === null) return <OrionLoader fullPage label="Chargement de votre boutique…" />;
     if (!activeStoreId || !ownedStoreIds.includes(activeStoreId)) {
@@ -122,6 +123,7 @@ const App = () => (
               <Route path="/cart" element={<CartPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/purchases" element={<PurchasesPage />} />
+              <Route path="/purchases/:id" element={<PurchasesPage />} />
             </Route>
             <Route path="/login" element={<AuthPage />} />
             <Route path="/register" element={<AuthPage register />} />

@@ -23,16 +23,18 @@ export type DeliveryRecord = {
   adresse: string | null;
   serviceLivraisonId: number | null;
   dates: { creee: string; priseEnCharge: string | null; attribuee: string | null; recuperee: string | null; enRoute: string | null; livree: string | null };
+  /** Jour au plus tard demandé par le client (AAAA-MM-JJ). */
+  livraisonSouhaitee: string | null;
   commande: { id: number; reference: string; montant: number; articles: string[] };
   client: { nom: string; telephone: string | null };
   boutiques: DeliveryShop[];
-  livreur: { id: number; nom: string; telephone: string } | null;
+  livreur: { id: number; nom: string; telephone: string; image: string | null } | null;
 };
 
 export type CourierRecord = {
-  id: number; utilisateurId: number; prenom: string; nom: string; email: string; telephone: string;
+  id: number; utilisateurId: number; prenom: string; nom: string; email: string; telephone: string; image: string | null;
   vehicule: string; immatriculation: string | null; statut: "actif" | "suspendu"; disponible: boolean;
-  livraisonsEnCours: number; livraisonsTerminees: number; createdAt: string;
+  livraisonsEnCours: number; /** Colis déjà récupéré. */ livraisonsCommencees: number; livraisonsTerminees: number; createdAt: string;
 };
 
 export type DeliveryOverview = {
@@ -46,15 +48,19 @@ export type DeliveryPeriod = "semaine" | "mois" | "annee";
 export type DeliveryStats = {
   periode: DeliveryPeriod;
   depuis: string;
-  totaux: { recues: number; livrees: number; enCours: number; annulees: number; frais: number; dureeMoyenneMinutes: number | null };
-  serie: Array<{ periode: string; livrees: number; recues: number; frais: number }>;
-  meilleursLivreurs: Array<{ id: number; nom: string; livrees: number }>;
+  /** « livrees » et « frais » comptent les remises de la période ; « taux » suit les livraisons prises en charge sur la période. */
+  totaux: { recues: number; livrees: number; enCours: number; annulees: number; taux: number | null; frais: number; fraisMoyen: number | null; distanceKm: number; dureeMoyenneMinutes: number | null; attenteMoyenneMinutes: number | null; trajetMoyenMinutes: number | null };
+  precedent: { recues: number; livrees: number; taux: number | null; frais: number };
+  serie: Array<{ periode: string; recues: number; abouties: number; livrees: number; taux: number | null; frais: number }>;
+  livreurs: Array<{ id: number; nom: string; image: string | null; recues: number; livrees: number; enCours: number; taux: number | null; frais: number; dureeMoyenneMinutes: number | null }>;
 };
 
 export type WalletBalances = { libere: number; enAttenteDelai: number; prochaineDisponibilite: string | null; enCours: number; retire: number; disponible: number };
 export type DeliveryWithdrawal = { id: number; reference: string; montant: number; mode: string; telephone: string; statut: "en_cours" | "envoye" | "echoue"; erreur: string | null; createdAt: string };
 export type PayoutOptions = { pays: string; indicatif: string; longueurNumero: number | null; minimum: number; maximum: number; delaiHeures: number; modes: Array<{ mode: string; label: string }> };
-export type DeliveryWallet = { soldes: WalletBalances; retraits: DeliveryWithdrawal[]; options: PayoutOptions };
+/** Gain d'une livraison terminée ; disponibleLe est nul quand il est déjà retirable. */
+export type DeliveryEarning = { id: number; reference: string; livreur: string | null; montant: number; date: string; disponibleLe: string | null };
+export type DeliveryWallet = { soldes: WalletBalances; retraits: DeliveryWithdrawal[]; gains: DeliveryEarning[]; periodes: { aujourdhui: number; semaine: number; mois: number }; options: PayoutOptions };
 
 export type DeliveryServiceRecord = {
   id: number; nom: string; logo: string | null; telephone: string | null; email: string | null; adresse: string | null;
@@ -69,20 +75,48 @@ export type CourierForm = AccountForm & { vehicule: string; immatriculation: str
 // --- gestionnaire
 /** Livraison d'une commande vue par son client ; codeRemise et qrDataUrl tant qu'un livreur l'a en charge. */
 export type CustomerDelivery = {
-  id: number; venteId: number; reference: string; statut: DeliveryStatus; dates: { livree: string | null };
+  id: number; venteId: number; reference: string; statut: DeliveryStatus;
+  dates: { creee: string | null; attribuee: string | null; recuperee: string | null; enRoute: string | null; livree: string | null };
   service: { nom: string; logo: string | null; telephone: string | null } | null;
   livreur: { id: number; nom: string; telephone: string | null } | null;
   codeRemise: string | null; qrDataUrl: string | null;
+  livraisonSouhaitee: string | null;
 };
 export const getMyDeliveries = (token: string) => apiRequest<CustomerDelivery[]>("/livraison/mes-livraisons", { headers: auth(token) });
 
+/** Suivi en direct du livreur. Tracé en [longitude, latitude], absent s'il n'a pas changé depuis la version demandée. */
+export type DeliveryTracking = {
+  statut: DeliveryStatus;
+  destination: { latitude: number; longitude: number } | null;
+  position: { latitude: number; longitude: number } | null;
+  ageSecondes: number | null;
+  autresCourses: boolean;
+  arrivee: { distanceKm: number; minutes: number } | null;
+  trajetVersion: number | null;
+  trajet: [number, number][] | null;
+};
+export const getDeliveryTracking = (token: string, id: number, trajet: number | null) =>
+  apiRequest<DeliveryTracking>(`/livraison/mes-livraisons/${id}/suivi${trajet ? `?trajet=${trajet}` : ""}`, { headers: auth(token) });
+
+/** Le même suivi, pour le gestionnaire du service. */
+export const getManagerTracking = (token: string, id: number, trajet: number | null) =>
+  apiRequest<DeliveryTracking>(`/livraison/livraisons/${id}/suivi${trajet ? `?trajet=${trajet}` : ""}`, { headers: auth(token) });
+
 export const getDeliveryOverview = (token: string) => apiRequest<DeliveryOverview>("/livraison/apercu", { headers: auth(token) });
 export const getDeliveries = (token: string, filtre: DeliveryFilter) => apiRequest<DeliveryRecord[]>(`/livraison/livraisons?filtre=${filtre}`, { headers: auth(token) });
-export const claimDelivery = (token: string, id: number) => apiRequest<DeliveryRecord>(`/livraison/livraisons/${id}/prendre-en-charge`, { method: "POST", headers: auth(token) });
+/** Prend la commande pour son service et la confie au livreur, en une seule fois. */
+export const claimDelivery = (token: string, id: number, livreurId: number) => apiRequest<DeliveryRecord>(`/livraison/livraisons/${id}/prendre-en-charge`, json(token, "POST", { livreurId }));
 export const assignDelivery = (token: string, id: number, livreurId: number) => apiRequest<DeliveryRecord>(`/livraison/livraisons/${id}/attribuer`, json(token, "PATCH", { livreurId }));
 export const getCouriers = (token: string) => apiRequest<CourierRecord[]>("/livraison/livreurs", { headers: auth(token) });
-export const createCourier = (token: string, body: CourierForm) => apiRequest<CourierRecord>("/livraison/livreurs", json(token, "POST", body));
-export const updateCourier = (token: string, id: number, body: Partial<CourierForm> & { statut?: "actif" | "suspendu" }) => apiRequest<CourierRecord>(`/livraison/livreurs/${id}`, json(token, "PATCH", body));
+function courierBody(token: string, method: string, fields: object, photo?: File | null): RequestInit {
+  if (!photo) return json(token, method, fields);
+  const body = new FormData();
+  Object.entries(fields).forEach(([key, value]) => { if (value !== undefined) body.append(key, String(value)); });
+  body.append("photo", photo);
+  return { method, headers: auth(token), body };
+}
+export const createCourier = (token: string, fields: CourierForm, photo?: File | null) => apiRequest<CourierRecord>("/livraison/livreurs", courierBody(token, "POST", fields, photo));
+export const updateCourier = (token: string, id: number, fields: Partial<CourierForm> & { statut?: "actif" | "suspendu" }, photo?: File | null) => apiRequest<CourierRecord>(`/livraison/livreurs/${id}`, courierBody(token, "PATCH", fields, photo));
 export const getDeliveryStats = (token: string, periode: DeliveryPeriod) => apiRequest<DeliveryStats>(`/livraison/statistiques?periode=${periode}`, { headers: auth(token) });
 export const getDeliveryWallet = (token: string) => apiRequest<DeliveryWallet>("/paiement/livraison/caisse", { headers: auth(token) });
 export const requestDeliveryWithdrawal = (token: string, body: { montant: number; mode: string; telephone: string }) => apiRequest<DeliveryWithdrawal>("/paiement/livraison/retraits", json(token, "POST", body));

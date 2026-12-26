@@ -6,12 +6,13 @@ import type { UserRole } from "../OrionContext";
  */
 const MENU_TYPES: Partial<Record<UserRole, Record<string, string[]>>> = {
   UTILISATEUR: {
-    orders: ["order_paid", "order_refunded", "handover_confirmed", "delivery_on_way", "delivery_done"],
+    orders: ["order_paid", "order_refunded", "handover_confirmed", "delivery_picked_up", "delivery_on_way", "delivery_done"],
     opportunities: ["mission_application_accepted", "mission_application_refused"],
     messages: ["message_new"],
   },
   COMMERCANT: {
     orders: ["order_received", "order_refunded", "handover_confirmed"],
+    purchases: ["order_paid", "delivery_picked_up", "delivery_on_way", "delivery_done"],
     opportunities: ["mission_application", "mission_published"],
     wallet: ["withdrawal_sent", "withdrawal_failed"],
     messages: ["message_new"],
@@ -23,7 +24,7 @@ const MENU_TYPES: Partial<Record<UserRole, Record<string, string[]>>> = {
     overview: ["admin_store"],
   },
   GESTIONNAIRE_LIVRAISON: {
-    deliveries: ["delivery_new", "delivery_done"],
+    deliveries: ["delivery_new", "delivery_started", "delivery_done"],
     cash: ["withdrawal_sent", "withdrawal_failed"],
   },
 };
@@ -36,10 +37,23 @@ export function menuBadge(role: UserRole, menuId: string, unreadByType: Record<s
   return menuTypes(role, menuId).reduce((total, type) => total + (unreadByType[type] ?? 0), 0);
 }
 
+/** Achats d'un commerçant, à part des commandes reçues par sa boutique. */
+export const PURCHASES_PATH = "/dashboard/achats";
+
+/** Page où un acheteur suit ses propres commandes. */
+export const myOrdersPath = (role?: UserRole): string => (role === "COMMERCANT" ? PURCHASES_PATH : "/dashboard/orders");
+
+/** Numéro de la commande quand l'adresse est celle d'un de ses achats, par exemple /dashboard/achats/18. */
+export const purchaseIdFromPath = (path: string, role?: UserRole): number | null => {
+  const base = `${myOrdersPath(role)}/`;
+  return path.startsWith(base) && /^\d+$/.test(path.slice(base.length)) ? Number(path.slice(base.length)) : null;
+};
+
 /** Page à ouvrir quand on touche une notification. */
 export function notificationPath(type: string, role: UserRole): string {
   if (role === "GESTIONNAIRE_LIVRAISON") {
     if (type === "delivery_new") return "/dashboard/livraisons?onglet=file";
+    if (type === "delivery_started") return "/dashboard/livraisons?onglet=en_cours";
     return type.startsWith("withdrawal_") ? "/dashboard/caisse" : "/dashboard/livraisons";
   }
   if (role === "LIVREUR") return "/dashboard";
@@ -53,6 +67,7 @@ export function notificationPath(type: string, role: UserRole): string {
   if (type.startsWith("mission_")) return "/dashboard/opportunities";
   if (type.startsWith("withdrawal_")) return "/dashboard/wallet";
   // Suivi de ses propres achats (le livreur, le code de remise) : la page des achats, y compris pour un commerçant qui achète.
-  if (type.startsWith("delivery_") || (type === "order_paid" && role === "COMMERCANT")) return "/purchases";
+  if (role === "COMMERCANT" && (type.startsWith("delivery_") || type === "order_paid")) return PURCHASES_PATH;
+  if (type.startsWith("delivery_")) return "/purchases";
   return "/dashboard/orders";
 }

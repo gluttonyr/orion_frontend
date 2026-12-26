@@ -5,7 +5,9 @@ import { MapPointPicker, type MapPoint } from "../components/MapPointPicker";
 import { RouteMap, type RouteShop } from "../components/RouteMap";
 import { formatCfa, getSellingPrice, useOrion } from "../OrionContext";
 import { getDeliveryQuote, getPickupShops, type DeliveryQuote, type PickupShop } from "../lib/delivery-service";
+import { delayChoices } from "../lib/delivery-date";
 import { checkFedaPayPayment, createFedaPayPayment } from "../lib/live-service";
+import { myOrdersPath } from "../lib/notification-routing";
 import { getMyPurchases } from "../lib/order-service";
 import { PublicFooter } from "./PublicPages";
 import "../checkout.css";
@@ -40,6 +42,8 @@ function CheckoutSteps() {
   const [confirmed, setConfirmed] = useState(false);
   const [quote, setQuote] = useState<{ data: DeliveryQuote | null; error: string }>({ data: null, error: "" });
   const [shops, setShops] = useState<PickupShop[]>([]);
+  /** Dans combien de jours au plus tard ; rien n'est choisi d'avance, le client doit répondre. */
+  const [delay, setDelay] = useState<number | null>(null);
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState("");
   const cartIds = cart.map((line) => Number(line.product.id)).join(",");
@@ -73,6 +77,7 @@ function CheckoutSteps() {
   const pay = async () => {
     if (!token || step === "choix") return;
     if (step === "livraison" && (!point || !quote.data)) { setError(quote.error || "Placez l’épingle sur votre lieu de livraison."); return; }
+    if (step === "livraison" && delay === null) { setError("Choisissez pour quand vous voulez recevoir votre commande."); return; }
     setPaying(true);
     setError("");
     try {
@@ -81,7 +86,7 @@ function CheckoutSteps() {
         quantites: cart.map((line) => line.quantity),
         platform: "web",
         modeLivraison: step,
-        ...(step === "livraison" && point ? { latitude: point.latitude, longitude: point.longitude } : {}),
+        ...(step === "livraison" && point ? { latitude: point.latitude, longitude: point.longitude, delaiJours: delay ?? undefined } : {}),
         ...(liveAttribution ? { liveSessionId: liveAttribution } : {}),
       }, token);
       window.location.assign(payment.payment_url);
@@ -135,6 +140,7 @@ function CheckoutSteps() {
           {route.data.boutiques.map((shop, index) => <li key={shop.id}><small>{index ? "Puis" : "Départ"}</small><strong>{shop.nom}</strong></li>)}
           <li className="is-customer"><small>Arrivée</small><strong>{placeName || "Votre position"}</strong></li>
         </ol> : <h2>Votre prix</h2>}
+        {route ? <DelayPicker value={delay} onChange={(days) => { setDelay(days); setError(""); }} /> : null}
         <div className="ck-row"><span>Commande</span><strong>{formatCfa(cartTotal)}</strong></div>
         <div className="ck-row"><span>Livraison{quote.data ? <small>environ {quote.data.distanceKm.toLocaleString("fr-FR")} km{quote.data.nuit ? ", tarif de nuit" : ""}</small> : null}</span>{quote.data ? <strong>{formatCfa(quote.data.total)}</strong> : <em>{quote.error ? "Indisponible" : point ? "Calcul…" : "Placez l’épingle"}</em>}</div>
         <div className="ck-total"><span>{quote.data ? "Total à payer" : "Total sans livraison"}</span><strong>{formatCfa(total)}</strong></div>
@@ -143,6 +149,17 @@ function CheckoutSteps() {
         {route ? <>{payButton}{secure}</> : <button type="button" className="public-primary-button ck-pay" disabled={!quote.data} onClick={() => setConfirmed(true)}>Livrer ici <ArrowRight size={17} /></button>}
       </aside>
     </div></>;
+}
+
+/** Pour quand le client espère sa commande : réponse obligatoire avant de payer. */
+function DelayPicker({ value, onChange }: { value: number | null; onChange: (days: number) => void }) {
+  return <fieldset className="ck-delay">
+    <legend>Recevoir au plus tard <small>Obligatoire</small></legend>
+    <div>{delayChoices().map((choice) => <label key={choice.days} className={choice.days === value ? "is-chosen" : ""}>
+      <input type="radio" name="delai" required checked={choice.days === value} onChange={() => onChange(choice.days)} />
+      <strong>{choice.label}</strong><small>{choice.date}</small>
+    </label>)}</div>
+  </fieldset>;
 }
 
 function StepHead({ title, step, back, onBack }: { title: string; step: 1 | 2 | 3; back: string; onBack: () => void }) {
@@ -174,9 +191,11 @@ function PaymentResult({ reference }: { reference: string }) {
   const mission = params.get("purpose") === "mission";
   const fromMobile = params.get("orion_mobile") === "1";
   const { session, clearCart, setLiveAttribution } = useOrion();
+  const ordersName = session?.role === "COMMERCANT" ? "Mes achats" : "Mes commandes";
   const token = session?.token;
   const [payment, setPayment] = useState<PaymentView>({ state: "checking", reference, mission });
   const [pickup, setPickup] = useState<PickupShop[]>([]);
+  const ordersPath = payment.saleId ? `${myOrdersPath(session?.role)}/${payment.saleId}` : myOrdersPath(session?.role);
 
   useEffect(() => {
     let active = true;
@@ -231,12 +250,12 @@ function PaymentResult({ reference }: { reference: string }) {
   if (pickup.length) {
     const placed = placedShops(pickup);
     return <section className="ck-collect">
-      <header className="ck-collect-head"><span className="ck-collect-check"><CircleCheckBig size={26} /></span><div><h1>C’est payé. Allez chercher votre colis.</h1><p>Sur place, scannez le code QR du vendeur depuis Mes commandes pour confirmer la remise.</p></div></header>
+      <header className="ck-collect-head"><span className="ck-collect-check"><CircleCheckBig size={26} /></span><div><h1>C’est payé. Allez chercher votre colis.</h1><p>Sur place, scannez le code QR du vendeur depuis {ordersName} pour confirmer la remise.</p></div></header>
       <div className={`ck-layout${placed.length ? " is-map" : ""}`}>
         {placed.length ? <RouteMap shops={placed} label={`Position de ${placed.map((shop) => shop.nom).join(", ")}`} /> : null}
         <aside className="ck-panel"><h2>{pickup.length > 1 ? "Vos boutiques" : "Votre boutique"}</h2>
           <ul className="ck-shops">{pickup.map((shop) => <li key={shop.id}><span className="ck-shop-icon"><MapPin size={20} /></span><span><strong>{shop.nom}</strong>{shop.address ? <small>{shop.address}</small> : null}<a href={directionsUrl(shop)} target="_blank" rel="noreferrer"><Navigation size={14} /> Itinéraire</a></span></li>)}</ul>
-          <button type="button" className="public-primary-button ck-pay" onClick={() => navigate("/dashboard/orders", { replace: true })}>Voir ma commande <ArrowRight size={17} /></button>
+          <button type="button" className="public-primary-button ck-pay" onClick={() => navigate(ordersPath, { replace: true })}>Voir ma commande <ArrowRight size={17} /></button>
           <small className="payment-result-reference">Référence : {reference}</small>
         </aside>
       </div>
@@ -245,12 +264,12 @@ function PaymentResult({ reference }: { reference: string }) {
 
   const content = {
     checking: { icon: <LoaderCircle size={34} className="payment-result-spin" />, title: "Vérification du paiement…", text: "Nous attendons la confirmation de FedaPay. Ne fermez pas cette page." },
-    success: { icon: <CircleCheckBig size={34} />, title: payment.mission ? "Votre opportunité est publiée." : "Merci, votre commande est payée.", text: payment.mission ? "Elle est maintenant visible par tous sur Orion." : "Le vendeur est prévenu. Suivez-la et confirmez la remise depuis Mes commandes." },
+    success: { icon: <CircleCheckBig size={34} />, title: payment.mission ? "Votre opportunité est publiée." : "Merci, votre commande est payée.", text: payment.mission ? "Elle est maintenant visible par tous sur Orion." : `Le vendeur est prévenu. Suivez-la et confirmez la remise depuis ${ordersName}.` },
     failed: { icon: <CircleX size={34} />, title: "Le paiement n’a pas abouti.", text: "Aucun montant n’a été retenu. Vous pouvez réessayer, avec un autre numéro Mobile Money si besoin." },
     pending: { icon: <Clock3 size={34} />, title: "Paiement pas encore confirmé.", text: "FedaPay n’a pas encore confirmé le paiement. Vérifiez à nouveau dans quelques instants : votre référence est conservée." },
   }[payment.state];
   const primary = payment.state === "success"
-    ? { label: payment.mission ? "Voir mes opportunités" : "Voir ma commande", run: () => navigate(payment.mission ? "/dashboard/opportunities" : "/dashboard/orders", { replace: true }) }
+    ? { label: payment.mission ? "Voir mes opportunités" : "Voir ma commande", run: () => navigate(payment.mission ? "/dashboard/opportunities" : ordersPath, { replace: true }) }
     : payment.state === "failed"
       ? { label: payment.mission ? "Retour à mes opportunités" : "Retour au panier", run: () => navigate(payment.mission ? "/dashboard/opportunities" : "/cart", { replace: true }) }
       : payment.state === "pending" ? { label: "Vérifier à nouveau", run: () => window.location.reload() } : null;

@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getCurrentUser, loginUser, registerUser } from "./lib/auth-service";
 import { getProducts, type ProductRecord } from "./lib/catalog-service";
@@ -275,6 +276,9 @@ type OrionContextValue = {
 
 const OrionContext = createContext<OrionContextValue | undefined>(undefined);
 
+/** Produit mis en vente par la personne connectée : elle ne peut pas l'acheter. */
+export const isOwnProduct = (product: Product, session: OrionSession | null): boolean => Boolean(session?.userId) && Number(product.ownerId) === Number(session?.userId);
+
 export function OrionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<OrionSession | null>(readStoredSession);
   const [products, setProducts] = useState<Product[]>([]);
@@ -507,6 +511,14 @@ export function OrionProvider({ children }: { children: ReactNode }) {
       return current.map((line) => line.product.id === product.id ? { ...line, quantity: Math.min(line.quantity + quantity, product.stock) } : line);
     });
   };
+
+  // Panier rempli avant de se connecter : ses propres produits en sortent, on ne s'achète pas à soi-même.
+  useEffect(() => {
+    const own = cart.filter((line) => isOwnProduct(line.product, session));
+    if (!own.length) return;
+    setCart((current) => current.filter((line) => !isOwnProduct(line.product, session)));
+    toast.info(`${own.map((line) => line.product.name).join(", ")} : retiré du panier, c’est votre propre produit.`);
+  }, [cart, session]);
 
   const updateCartQuantity = (productId: string, quantity: number): void => {
     setCart((current) => current.map((line) => line.product.id === productId ? { ...line, quantity: Math.max(1, Math.min(quantity, line.product.stock)) } : line));
